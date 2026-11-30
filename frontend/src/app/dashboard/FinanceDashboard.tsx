@@ -2,7 +2,6 @@
 
 import { SelectionRail } from "@/components/ui/SelectionRail";
 import { DateField } from "@/components/ui/DateField";
-import { CHROME_COLOR } from "@/components/ThemeProvider";
 import { useLatest } from "@/lib/useLatest";
 import { useTransactionHighlights } from "@/lib/useTransactionHighlights";
 import { todayWib } from "@/lib/transactionCalendar";
@@ -800,8 +799,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           try {
             tg.ready();
             tg.expand();
-            if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(CHROME_COLOR.dark);
-            if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(CHROME_COLOR.dark);
           } catch (e) {
             console.warn("Telegram WebApp init warning:", e);
           }

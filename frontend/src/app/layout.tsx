@@ -4,6 +4,7 @@ import "./globals.css";
 import "./fold2.css";
 import "./hierarchy.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { CHROME_COLOR, DEFAULT_THEME, THEME_STORAGE_KEY } from "@/lib/themeDefaults";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -28,7 +29,7 @@ const jakartaSans = localFont({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#171a1f",
+  themeColor: CHROME_COLOR[DEFAULT_THEME],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "Tillfold",
   },
   icons: {
@@ -63,7 +64,8 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} ${jakartaSans.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${jakartaSans.variable} ${DEFAULT_THEME}`}
+      data-theme={DEFAULT_THEME}
       suppressHydrationWarning
     >
       <head>
@@ -72,17 +74,16 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `(function() {
               try {
-                var saved = localStorage.getItem('ai7-finance-theme');
-                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (saved === 'light' || (!saved && !prefersDark && saved !== 'dark')) {
-                  document.documentElement.classList.add('light');
-                  document.documentElement.setAttribute('data-theme', 'light');
-                  document.documentElement.style.colorScheme = 'light';
-                } else {
-                  document.documentElement.classList.remove('light');
-                  document.documentElement.setAttribute('data-theme', 'dark');
-                  document.documentElement.style.colorScheme = 'dark';
-                }
+                var saved = localStorage.getItem('${THEME_STORAGE_KEY}');
+                var dark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var theme = dark ? 'dark' : '${DEFAULT_THEME}';
+                var root = document.documentElement;
+                root.classList.toggle('light', !dark);
+                root.classList.toggle('dark', dark);
+                root.dataset.theme = theme;
+                root.style.colorScheme = theme;
+                var themeColor = document.querySelector('meta[name="theme-color"]');
+                if (themeColor) themeColor.content = dark ? '${CHROME_COLOR.dark}' : '${CHROME_COLOR[DEFAULT_THEME]}';
               } catch (e) {}
             })();`,
           }}

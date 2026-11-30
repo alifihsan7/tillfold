@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { getTelegramWebApp } from "@/lib/telegramLaunch";
+import { CHROME_COLOR, DEFAULT_THEME, THEME_STORAGE_KEY } from "@/lib/themeDefaults";
 
 export type ThemeMode = "dark" | "light" | "system";
 export type ResolvedTheme = "dark" | "light";
@@ -12,111 +14,60 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "ai7-finance-theme";
-
-/** Fold 2 canvas colors (--fold-canvas) for browser and Telegram chrome. */
-export const CHROME_COLOR: Record<"dark" | "light", string> = { dark: "#171a1f", light: "#e4e7eb" };
-
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("dark");
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("dark");
-  const [mounted, setMounted] = useState(false);
+  const [savedTheme, setThemeState] = useState<ThemeMode | null>(null);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(DEFAULT_THEME);
+  const theme = savedTheme ?? DEFAULT_THEME;
 
-  // Initialize theme from localStorage or OS preference
   useEffect(() => {
-    setMounted(true);
+    let stored: string | null = null;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-      if (saved && (saved === "dark" || saved === "light" || saved === "system")) {
-        setThemeState(saved);
-      } else {
-        // Default to dark for AI7 Finance obsidian slate heritage
-        setThemeState("dark");
-      }
+      stored = localStorage.getItem(THEME_STORAGE_KEY);
     } catch {
-      setThemeState("dark");
+      // Restricted storage uses the default.
     }
+    setThemeState(stored === "dark" || stored === "light" || stored === "system" ? stored : DEFAULT_THEME);
   }, []);
 
-  // Compute resolved theme & apply to DOM
   useEffect(() => {
-    if (!mounted) return;
+    if (!savedTheme) return;
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const resolveCurrentTheme = (currentMode: ThemeMode): ResolvedTheme => {
-      if (currentMode === "system") {
-        return mediaQuery.matches ? "dark" : "light";
-      }
-      return currentMode;
-    };
-
-    const effectiveTheme = resolveCurrentTheme(theme);
-    setResolvedTheme(effectiveTheme);
-
     const root = document.documentElement;
-    if (effectiveTheme === "light") {
-      root.classList.add("light");
-      root.classList.remove("dark");
-      root.setAttribute("data-theme", "light");
-      root.style.colorScheme = "light";
-    } else {
-      root.classList.remove("light");
-      root.classList.add("dark");
-      root.setAttribute("data-theme", "dark");
-      root.style.colorScheme = "dark";
-    }
+    let active = true;
 
-    // Sync theme-color meta tag for mobile browser chrome
-    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute("content", CHROME_COLOR[effectiveTheme]);
-    }
+    const applyTheme = () => {
+      const effectiveTheme = savedTheme === "system" ? (mediaQuery.matches ? "dark" : "light") : savedTheme;
+      setResolvedTheme(effectiveTheme);
+      root.classList.toggle("light", effectiveTheme === "light");
+      root.classList.toggle("dark", effectiveTheme === "dark");
+      root.dataset.theme = effectiveTheme;
+      root.style.colorScheme = effectiveTheme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHROME_COLOR[effectiveTheme]);
 
-    // Sync Telegram WebApp colors if running inside Telegram Mini App
-    if (typeof window !== "undefined" && (window as unknown as { Telegram?: { WebApp?: { setHeaderColor?: (c: string) => void; setBackgroundColor?: (c: string) => void } } }).Telegram?.WebApp) {
-      const tg = (window as unknown as { Telegram: { WebApp: { setHeaderColor?: (c: string) => void; setBackgroundColor?: (c: string) => void } } }).Telegram.WebApp;
-      try {
-        if (typeof tg.setHeaderColor === "function") {
-          tg.setHeaderColor(CHROME_COLOR[effectiveTheme]);
-        }
-        if (typeof tg.setBackgroundColor === "function") {
-          tg.setBackgroundColor(CHROME_COLOR[effectiveTheme]);
-        }
-      } catch {
-        // Non-fatal if Telegram WebApp JS bridge isn't fully ready
-      }
-    }
-
-    // Listener for system preference changes
-    const handleChange = () => {
-      if (theme === "system") {
-        const newEffective = mediaQuery.matches ? "dark" : "light";
-        setResolvedTheme(newEffective);
-        if (newEffective === "light") {
-          root.classList.add("light");
-          root.classList.remove("dark");
-          root.setAttribute("data-theme", "light");
-          root.style.colorScheme = "light";
-        } else {
-          root.classList.remove("light");
-          root.classList.add("dark");
-          root.setAttribute("data-theme", "dark");
-          root.style.colorScheme = "dark";
-        }
-      }
+      void getTelegramWebApp().then((tg) => {
+        if (!active || !tg || root.dataset.theme !== effectiveTheme) return;
+        tg.setHeaderColor?.(CHROME_COLOR[effectiveTheme]);
+        tg.setBackgroundColor?.(CHROME_COLOR[effectiveTheme]);
+      }).catch(() => {
+        // The Telegram bridge may be unavailable.
+      });
     };
 
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [theme, mounted]);
+    applyTheme();
+    if (savedTheme === "system") mediaQuery.addEventListener("change", applyTheme);
+    return () => {
+      active = false;
+      mediaQuery.removeEventListener("change", applyTheme);
+    };
+  }, [savedTheme]);
 
   const setTheme = (newTheme: ThemeMode) => {
     setThemeState(newTheme);
     try {
-      localStorage.setItem(STORAGE_KEY, newTheme);
+      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
     } catch {
       // Storage might be restricted
     }

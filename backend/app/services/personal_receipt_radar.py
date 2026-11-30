@@ -19,18 +19,21 @@ from sqlalchemy.orm import Session
 
 import app.models.pocket  # Registers ORM relationships when started outside FastAPI.
 from app.core.config import settings
+from app.core.receipt_parser import parse_jago_receipt
 from app.core.receipt_store import get_pending_receipt, mark_receipt_notified, save_pending_receipt
 from app.db.session import SessionLocal
 from app.models.account import Account
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.services.receipt_radar import (
-    DRAFT_PARSE_MODE, MAX_EMAIL_BYTES, RECEIPT_SENDERS as SENDERS, account_keyboard, draft_text, parse_email, parse_forwarded_receipt,
+    DRAFT_PARSE_MODE, MAX_EMAIL_BYTES, RECEIPT_SENDERS, account_keyboard, draft_text, parse_email, parse_forwarded_receipt,
     suggest_receipt_category,
 )
 
 logger = logging.getLogger("receipt-radar")
 PERSONAL_RECEIPT_PREFIX = "pr_"
+JAGO_SENDER = "noreply@jago.com"
+SENDERS = (*RECEIPT_SENDERS, JAGO_SENDER)
 WIB = ZoneInfo(settings.TIMEZONE)
 
 
@@ -171,9 +174,14 @@ def _send_card(cfg: PersonalRadarConfig, text: str, markup: dict) -> bool:
 def handle_mail(cfg: PersonalRadarConfig, raw: bytes) -> bool:
     try:
         message = parse_email(raw)
-        if parseaddr(str(message.get("From", "")))[1].lower() not in SENDERS:
+        sender = parseaddr(str(message.get("From", "")))[1].lower()
+        if sender not in SENDERS:
             return True
-        parsed = parse_forwarded_receipt(message)
+        if sender == JAGO_SENDER:
+            body = message.get_body(preferencelist=("html", "plain"))
+            parsed = parse_jago_receipt(body.get_content(), str(message.get("Subject", ""))) if body else None
+        else:
+            parsed = parse_forwarded_receipt(message)
     except (MessageError, LookupError, TypeError, ValueError):
         logger.info("Ignoring an unreadable receipt email.")
         return True
@@ -214,7 +222,9 @@ def check_mail(cfg: PersonalRadarConfig) -> None:
         mail.login(cfg.email, cfg.app_password)
         if mail.select("INBOX", readonly=True)[0] != "OK":
             raise RuntimeError("Inbox unavailable")
-        sender_filter = f'(OR (FROM "{SENDERS[0]}") (OR (FROM "{SENDERS[1]}") (FROM "{SENDERS[2]}")))'
+        sender_filter = f'(FROM "{SENDERS[-1]}")'
+        for sender in reversed(SENDERS[:-1]):
+            sender_filter = f'(OR (FROM "{sender}") {sender_filter})'
         tests = (() if checkpoint is None else (f"UID {checkpoint + 1}:*",)) + (sender_filter,)
         status, data = mail.uid("SEARCH", None, *tests)
         if status != "OK":

@@ -1404,6 +1404,62 @@ def test_personal_radar_falls_back_to_manual_when_suggestion_is_incomplete(db_se
     assert all(button["text"] != "✅ Catat" for row in markup["inline_keyboard"] for button in row)
 
 
+@pytest.mark.parametrize("status,subject,sender,eligible", [
+    ("Berhasil", "Kamu telah membayar ke PT INDOSAT Tbk💸", "noreply@jago.com", True),
+    ("Menunggu", "Kamu telah membayar ke PT INDOSAT Tbk💸", "noreply@jago.com", False),
+    ("Gagal", "Kamu telah membayar ke PT INDOSAT Tbk💸", "noreply@jago.com", False),
+    ("Berhasil", "Penarikan dana dari Kantong RDN berhasil", "noreply@jago.com", False),
+    ("Berhasil", "Kamu telah membayar ke PT INDOSAT Tbk💸", "noreply@other.test", False),
+])
+def test_personal_radar_recognizes_only_completed_jago_merchant_payments(
+    db_session, monkeypatch, tmp_path, status, subject, sender, eligible,
+):
+    from email.message import EmailMessage
+    from unittest.mock import Mock
+
+    from app.core import receipt_store
+    from app.services import personal_receipt_radar as radar
+
+    owner = db_session.get(User, 1)
+    owner.telegram_chat_id = 54321
+    db_session.add(Account(user_id=1, name="Bank Jago", type="operasional"))
+    db_session.add(Category(user_id=1, name="Tagihan", type="expense"))
+    db_session.commit()
+    monkeypatch.setattr(radar, "SessionLocal", TestingSessionLocal)
+    monkeypatch.setattr(receipt_store, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(receipt_store, "PENDING_FILE", tmp_path / "pending.json")
+    send = Mock(return_value=True)
+    monkeypatch.setattr(radar, "_send_card", send)
+
+    config = radar.PersonalRadarConfig("user@example.test", "test", "test", tmp_path / "uid", 54321, -100, 1)
+    email = EmailMessage()
+    email["From"] = sender
+    email["Subject"] = subject
+    email.set_content(f"""
+        <h2>Ringkasan transaksi</h2>
+        <table>
+          <tr><td>Dari</td><td>00000012</td></tr>
+          <tr><td>Ke</td><td>PT INDOSAT Tbk<br>00000034</td></tr>
+          <tr><td>Jumlah</td><td>Rp 85.000</td></tr>
+          <tr><td>Tanggal Transaksi</td><td>01 December 2026, 00:51 WIB</td></tr>
+          <tr><td>Status Transaksi</td><td>{status}</td></tr>
+          <tr><td>Jumlah Tip</td><td>Rp 0</td></tr>
+        </table>
+    """, subtype="html")
+    raw = email.as_bytes()
+    assert radar.handle_mail(config, raw)
+    assert radar.handle_mail(config, raw)
+    assert send.call_count == int(eligible)
+    pending = list(receipt_store.list_pending_receipts().values())
+    assert len(pending) == int(eligible)
+    assert db_session.query(Transaction).count() == 0
+    if eligible:
+        draft = pending[0]
+        assert draft["nominal"] == 85_000 and draft["merchant"] == "PT INDOSAT Tbk"
+        assert draft["preferred_account"] == "Bank Jago" and draft["date"] == "2026-12-01T00:51:00"
+        assert send.call_args.args[2]["inline_keyboard"][0][0]["text"] == "✅ Catat"
+
+
 def test_personal_radar_checkpoint_stops_at_unsent_receipt(monkeypatch, tmp_path):
     from unittest.mock import MagicMock
 
@@ -1426,4 +1482,5 @@ def test_personal_radar_checkpoint_stops_at_unsent_receipt(monkeypatch, tmp_path
     radar.check_mail(cfg)
     assert cfg.checkpoint.read_text() == "11"
     assert client.uid.call_count == 3
+    assert 'FROM "noreply@jago.com"' in client.uid.call_args_list[0].args[-1]
     assert client.select.call_args.kwargs["readonly"] is True

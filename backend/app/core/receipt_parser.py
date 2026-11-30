@@ -702,6 +702,50 @@ GOOGLE_PLAY_PAID = re.compile(
 )
 
 
+def parse_jago_receipt(html_or_text: str, subject: str) -> dict | None:
+    """Read a completed merchant payment from a Bank Jago notification."""
+    subject = " ".join(subject.split())
+    if not re.match(r"^kamu telah membayar ke\s+\S", subject, re.IGNORECASE):
+        return None
+
+    text = html_to_text(html_or_text) if "<" in html_or_text and ">" in html_or_text else html_or_text
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    try:
+        start = next(i for i, line in enumerate(lines) if line.casefold() == "ringkasan transaksi")
+    except StopIteration:
+        return None
+
+    fields = {}
+    labels = {"ke", "jumlah", "tanggal transaksi", "status transaksi"}
+    for index in range(start + 1, len(lines)):
+        label, _, inline = lines[index].partition(":")
+        label = label.strip().casefold()
+        if label not in labels:
+            continue
+        value = inline.strip() or (lines[index + 1] if index + 1 < len(lines) else "")
+        fields.setdefault(label, value)
+
+    if fields.get("status transaksi", "").casefold() != "berhasil":
+        return None
+    amount_text = fields.get("jumlah", "")
+    if not re.fullmatch(r"Rp\s*(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,00)?", amount_text, re.IGNORECASE):
+        return None
+    amount = _clean_amount_str(amount_text)
+    merchant = fields.get("ke", "")
+    when = _parse_datetime(fields.get("tanggal transaksi", ""))
+    if not amount or not merchant or merchant.casefold().rstrip(":") in labels or not when:
+        return None
+
+    return {
+        "bank": "bank_jago",
+        "nominal": amount,
+        "merchant": merchant,
+        "datetime": when,
+        "default_account": "Bank Jago",
+        "inferred_category": infer_category(merchant),
+    }
+
+
 def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optional[Dict[str, Any]]:
     """
     Parses Google Play order receipts (googleplay-noreply@google.com).

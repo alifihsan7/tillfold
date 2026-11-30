@@ -1276,7 +1276,10 @@ def test_google_play_order_needs_confirmation_even_with_total_and_payment_method
     assert parse_google_play_receipt(data, "Google Play order notice") is None
 
 
-def test_personal_radar_skips_pending_and_retries_unsent_card(db_session, monkeypatch, tmp_path):
+@pytest.mark.parametrize("possible_duplicate", [False, True])
+def test_personal_radar_skips_pending_retries_delivery_and_records_with_one_click(
+    db_session, monkeypatch, tmp_path, possible_duplicate,
+):
     from email.message import EmailMessage
     from unittest.mock import Mock
 
@@ -1291,6 +1294,8 @@ def test_personal_radar_skips_pending_and_retries_unsent_card(db_session, monkey
                         is_active=True, telegram_chat_id=54322))
     db_session.add(Account(id=40, user_id=2, name="Peer bank", type="operasional"))
     db_session.add(Account(id=41, user_id=1, name="Archived bank", type="operasional", is_archived=True))
+    db_session.add(Category(user_id=1, name="Tagihan", type="expense"))
+    db_session.add(Category(user_id=1, name="Belanja", type="expense"))
     db_session.commit()
     owner_id = owner.id
     monkeypatch.setattr(radar, "SessionLocal", TestingSessionLocal)
@@ -1322,7 +1327,9 @@ def test_personal_radar_skips_pending_and_retries_unsent_card(db_session, monkey
     text, markup = send.call_args.args[1:]
     assert "RECEIPT RADAR: GOOGLE PLAY" in text
     buttons = [button for row in markup["inline_keyboard"] for button in row]
-    assert buttons[0]["text"] == "✅ Catat di BRI 1"
+    assert [button["text"] for button in buttons] == ["✅ Catat", "✏️ Pilih manual", "❌ Abaikan"]
+    assert "<b>Rekening saran</b>: BRI 1" in text
+    assert "<b>Kategori</b>: Tagihan" in text
     assert all("Peer bank" not in button["text"] and "Archived bank" not in button["text"] for button in buttons)
     assert all(len(button["callback_data"].encode()) <= 64 for button in buttons)
     assert db_session.query(Transaction).count() == 0
@@ -1331,23 +1338,70 @@ def test_personal_radar_skips_pending_and_retries_unsent_card(db_session, monkey
     monkeypatch.setattr(bot, "get_safe_to_spend_snippet", lambda *args, **kwargs: "")
     updates = []
     monkeypatch.setattr(bot.requests, "post", lambda url, **kwargs: updates.append(kwargs["json"]) if url.endswith("/editMessageText") else None)
+    private_notice = Mock(return_value={"ok": True})
+    monkeypatch.setattr(bot, "send_message", private_notice)
 
-    def press(value, sender):
+    def press(value, sender, *, private=False):
         bot.handle_callback_query({
             "id": "personal-radar", "from": {"id": sender}, "data": value,
-            "message": {"message_id": 45, "chat": {"id": -100, "type": "supergroup"}},
+            "message": {"message_id": 45, "chat": {
+                "id": sender if private else -100, "type": "private" if private else "supergroup",
+            }},
         })
+
+    press(buttons[1]["callback_data"], 54321)
+    manual = [item["text"] for row in updates.pop()["reply_markup"]["inline_keyboard"] for item in row]
+    assert "✅ Catat di BRI 1" in manual and "✅ Catat" not in manual
+    assert all("Peer bank" not in label and "Archived bank" not in label for label in manual)
+    if possible_duplicate:
+        db_session.add(Transaction(
+            user_id=1, type="expense", account="BRI 1", category="Tagihan", amount=draft["nominal"],
+            description=draft["merchant"], date=datetime.fromisoformat(draft["date"]).date(),
+        ))
+        db_session.commit()
 
     button = buttons[0]["callback_data"]
     press(button, 54322)
     assert not updates
     press(button, 54321)
-    category = next(btn["callback_data"] for row in updates[-1]["reply_markup"]["inline_keyboard"] for btn in row
-                    if btn["text"] == "✅ Pakai saran · Tagihan")
-    press(category, 54321)
-    saved = db_session.query(Transaction).one()
-    assert saved.user_id == 1 and saved.account == "BRI 1" and saved.amount == 26_900
+    if possible_duplicate:
+        assert "Struk mungkin sudah dicatat" in updates[-1]["text"]
+        assert db_session.query(Transaction).count() == 1
+        confirmation = updates[-1]["reply_markup"]["inline_keyboard"][0][1]
+        assert confirmation["text"] == "✅ Tetap catat"
+        press(confirmation["callback_data"], 54321)
+
+    assert "Transaksi dicatat di Tillfold" in updates[-1]["text"]
+    assert "Tombol koreksi ada di chat pribadi" in updates[-1]["text"]
+    press(button, 54321)
+    assert db_session.query(Transaction).count() == 1 + possible_duplicate
+    saved = db_session.query(Transaction).order_by(Transaction.id.desc()).first()
+    assert (saved.user_id, saved.account, saved.category, saved.amount) == (1, "BRI 1", "Tagihan", 26_900)
     assert "[receipt_radar:ref_GPA.1234-5678-9012-34567]" in saved.raw_text
+    private_notice.assert_called_once()
+    assert private_notice.call_args.args[0] == 54321
+    correction = private_notice.call_args.kwargs["reply_markup"]["inline_keyboard"][0][0]
+    press(correction["callback_data"], 54321, private=True)
+    category = next(btn for row in updates[-1]["reply_markup"]["inline_keyboard"] for btn in row
+                    if btn["text"] == "Belanja")
+    press(category["callback_data"], 54321, private=True)
+    db_session.refresh(saved)
+    assert saved.category == "Belanja"
+
+
+def test_personal_radar_falls_back_to_manual_when_suggestion_is_incomplete(db_session):
+    from app.services.personal_receipt_radar import card
+
+    payload = {
+        "reference": "pr_test", "bank": "mandiri", "nominal": 20_000,
+        "merchant": "Vendor Uji", "category": "Makan", "preferred_account": "Mandiri",
+    }
+    _, markup = card(db_session, 1, payload)
+    assert markup["inline_keyboard"][0][0]["text"] == "✅ Catat di Mandiri"
+    db_session.add(Category(user_id=1, name="Makan", type="expense"))
+    db_session.flush()
+    _, markup = card(db_session, 1, dict(payload, preferred_account="Rekening tidak tersedia"))
+    assert all(button["text"] != "✅ Catat" for row in markup["inline_keyboard"] for button in row)
 
 
 def test_personal_radar_checkpoint_stops_at_unsent_receipt(monkeypatch, tmp_path):

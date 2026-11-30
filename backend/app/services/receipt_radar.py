@@ -11,13 +11,17 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import requests
-from sqlalchemy import case, func
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.receipt_parser import html_to_text, parse_brimo_receipt, parse_google_play_receipt, parse_mandiri_receipt
+from app.core.receipt_parser import (
+    html_to_text, infer_category, parse_brimo_receipt, parse_google_play_receipt, parse_mandiri_receipt,
+)
 from app.models.account import Account
+from app.models.category import Category
 from app.models.receipt_radar import ReceiptRadarDraft
+from app.models.transaction import Transaction
 from app.models.user import User
 
 MAX_EMAIL_BYTES = 512 * 1024
@@ -130,6 +134,49 @@ def normalize_receipt(receipt: dict) -> tuple[str, dict] | None:
     }
 
 
+GENERIC_RECEIPT_MERCHANTS = {"transaksi", "transaksi mandiri", "transaksi brimo", "gopay customer"}
+
+
+# The bank parser uses older labels while new accounts start with shorter names.
+RECEIPT_CATEGORY_ALIASES = {
+    "makanan & minuman": "makan",
+    "transportasi": "transport",
+    "kebutuhan harian": "belanja",
+    "langganan & servis": "tagihan",
+    "investasi & tabungan": "tabungan",
+}
+
+
+def suggest_receipt_category(db: Session, user_id: int, merchant: str, hint: str) -> Category | None:
+    categories = db.query(Category).filter(
+        Category.user_id == user_id, Category.type == "expense",
+    ).order_by(Category.id).all()
+    names = {category.name: category for category in categories if category.name.casefold() != "lainnya"}
+    if not names:
+        return None
+
+    merchant_key = merchant.strip().lower()
+    if merchant_key and merchant_key not in GENERIC_RECEIPT_MERCHANTS:
+        description = func.lower(Transaction.description)
+        history = db.query(Transaction.category).filter(
+            Transaction.user_id == user_id,
+            Transaction.type == "expense",
+            Transaction.category.in_(names),
+            or_(description == merchant_key, description.startswith(f"{merchant_key} (struk ", autoescape=True)),
+        ).distinct().limit(2).all()
+        if len(history) == 1:
+            return names[history[0][0]]
+        if history:
+            return None
+
+    by_label = {name.casefold(): category for name, category in names.items()}
+    for label in (infer_category(merchant), hint):
+        key = label.strip().casefold()
+        if category := by_label.get(key) or by_label.get(RECEIPT_CATEGORY_ALIASES.get(key, "")):
+            return category
+    return None
+
+
 def account_keyboard(db: Session, user_id: int, reference: str, page: int, *, preferred: str | None = None) -> dict:
     accounts = db.query(Account.id, Account.name).filter(
         Account.user_id == user_id, Account.is_archived.is_(False),
@@ -152,7 +199,9 @@ def account_keyboard(db: Session, user_id: int, reference: str, page: int, *, pr
     return {"inline_keyboard": rows}
 
 
-def draft_text(payload: dict) -> str:
+def draft_text(
+    payload: dict, *, suggested_account: str | None = None, suggested_category: str | None = None,
+) -> str:
     bank = escape(payload["bank"].replace("_", " ").upper())
     merchant = escape(payload["merchant"])
     amount = f"Rp {payload['nominal']:,}".replace(",", ".")
@@ -161,8 +210,11 @@ def draft_text(payload: dict) -> str:
         "",
         f"• <b>Merchant/Penerima</b>: <code>{merchant}</code>",
         f"• <b>Nominal</b>: <code>{amount}</code>",
-        "• <b>Kategori</b>: pilih setelah menentukan rekening",
     ]
+    if suggested_account:
+        lines.append(f"• <b>Rekening saran</b>: {escape(suggested_account)}")
+    category_note = escape(suggested_category) if suggested_category else "pilih setelah menentukan rekening"
+    lines.append(f"• <b>Kategori</b>: {category_note}")
     if source := payload.get("payment_source"):
         lines.append(f"• <b>Sumber Dana</b>: <code>{escape(source)}</code>")
     if iso_date := payload.get("date"):
@@ -175,7 +227,8 @@ def draft_text(payload: dict) -> str:
             pass
     if reference := payload.get("source_ref"):
         lines.append(f"• <b>No. Referensi</b>: <code>{escape(reference)}</code>")
-    lines.extend(("", "Pilih rekening untuk mencatat ke Tillfold:"))
+    if not suggested_account:
+        lines.extend(("", "Pilih rekening untuk mencatat ke Tillfold:"))
     return "\n".join(lines)
 
 

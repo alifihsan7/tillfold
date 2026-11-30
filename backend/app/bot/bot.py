@@ -57,7 +57,10 @@ from app.models.user import User, TelegramAmountDraft, TelegramProcessedMessage
 from app.services.analytics import compute_safe_to_spend_metrics, resolve_pocket_account
 from app.services.paycheck_cycles import recorded_cycle_ends, receipt_allocations
 from app.services.personal_receipt_radar import PERSONAL_RECEIPT_PREFIX, card as personal_receipt_card
-from app.services.receipt_radar import DRAFT_PARSE_MODE, DRAFT_TTL, RECEIPT_PREFIX, account_keyboard, draft_text, resolve_draft
+from app.services.receipt_radar import (
+    DRAFT_PARSE_MODE, DRAFT_TTL, GENERIC_RECEIPT_MERCHANTS, RECEIPT_PREFIX, account_keyboard,
+    draft_text, resolve_draft, suggest_receipt_category,
+)
 from app.api.v1.endpoints.analytics import get_monthly_date_bounds
 
 API_BASE = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}"
@@ -2181,7 +2184,6 @@ def receipt_callback_key(ref_number: str, user_id: int, chat_id: int, message_id
     return blake2s(context, digest_size=12).hexdigest()
 
 
-GENERIC_RECEIPT_MERCHANTS = {"transaksi", "transaksi mandiri", "transaksi brimo", "gopay customer"}
 RECEIPT_MATCH_WINDOW = timedelta(minutes=30)
 
 
@@ -2213,48 +2215,6 @@ def find_similar_receipt_expenses(
     if not matches:
         return []
     return query.filter(or_(*matches)).order_by(Transaction.created_at.desc(), Transaction.id.desc()).limit(3).all()
-
-
-# The bank parser uses older labels while new accounts start with shorter names.
-RECEIPT_CATEGORY_ALIASES = {
-    "makanan & minuman": "makan",
-    "transportasi": "transport",
-    "kebutuhan harian": "belanja",
-    "langganan & servis": "tagihan",
-    "investasi & tabungan": "tabungan",
-}
-
-
-def suggest_receipt_category(db: Session, user_id: int, merchant: str, hint: str) -> Category | None:
-    from app.core.receipt_parser import infer_category
-
-    categories = db.query(Category).filter(
-        Category.user_id == user_id, Category.type == "expense",
-    ).order_by(Category.id).all()
-    names = {category.name: category for category in categories if category.name.casefold() != "lainnya"}
-    if not names:
-        return None
-
-    merchant_key = merchant.strip().lower()
-    if merchant_key and merchant_key not in GENERIC_RECEIPT_MERCHANTS:
-        description = func.lower(Transaction.description)
-        history = db.query(Transaction.category).filter(
-            Transaction.user_id == user_id,
-            Transaction.type == "expense",
-            Transaction.category.in_(names),
-            or_(description == merchant_key, description.startswith(f"{merchant_key} (struk ", autoescape=True)),
-        ).distinct().limit(2).all()
-        if len(history) == 1:
-            return names[history[0][0]]
-        if history:
-            return None
-
-    by_label = {name.casefold(): category for name, category in names.items()}
-    for label in (infer_category(merchant), hint):
-        key = label.strip().casefold()
-        if category := by_label.get(key) or by_label.get(RECEIPT_CATEGORY_ALIASES.get(key, "")):
-            return category
-    return None
 
 
 def receipt_category_keyboard(db: Session, user_id: int, key: str, account_id: int, suggested: Category | None, page: int) -> list:
@@ -2373,7 +2333,7 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                     edit_transaction_message(chat_id, msg_id, text, markup, token, parse_mode=DRAFT_PARSE_MODE)
                 return
         else:
-            if action in {"rcpt_pick", "rcpt_accounts", "rcpt_move"} and not personal:
+            if action in {"rcpt_pick", "rcpt_accounts", "rcpt_move", "rcpt_quick"} and not personal:
                 return
             if action in {"rcpt_cat", "rcpt_save", "rcpt_drop"} and not personal:
                 # Legacy buttons are tied to the account holder and the original message.
@@ -2388,16 +2348,17 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                     return
             if personal:
                 if not entry:
-                    edit_transaction_message(chat_id, msg_id, "Draf struk tidak tersedia atau sudah diproses.",
-                                             {"inline_keyboard": []}, token)
+                    if action != "rcpt_quick":
+                        edit_transaction_message(chat_id, msg_id, "Draf struk tidak tersedia atau sudah diproses.",
+                                                 {"inline_keyboard": []}, token)
                     return
-                if (action not in {"rcpt_pick", "rcpt_accounts", "rcpt_move", "rcpt_cat", "rcpt_save", "rcpt_drop"}
+                if (action not in {"rcpt_pick", "rcpt_accounts", "rcpt_move", "rcpt_cat", "rcpt_save", "rcpt_drop", "rcpt_quick"}
                         or not entry.get("user_id") or not entry.get("telegram_user_id")
                         or token != settings.TELEGRAM_BOT_TOKEN or user.telegram_mode != "shared"):
                     return
                 if action == "rcpt_accounts":
                     if len(parts) == 3 and re.fullmatch(r"[0-9]{1,5}", parts[2]):
-                        text, markup = personal_receipt_card(db, user.id, entry, int(parts[2]))
+                        text, markup = personal_receipt_card(db, user.id, entry, int(parts[2]), show_suggestion=False)
                         edit_transaction_message(chat_id, msg_id, text, markup, token, parse_mode=DRAFT_PARSE_MODE)
                     return
 
@@ -2419,7 +2380,7 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                 "reply_markup": {"inline_keyboard": []},
             }, timeout=8)
 
-        elif action in {"rcpt_rec", "rcpt_pick", "rcpt_cat", "rcpt_save"}:
+        elif action in {"rcpt_rec", "rcpt_pick", "rcpt_cat", "rcpt_save", "rcpt_quick"}:
             if not entry:
                 requests.post(f"https://api.telegram.org/bot{token}/editMessageText", json={
                     "chat_id": chat_id,
@@ -2449,6 +2410,8 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                 return
 
             p = entry.get("parsed", entry)
+            if action == "rcpt_quick" and (not choice or p.get("is_transfer")):
+                return
             nominal = int(p.get("nominal") or 0)
             merchant = str(p.get("merchant") or "Transaksi")
             bank = str(p.get("bank") or "Bank").upper()
@@ -2466,7 +2429,7 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                 Transaction.user_id == user.id,
                 or_(*(Transaction.raw_text.contains(f"[receipt_radar:ref_{ref}]", autoescape=True) for ref in references)),
             )
-            if action in ("rcpt_rec", "rcpt_pick") and not p.get("is_transfer"):
+            if action in ("rcpt_rec", "rcpt_pick", "rcpt_quick") and not p.get("is_transfer"):
                 if existing := same_reference.first():
                     notice = "Struk ini sudah tercatat."
                     if forwarded:
@@ -2486,9 +2449,10 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                         )
                     else:
                         details = "Ada pengeluaran dengan nominal dan rekening yang sama pada tanggal ini."
+                    next_action = f"rcpt_save:{key}:{account.id}:{choice}" if action == "rcpt_quick" else f"rcpt_cat:{key}:{account.id}:0"
                     markup = {"inline_keyboard": [[
                         {"text": "❌ Abaikan struk", "callback_data": f"rcpt_drop:{key}:{account.id}:0"},
-                        {"text": "✅ Tetap catat", "callback_data": f"rcpt_cat:{key}:{account.id}:0"},
+                        {"text": "✅ Tetap catat", "callback_data": next_action},
                     ]]}
                     edit_transaction_message(
                         chat_id, msg_id,
@@ -2568,9 +2532,11 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                 db.commit()
                 db.refresh(tx)
                 pocket_label = None
-                if chat_id == sender_id and msg.get("chat", {}).get("type") == "private" and not p.get("is_transfer"):
+                private_chat = chat_id == sender_id and msg.get("chat", {}).get("type") == "private"
+                if (private_chat or personal) and not p.get("is_transfer"):
                     pocket_label = transaction_pocket_label(db, tx, transaction_pockets(db, tx))
-                    markup = correction_markup([tx], chat_id, show_pockets=pocket_label is not None)
+                    if private_chat:
+                        markup = correction_markup([tx], chat_id, show_pockets=pocket_label is not None)
 
                 if not forwarded:
                     delete_pending_receipt(ref_num)
@@ -2582,10 +2548,19 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                     f"{merchant[:255]} · {format_rp(nominal)}\n"
                     f"Rekening: {chosen_acc}\n"
                     f"Kategori: {cat_name}\n"
-                    f"{pocket_line}"
+                    f"{pocket_line if private_chat else ''}"
                     f"No. referensi: {p.get('source_ref') or ref_num}\n\n"
                     f"{s2s_snippet}"
                 )
+                if personal and not private_chat and not p.get("is_transfer"):
+                    delivery = send_message(
+                        sender_id, f"{edit_text}\n{pocket_line}".rstrip() if pocket_line else edit_text,
+                        parse_mode=None, bot_token=token,
+                        reply_markup=correction_markup([tx], sender_id, show_pockets=pocket_label is not None),
+                    )
+                    edit_text = edit_text.rstrip()
+                    edit_text += ("\n\nTombol koreksi ada di chat pribadi dengan bot." if delivery and delivery.get("ok")
+                                  else "\n\nKoreksi transaksi dari dashboard Tillfold.")
 
             requests.post(f"https://api.telegram.org/bot{token}/editMessageText", json={
                 "chat_id": chat_id,

@@ -26,6 +26,7 @@ from app.models.transaction import Transaction
 from app.models.user import User
 from app.services.receipt_radar import (
     DRAFT_PARSE_MODE, MAX_EMAIL_BYTES, RECEIPT_SENDERS as SENDERS, account_keyboard, draft_text, parse_email, parse_forwarded_receipt,
+    suggest_receipt_category,
 )
 
 logger = logging.getLogger("receipt-radar")
@@ -91,38 +92,55 @@ def _payload(owner: User, reference: str, parsed: dict) -> dict:
     }
 
 
-def card(db: Session, user_id: int, payload: dict, page: int = 0) -> tuple[str, dict]:
+def card(db: Session, user_id: int, payload: dict, page: int = 0, *, show_suggestion: bool = True) -> tuple[str, dict]:
     reference = payload["reference"]
     preferred = payload.get("preferred_account")
+    if not payload.get("is_transfer"):
+        if page == 0 and preferred and show_suggestion:
+            account = db.query(Account).filter(
+                Account.user_id == user_id, Account.is_archived.is_(False), Account.name == preferred,
+            ).one_or_none()
+            category = suggest_receipt_category(db, user_id, payload["merchant"], payload.get("category", "")) if account else None
+            if category:
+                markup = {"inline_keyboard": [
+                    [{"text": "✅ Catat", "callback_data": f"rcpt_quick:{reference}:{account.id}:{category.id}"}],
+                    [
+                        {"text": "✏️ Pilih manual", "callback_data": f"rcpt_accounts:{reference}:0"},
+                        {"text": "❌ Abaikan", "callback_data": f"rcpt_drop:{reference}:0:0"},
+                    ],
+                ]}
+                text = draft_text(
+                    payload, suggested_account=account.name, suggested_category=category.name,
+                )
+                return text, markup
+        return draft_text(payload), account_keyboard(db, user_id, reference, page, preferred=preferred)
     markup = account_keyboard(db, user_id, reference, page, preferred=preferred)
-    text = draft_text(payload)
-    if payload.get("is_transfer"):
-        destination = payload.get("destination_name") or payload["merchant"]
-        if payload.get("destination_bank") and payload["destination_bank"].casefold() != destination.casefold():
-            destination += " · " + payload["destination_bank"]
-        nominal = f"Rp {payload['nominal']:,}".replace(",", ".")
-        fee = f"Rp {payload['admin_fee']:,}".replace(",", ".")
-        lines = [
-            "🔄 <b>RECEIPT RADAR: TRANSFER</b>", "",
-            f"• <b>Tujuan</b>: <code>{escape(destination)}</code>",
-            f"• <b>Nominal</b>: <code>{nominal}</code>",
-            f"• <b>Biaya Admin</b>: <code>{fee}</code>",
-        ]
-        if payload.get("source_ref"):
-            lines.append(f"• <b>No. Referensi</b>: <code>{escape(payload['source_ref'])}</code>")
-        lines.extend(("", "Pilih rekening di bawah untuk mencatat sebagai pengeluaran."))
-        text = "\n".join(lines)
-        if page == 0 and payload.get("is_internal_transfer"):
-            target_name = payload.get("destination_account_candidate")
-            accounts = db.query(Account.id, Account.name).filter(
-                Account.user_id == user_id, Account.is_archived.is_(False),
-                Account.name.in_((preferred, target_name)),
-            ).all()
-            ids = {account.name: account.id for account in accounts}
-            if preferred != target_name and preferred in ids and target_name in ids:
-                value = f"rcpt_move:{reference}:{ids[preferred]}:{ids[target_name]}"
-                label = f"🔄 Transfer {preferred} → {target_name}"
-                markup["inline_keyboard"].insert(0, [{"text": label, "callback_data": value}])
+    destination = payload.get("destination_name") or payload["merchant"]
+    if payload.get("destination_bank") and payload["destination_bank"].casefold() != destination.casefold():
+        destination += " · " + payload["destination_bank"]
+    nominal = f"Rp {payload['nominal']:,}".replace(",", ".")
+    fee = f"Rp {payload['admin_fee']:,}".replace(",", ".")
+    lines = [
+        "🔄 <b>RECEIPT RADAR: TRANSFER</b>", "",
+        f"• <b>Tujuan</b>: <code>{escape(destination)}</code>",
+        f"• <b>Nominal</b>: <code>{nominal}</code>",
+        f"• <b>Biaya Admin</b>: <code>{fee}</code>",
+    ]
+    if payload.get("source_ref"):
+        lines.append(f"• <b>No. Referensi</b>: <code>{escape(payload['source_ref'])}</code>")
+    lines.extend(("", "Pilih rekening di bawah untuk mencatat sebagai pengeluaran."))
+    text = "\n".join(lines)
+    if page == 0 and payload.get("is_internal_transfer"):
+        target_name = payload.get("destination_account_candidate")
+        accounts = db.query(Account.id, Account.name).filter(
+            Account.user_id == user_id, Account.is_archived.is_(False),
+            Account.name.in_((preferred, target_name)),
+        ).all()
+        ids = {account.name: account.id for account in accounts}
+        if preferred != target_name and preferred in ids and target_name in ids:
+            value = f"rcpt_move:{reference}:{ids[preferred]}:{ids[target_name]}"
+            label = f"🔄 Transfer {preferred} → {target_name}"
+            markup["inline_keyboard"].insert(0, [{"text": label, "callback_data": value}])
     return text, markup
 
 

@@ -152,6 +152,10 @@ if os.path.exists(INDEX_PATH):
 @app.get("/landing/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 @app.get("/dashboard/", include_in_schema=False)
+@app.get("/privasi", include_in_schema=False)
+@app.get("/privasi/", include_in_schema=False)
+@app.get("/syarat", include_in_schema=False)
+@app.get("/syarat/", include_in_schema=False)
 def frontend_page(request: Request):
     page = request.url.path.strip("/")
     page_path = os.path.join(STATIC_DIR, f"{page}.html")

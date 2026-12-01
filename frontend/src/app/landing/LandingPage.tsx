@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowLeftRight, BarChart2, Plus, Receipt, Send, UserPlus, Wallet } from "@/components/icons";
+import { ArrowLeftRight, Plus, Receipt, UserPlus, Wallet } from "@/components/icons";
 import { ChatDemo, PaydayDemo, ReportDemo } from "./LandingDemos";
 import { LandingMotion } from "./LandingMotion";
 import styles from "./landing.module.css";
@@ -14,12 +14,6 @@ export const metadata: Metadata = {
 };
 
 const chart = [33, 52, 27, 64, 39, 23, 48, 74, 29, 58, 42, 87, 45, 31];
-const benefits = [
-  { id: "contoh-chat", icon: Send, title: "Catat lewat Telegram", description: "Coba kirim transaksi dari chat." },
-  { id: "contoh-gaji", icon: Wallet, title: "Atur anggaran per siklus", description: "Coba geser porsi uang harian." },
-  { id: "contoh-arus-kas", icon: BarChart2, title: "Baca arus kas", description: "Pilih hari untuk lihat pengeluaran." },
-];
-
 const steps = [
   { icon: UserPlus, title: "Masuk atau buat akun", description: "Simpan catatan keuangan di akun Tillfold kamu." },
   { icon: Wallet, title: "Tambahkan rekening", description: "Masukkan rekening atau dompet yang kamu pakai dan saldo awalnya." },
@@ -106,17 +100,6 @@ export default function LandingPage() {
           <div className={styles.heroVisual}><DashboardPreview /></div>
         </section>
 
-        <ul className={styles.benefits} aria-label="Keunggulan Tillfold">
-          {benefits.map(({ id, icon: Icon, title, description }) => (
-            <li key={id} data-landing-reveal>
-              <a href={`#${id}`}>
-                <span className={styles.benefitIcon}><Icon size={22} aria-hidden="true" /></span>
-                <div><strong>{title}</strong><p>{description}</p></div>
-              </a>
-            </li>
-          ))}
-        </ul>
-
         <section id="fitur" className={`${styles.panel} ${styles.features}`} aria-labelledby="features-title">
           <div className={styles.featureHeading} data-landing-reveal>
             <h2 id="features-title">Dari catat sampai cek saldo.</h2>
@@ -178,6 +161,8 @@ export default function LandingPage() {
         <Brand />
         <nav aria-label="Navigasi footer">
           <a href={telegram}>Telegram</a>
+          <a href="/privasi">Privasi</a>
+          <a href="/syarat">Syarat</a>
           <a href="#tillfold-landing">Kembali ke atas</a>
         </nav>
       </footer>

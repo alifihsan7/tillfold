@@ -56,15 +56,11 @@ export function LumaOverview({
   );
 
   if (isGuest) return (
-    <div className="fold-grid">
-      <section className="fold-hero fold-message" aria-label="Mulai mencatat keuangan">
+    <div className="fold-grid fold-guest-grid">
+      <section className="fold-hero fold-message fold-guest-hero" aria-label="Mulai mencatat keuangan">
         <h2>Saldo, jatah belanja, dan catatan harian</h2>
-        <p>Masuk untuk melihat rekening dan transaksi Anda. Data keuangan belum ditampilkan.</p>
+        <p>Masuk untuk melihat saldo rekening, batas belanja harian, dan transaksi Anda. Data keuangan belum ditampilkan.</p>
         <button type="button" className="fold-action" onClick={onSignIn}>Masuk ke akun</button>
-      </section>
-      <section className="fold-card fold-message" aria-label="Panduan ringkasan">
-        <h2>Ringkasan keuangan</h2>
-        <p>Lihat saldo rekening, batas belanja harian, dan transaksi di satu tempat.</p>
       </section>
     </div>
   );

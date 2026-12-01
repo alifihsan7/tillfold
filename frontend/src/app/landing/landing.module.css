@@ -247,40 +247,6 @@
 .bars .peak { background: #555d6b; }
 .chartAxis { display: flex; justify-content: space-between; margin-top: .25rem; }
 
-.benefits {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .5rem;
-  background: #e8ecf1;
-  border-radius: 1.35rem;
-  padding: .5rem;
-}
-.benefits li { min-width: 0; }
-.benefits a {
-  display: flex;
-  align-items: center;
-  gap: .85rem;
-  height: 100%;
-  padding: .9rem clamp(.7rem, 2.5vw, 1.55rem);
-  border-radius: 1rem;
-  background: #f9fafb;
-}
-.benefits a:hover { background: #f0f4fa; }
-.benefitIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.7rem;
-  height: 2.7rem;
-  border-radius: .9rem;
-  background: #dce6f2;
-  color: #314a68;
-}
-.benefits li:nth-child(2) .benefitIcon { background: #ebe8df; color: #675537; }
-.benefits li:nth-child(3) .benefitIcon { background: #deebe8; color: #375b58; }
-.benefits strong { font-weight: 800; font-size: .91rem; }
-.benefits p { color: var(--muted); font-size: .88rem; }
-
 .featureHeading {
   display: flex;
   align-items: baseline;
@@ -482,7 +448,6 @@
 @media (max-width: 58rem) {
   .hero { padding: 1.65rem; gap: 1.5rem; min-height: 0; }
   .heroCopy h1 { font-size: clamp(2.25rem, 5.15vw, 3.7rem); }
-  .benefits a { gap: .65rem; }
   .demo { padding: .65rem; }
 }
 
@@ -501,7 +466,7 @@
   .headerAction { min-height: 2.65rem; padding-inline: .85rem; }
   .sections { gap: .85rem; }
   .hero, .features, .guide, .faq { border-radius: 1.25rem; }
-  .hero, .featureGrid, .benefits, .guide, .faq { grid-template-columns: minmax(0, 1fr); }
+  .hero, .featureGrid, .guide, .faq { grid-template-columns: minmax(0, 1fr); }
   .hero { --corner-depth: 2.5rem; padding: 1.35rem .85rem .85rem; gap: 1.3rem; }
   .feature { --corner-depth: 1.7rem; }
   .heroCopy { text-align: center; }
@@ -514,8 +479,6 @@
   .balance, .daily { padding: .55rem; }
   .balance { min-height: 5rem; }
   .bars { height: 5.25rem; }
-  .benefits { gap: .45rem; }
-  .benefits a { padding: .75rem; }
   .featureGrid { gap: .7rem; }
   .demo { min-height: 0; padding: .85rem; }
   .guide h2, .faq h2 { max-width: 17ch; }
@@ -566,7 +529,6 @@
   .site .feature[data-landing-entered] { animation-name: previewEnter; }
   .site .guide li[data-landing-entered] { animation-name: stepEnter; }
 
-  [data-landing-entered] .benefitIcon,
   .guide li[data-landing-entered] .stepTop svg {
     animation: iconEnter 650ms var(--landing-ease) calc(var(--reveal-delay, 0ms) + 90ms) both;
   }
@@ -640,8 +602,8 @@
   }
 
   @media (min-width: 44.01rem) {
-    .benefits li:nth-child(2), .featureGrid > :nth-child(2) { --reveal-delay: 75ms; }
-    .benefits li:nth-child(3), .featureGrid > :nth-child(3) { --reveal-delay: 150ms; }
+    .featureGrid > :nth-child(2) { --reveal-delay: 75ms; }
+    .featureGrid > :nth-child(3) { --reveal-delay: 150ms; }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -656,10 +618,6 @@
     }
     .site :is(.headerAction, .heroAction, .demoAction, .footer nav a):hover:not(:active) { translate: 0 -2px; }
     .demoAction:hover svg { translate: 2px -2px; }
-    .benefits a { translate: 0; }
-    .benefits a:hover { translate: 0 -3px; }
-    .benefitIcon svg { transition: rotate 320ms var(--landing-ease); }
-    .benefits a:hover svg { rotate: -9deg; }
     .reportBars button:hover:not([aria-pressed="true"]) span { translate: 0 -2px; }
     .faq summary:hover:not(:focus-visible) { background: #edf2f8; }
     .feature { transition: transform 300ms var(--landing-ease), box-shadow 300ms var(--landing-ease); }

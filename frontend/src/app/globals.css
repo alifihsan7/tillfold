@@ -304,21 +304,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 /* Shared surfaces and 44px touch targets. */
 
 @layer components {
-  .luma-hero {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 28px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-  }
-
-  .luma-ember-glow {
-    background: radial-gradient(circle, rgb(var(--luma-ember-rgb) / .32) 0%, transparent 70%);
-    filter: blur(36px);
-    pointer-events: none;
-  }
-
   .luma-touch {
     min-height: 44px;
   }

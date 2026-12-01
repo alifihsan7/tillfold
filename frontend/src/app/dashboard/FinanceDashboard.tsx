@@ -1285,7 +1285,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           <button
             type="button"
             aria-label={currentUser ? `Profil ${currentUser.full_name}` : "Masuk atau kelola akun"}
-            title={sidebarCollapsed ? (currentUser ? currentUser.full_name : "Masuk / Akun") : undefined}
+            title={sidebarCollapsed ? (currentUser ? currentUser.full_name : "Masuk") : undefined}
             onClick={() => {
               if (currentUser) {
                 setProfileModalTab("profile");
@@ -1298,27 +1298,16 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-full bg-luma-sage/15 border border-luma-sage/30 text-luma-sage font-semibold text-xs flex items-center justify-center shrink-0">
-                {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : "U"}
+                {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : <User className="w-4 h-4" aria-hidden="true" />}
               </div>
               <div className="luma-sidebar-copy min-w-0 flex-1">
                 <p className="text-luma-ivory font-semibold text-xs truncate group-hover:text-luma-ember transition-colors">
-                  {currentUser ? currentUser.full_name : "Masuk / Akun"}
+                  {currentUser ? currentUser.full_name : "Masuk"}
                 </p>
                 <p className="text-xs text-luma-smoke font-sans truncate">
                   {currentUser ? `@${currentUser.username}` : "Mode tamu"}
                 </p>
               </div>
-              {currentUser ? (
-                <span className="luma-sidebar-copy inline-flex items-center gap-1.5 text-xs text-luma-sage font-medium px-2 py-0.5 rounded-full bg-luma-sage/10 border border-luma-sage/25 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-luma-sage"></span>
-                  Aktif
-                </span>
-              ) : (
-                <span className="luma-sidebar-copy inline-flex items-center gap-1.5 text-xs text-luma-smoke font-medium px-2 py-0.5 rounded-full bg-white/[0.04] border border-luma-smokeline shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-luma-smoke"></span>
-                  Tamu
-                </span>
-              )}
             </div>
           </button>
         </div>
@@ -1365,11 +1354,11 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 setIsAuthModalOpen(true);
               }
             }}
-            title={currentUser ? currentUser.full_name : "Masuk / Akun"}
+            title={currentUser ? currentUser.full_name : "Masuk"}
             aria-label={currentUser ? currentUser.full_name : "Masuk atau kelola akun"}
-            className="luma-touch min-w-[44px] inline-flex items-center justify-center rounded-full bg-luma-sage/15 border border-luma-sage/30 text-luma-sage font-semibold text-xs shrink-0 active:scale-95 cursor-pointer"
+            className="luma-touch min-w-[44px] inline-flex items-center justify-center rounded-full bg-luma-sage/15 border border-luma-sage/30 text-luma-sage font-semibold text-xs shrink-0 cursor-pointer"
           >
-            {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : "U"}
+            {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : <User className="w-4 h-4" aria-hidden="true" />}
           </button>
           <button
             onClick={() => setIsMobileDrawerOpen(true)}
@@ -1387,7 +1376,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         <div className="fixed inset-0 z-50 md:hidden flex">
           {/* Backdrop */}
           <div
-            className="fold-mobile-drawer-scrim fixed inset-0 bg-black/80 backdrop-blur-xs"
+            className="fold-mobile-drawer-scrim fixed inset-0 bg-black/80"
             onClick={() => setIsMobileDrawerOpen(false)}
           />
 
@@ -1530,7 +1519,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                         <FileSpreadsheet className="w-4 h-4 shrink-0 text-luma-smoke" />
                         <span className="truncate">Tautkan Google Sheets</span>
                       </div>
-                      <span className="text-xs uppercase font-semibold text-luma-sage bg-luma-sage/10 px-1.5 py-0.5 rounded">Setup</span>
+                      <span className="ui-badge ui-badge--neutral shrink-0">Belum diatur</span>
                     </button>
                   )
                 )}
@@ -1541,10 +1530,10 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             <div className="pt-4 border-t border-luma-smokeline text-xs mt-6">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-full bg-luma-sage/15 border border-luma-sage/30 text-luma-sage font-semibold text-xs flex items-center justify-center shrink-0">
-                  {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : "U"}
+                  {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : <User className="w-4 h-4" aria-hidden="true" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-luma-ivory font-semibold truncate">{currentUser?.full_name || "Pengguna AI7"}</p>
+                  <p className="text-luma-ivory font-semibold truncate">{currentUser?.full_name || "Tamu"}</p>
                   <p className="text-xs text-luma-smoke font-sans truncate">
                     {currentUser?.telegram_chat_id ? `Telegram ID: ${currentUser.telegram_chat_id}` : "Mode tamu"}
                   </p>
@@ -1608,7 +1597,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
       {/* MAIN VIEWPORT */}
       <main id="main-content" data-view={activeNav} ref={mainContentRef} className="luma-main flex-1 overflow-y-auto w-full">
         {/* Persistent Sticky Topbar Header — slim Luma: period + utilities menu */}
-        <header className="luma-topbar sticky top-0 z-20 bg-luma-charcoal/90 backdrop-blur-md border-b border-luma-smokeline/60 py-2.5 px-4 sm:px-6 lg:px-8">
+        <header className="luma-topbar sticky top-0 z-20 bg-luma-charcoal border-b border-luma-smokeline/60 py-2.5 px-4 sm:px-6 lg:px-8">
           <div className="luma-topbar-inner max-w-7xl 2xl:max-w-[1600px] mx-auto w-full flex flex-row items-center justify-between gap-3 sm:gap-4">
             <span className="fold-topbar-title" aria-hidden="true">{activeNav}</span>
             {/* Pure Control Period Selector & Theme Switch */}
@@ -1801,16 +1790,14 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             {activePaycheckSession && activePaycheckSession.status === "in_progress" && (
               <div className="luma-glass !rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-luma-sage/15 border border-luma-sage/30 flex items-center justify-center text-luma-sage shrink-0">
-                    <CheckCircle2 className="w-5 h-5 text-luma-sage" />
-                  </div>
+                  <CheckCircle2 className="w-5 h-5 shrink-0 text-luma-secondary" aria-hidden="true" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-sm text-luma-ivory">
                         Distribusi gajian sedang berjalan
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-xs font-sans font-semibold bg-luma-sage/15 text-luma-sage border border-luma-sage/30">
-                        {activePaycheckSession.completed_steps} / {activePaycheckSession.total_steps} Selesai ({activePaycheckSession.progress_percentage}%)
+                      <span className="ui-badge">
+                        {activePaycheckSession.completed_steps} dari {activePaycheckSession.total_steps} selesai
                       </span>
                     </div>
                     <p className="text-xs text-luma-smoke truncate mt-0.5">
@@ -2414,7 +2401,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-luma-smokeline">
                     <div className="min-w-0 flex-1 flex items-center gap-4">
                       <div className="w-14 h-14 rounded-full bg-luma-sage/15 border border-luma-sage/30 text-luma-sage font-semibold text-xl flex items-center justify-center shrink-0">
-                        {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : "U"}
+                        {currentUser ? currentUser.full_name.charAt(0).toUpperCase() : <User className="w-4 h-4" aria-hidden="true" />}
                       </div>
                       <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h2 className="tf-profile-identity ai7-type-section text-luma-ivory tracking-tight">
@@ -2521,9 +2508,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                     <div className="p-4 sm:p-5 rounded-2xl luma-inset space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-2xl bg-luma-sage/15 border border-luma-sage/30 text-luma-sage flex items-center justify-center shrink-0">
-                            <FileSpreadsheet className="w-5 h-5" />
-                          </div>
+<FileSpreadsheet className="w-5 h-5 shrink-0 text-luma-secondary" aria-hidden="true" />
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-luma-ivory">Google Sheets Rapor Keuangan</div>
                             <div className="text-xs text-luma-smoke mt-0.5 truncate">
@@ -2983,18 +2968,17 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
       {toastMessage && (
         <aside
           aria-live="polite"
-          className="luma-toast fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-obsidian-card/95 backdrop-blur-md border border-amberGold/30 text-slateText-primary shadow-2xl"
+          className="luma-toast fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 border"
         >
-          <div className="w-7 h-7 rounded-xl bg-amberGold/15 border border-amberGold/30 flex items-center justify-center text-amberGold shrink-0">
-            <CheckCircle2 className="w-4 h-4" />
-          </div>
+          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           <div className="text-xs sm:text-sm font-medium text-luma-ivory pr-2">
             {toastMessage}
           </div>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-luma-smoke hover:text-luma-ivory p-1 rounded-lg transition"
+            aria-label="Tutup notifikasi"
+            className="text-luma-smoke hover:text-luma-ivory min-w-9 min-h-9 inline-flex items-center justify-center rounded-full transition"
           >
             <X className="w-3.5 h-3.5" />
           </button>

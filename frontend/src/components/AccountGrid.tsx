@@ -440,12 +440,12 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
           </div>
         </div>
       </CustomModal>
-      {/* Modal Konfirmasi Hapus Rekening — Luma smoked glass */}
+      {/* Modal Konfirmasi Hapus Rekening */}
       {reconcileId !== null && <ReconcileAccountModal key={reconcileId} accountId={reconcileId}
         onClose={() => setReconcileId(null)} onSuccess={() => onReconciled?.()} />}
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-label="Hapus rekening">
-          <div className="luma-hero max-w-md w-full p-6 space-y-4">
+        <div className="luma-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Hapus rekening">
+          <div className="luma-dialog-panel max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-luma-coral">
                 <AlertTriangle className="w-5 h-5" />

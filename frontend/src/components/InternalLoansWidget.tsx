@@ -321,12 +321,12 @@ export function InternalLoansWidget({
                     </div>
                   </div>
 
-                  {/* Flow description: Akun Asal (Kreditor) -> Akun Tujuan (Debitur) */}
+                  {/* Flow description: Akun Asal (kreditor) -> Akun Tujuan (debitur) */}
                   <div className="p-3 rounded-xl bg-black/20 border border-luma-smokeline/40 flex items-center justify-between gap-2">
                     {/* Sumber / Kreditor */}
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs uppercase font-semibold text-luma-smoke tracking-wider block">
-                        Asal (Kreditor)
+                      <span className="text-xs font-semibold text-luma-smoke block">
+                        Asal (kreditor)
                       </span>
                       <p className="text-xs sm:text-sm font-semibold text-luma-ivory truncate mt-0.5">
                         {loan.source_account_name}
@@ -344,8 +344,8 @@ export function InternalLoansWidget({
 
                     {/* Peminjam / Debitur */}
                     <div className="min-w-0 flex-1 text-right">
-                      <span className="text-xs uppercase font-semibold text-luma-smoke tracking-wider block">
-                        Tujuan (Debitur)
+                      <span className="text-xs font-semibold text-luma-smoke block">
+                        Tujuan (debitur)
                       </span>
                       <p className="text-xs sm:text-sm font-semibold text-luma-ivory truncate mt-0.5">
                         {loan.target_account_name}

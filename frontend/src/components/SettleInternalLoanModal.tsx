@@ -127,8 +127,8 @@ export function SettleInternalLoanModal({
           <div className="flex items-center justify-between gap-2 p-3 rounded-xl luma-readout">
             {/* Debtor (Yang membayar balik) */}
             <div className="min-w-0">
-              <span className="text-xs uppercase font-semibold text-luma-smoke tracking-wider block">
-                Peminjam (Membayar)
+              <span className="text-xs font-semibold text-luma-smoke block">
+                Peminjam (membayar)
               </span>
               <p className="text-xs sm:text-sm font-semibold text-luma-ivory truncate mt-0.5">
                 {loan.target_account_name}
@@ -146,7 +146,7 @@ export function SettleInternalLoanModal({
 
             {/* Creditor (Yang menerima pelunasan) */}
             <div className="min-w-0 text-right">
-              <span className="text-xs uppercase font-semibold text-luma-smoke tracking-wider block">
+              <span className="text-xs font-semibold text-luma-smoke block">
                 Rekening pemberi pinjaman
               </span>
               <p className="text-xs sm:text-sm font-semibold text-luma-ivory truncate mt-0.5">

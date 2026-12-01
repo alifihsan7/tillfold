@@ -591,12 +591,10 @@ export function ManageCategoriesModal({
 
       {/* CONFIRMATION & FALLBACK REASSIGNMENT SUB-MODAL */}
       {deletingCat && (
-        <div className="fixed inset-0 z-60 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-obsidian-card border border-luma-smokeline rounded-3xl p-5 sm:p-6 w-full max-w-md shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+        <div className="luma-dialog-backdrop fixed inset-0 z-60 flex items-center justify-center p-4">
+          <div className="luma-dialog-panel rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-2xl bg-coralFall/15 text-coralFall border border-coralFall/30 shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
+              <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0 text-coralFall" aria-hidden="true" />
               <div>
                 <h3 className="ai7-type-card text-white">
                   Hapus kategori &quot;{deletingCat.name}&quot;?

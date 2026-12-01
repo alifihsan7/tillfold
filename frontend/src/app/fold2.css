@@ -317,7 +317,7 @@
   .fold-category-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
   .fold-category-filters .ui-segment { flex-direction: column; gap: 2px; min-width: 0; padding: 8px 4px; font-size: 12px; }
 }
-.tillfold-fold :is(.luma-inset, .luma-readout, .luma-glass, .luma-matte, .luma-hero, .ui-segmented, .ai7-tab-group) { border-color: transparent; }
+.tillfold-fold :is(.luma-inset, .luma-readout, .luma-glass, .luma-matte, .ui-segmented, .ai7-tab-group) { border-color: transparent; }
 .fold-goal-progress { background: var(--fold-edge); }
 .tillfold-fold .ui-selected { border-radius: 999px; }
 .light .tillfold-fold .ui-selected {
@@ -812,6 +812,9 @@ html:not(.light) .fold-hero {
 .fold-page .fold-wallet-reconcile:hover { background: var(--fold-control-hover); }
 .fold-page .fold-wallet-reconcile:active { background: var(--fold-control-pressed); }
 .fold-message { display: grid; gap: 10px; align-content: start; justify-items: start; padding: 20px; }
+/* Guest overview: one compact panel; no empty hero height and no second card repeating it. */
+.fold-grid.fold-guest-grid { grid-template-columns: minmax(0, 42rem); }
+.fold-hero.fold-guest-hero { min-height: 0; padding-inline-end: calc(var(--fold-size) + 12px); padding-block-end: 24px; }
 .fold-guest-view { max-width: 42rem; padding: clamp(1.25rem, 4vw, 2rem); }
 .fold-guest-view .luma-action-primary { margin-top: .375rem; }
 .fold-budget .fold-message { padding: 4px 0; }

@@ -123,12 +123,14 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
             // @ts-expect-error google GIS global
             window.google.accounts.id.renderButton(btn, {
               type: "standard",
-              shape: "rectangular",
+              shape: "pill",
               theme: "filled_black",
               text: "continue_with",
               size: "large",
               logo_alignment: "left",
-              width: 380,
+              locale: "id",
+              // GIS accepts 200–400 px; match the form width so phones don't clip the logo.
+              width: Math.round(Math.min(400, Math.max(200, btn.clientWidth))),
             });
           }
         } catch {
@@ -547,6 +549,12 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
                   </>
                 )}
               </button>
+              <p className="mt-3 text-xs text-luma-smoke text-center">
+                Dengan mendaftar, Anda menyetujui{" "}
+                <a href="/syarat" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-luma-ivory">syarat layanan</a>{" "}
+                dan{" "}
+                <a href="/privasi" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-luma-ivory">kebijakan privasi</a>.
+              </p>
             </div>
           </form>
         )}

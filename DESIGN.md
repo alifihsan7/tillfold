@@ -43,6 +43,7 @@ Account colors appear only as a small identifying dot. User-selected category co
 | Panels, cards, data states | 28 px |
 | Dialogs and bottom sheets | 32 px (sheets round the top corners only) |
 | Menus, popups, calendar | 20 px |
+| Toasts | 24 px |
 | Inset readouts and legends | 14–20 px |
 | Fields, selects, date and currency wrappers | 14 px |
 | Buttons, chips, segments, icon buttons, badges, topbar | 999 px |
@@ -85,13 +86,16 @@ Use sentence case for headings, labels, buttons and badges ("Total pemasukan", "
 - Icon buttons and links are 36 px on desktop and 44 px below 768 px. Form controls, dialog buttons and navigation are 44 px at every width. Primary pressed state darkens the fill; buttons never gain a border on press.
 - Chips: selected state is the inverted primary fill with `aria-pressed`. Neutral selected tabs use a silver fill and bold text in light mode and a surface-colored pill in dark mode. Income and expense segments use semantic tints.
 - Selected rows in menus use a silver fill with weight 700. The light-mode date picker uses the same silver fill for the selected day. In the transaction calendar, the selected day has a bottom inset line in `--fold-focus`.
-- Focus: every interactive element shows a 2 px outline in `--fold-focus`. Elements that sit on ink or inside a clipped group use an inset bottom line instead.
+- Focus: keyboard focus fills the control with `--fold-field-active` (a blue-grey surface) and keeps text at full contrast; there is no outline, except in forced-colors mode, which draws a 2 px `Highlight` outline. Dialogs move focus to their close button on open, so that button shows the focus fill when a dialog opens on its own (for example the guest sign-in). This is intended, not a stray accent.
 - Status and category badges use the badge radius (pill) and weight 650. Hand-built icon and color pickers use the same silver selected fill as neutral tabs; selection never adds a persistent outline.
 - Checkboxes: field fill unchecked, primary fill checked.
+- Labels, badges and field captions are sentence case. No `uppercase` or wide letter-spacing on interface text.
+- Sign-in and sign-up: the Google button is rendered by Google Identity Services as a pill (`filled_black`, `locale: "id"`), sized to the form width at render time within GIS's 200–400 px range so it never clips in a bottom sheet. Every auth field has a leading glyph: `User` for name, `AtSign` for username, `Mail` for email, `KeyRound` for passwords. Fields pair in two columns from 768 px; email spans both. The dialog subtitle follows the active tab. Sign-up ends with one line linking `/syarat` and `/privasi`.
 
 ## Layout
 
 - The app fills the viewport. The sidebar is a separate rounded panel inset 16 px from the screen edge, 244 px wide, collapsible to an icon rail with a 44 px toggle. The browser remembers the choice.
+- The sidebar ends with an account card: avatar, name and one secondary line. Signed in, the avatar is the name's initial and the line is `@username`. As a guest, the avatar is the `User` glyph, the name reads "Masuk" and the line reads "Mode tamu". No status badge or dot; the second line already says the state. The mobile topbar avatar follows the same rule.
 - The topbar is a pill containing the period selector, the theme toggle and other global actions. At 1130 px and wider the page title moves into the topbar and the in-page title becomes screen-reader-only.
 - Below 768 px: bottom navigation, a drawer for secondary pages, bottom sheets by default for dialogs with safe-area padding.
 - Overview grid is 1.62 fr main column plus 1 fr side column, stacking below 1024 px. Summary grids use one column on phones, two at medium widths, four from 1440 px.
@@ -100,7 +104,7 @@ Use sentence case for headings, labels, buttons and badges ("Total pemasukan", "
 ## Icons
 
 - UI glyphs come from `frontend/src/components/icons.tsx`: a local SVG line set with a 24-unit grid, 1.7-unit strokes, square terminals and slightly rounded joins. Navigation uses 20 px glyphs (1.9-unit strokes for the selected item); action icons use 14–16 px and supporting marks 20–24 px.
-- Shapes distinguish functions: a ledger for the overview, receipt for transactions, divided wallet for budget, milestone flag for goals and a simple chart for reports. Settings uses sliders, and the wishlist uses a bookmark instead of sparkle decoration.
+- Shapes distinguish functions: a ledger for the overview, receipt for transactions, divided wallet for budget, milestone flag for goals and a simple chart for reports. Settings uses sliders, and the wishlist uses a bookmark instead of sparkle decoration. The `Sparkles` export is that bookmark (used for the "Impian" goal); the name is historical, the drawing is not a sparkle.
 - Interface and decorative icons are neutral. Semantic money/error colors remain on financial/status controls, and user-selected category/goal colors remain on dots, badges and progress bars. Dialog, goal, category and pocket marks have no colored icon tile.
 - Category marks identify their subject (food, shopping, transport, utilities, health, education, income); unknown names use a tag. Incoming money consistently points down-left, outgoing money up-right, and paired transfers use two opposing arrows.
 - Built-in goal keys stay compatible with saved data. Custom user-selected emoji remain user content. The Google sign-in mark and Tillfold logo are brand assets, separate from this UI set.
@@ -129,10 +133,30 @@ Tokens: `--luma-motion-quick` 140 ms, `--luma-motion-panel` 220 ms, `--luma-moti
 - **Goals**: category palette colors also drive goal dots, badges and progress fills, preserving Emerald, Cyan, Amber, Purple and Rose. Mobile color pickers use two columns so names remain readable.
 - **Categories**: filters and management dialogs use the shared neutral segmented control. Category cards sit on `--fold-panel`, with progress tracks on `--fold-edge`; user-selected accent colors remain intact. Transaction types read “Pengeluaran” and “Pemasukan”.
 - **Nested tab frames**: inner pill tabs sit in a 4 px inset frame with a 22 px radius.
+- **Guest overview**: one compact hero panel (max 42 rem, no minimum height) with a heading, one sentence saying no financial data is shown yet, and "Masuk ke akun". No second card restating the same thing.
+- **Toast**: `.luma-toast` on `--fold-ink` with `--fold-on-ink` text, 24 px radius and the overlay shadow. A plain glyph sits before the message, with no tinted tile, and the close button has an accessible name and a 36 px target. No blur.
+- **Progress banners** (for example the paycheck checklist): a `luma-glass` panel, a neutral glyph without a tile, the title, a pill `ui-badge` such as "3 dari 5 selesai", and one primary action.
+- **Confirmation dialogs**: hand-built confirms use `luma-dialog-backdrop` and `luma-dialog-panel`, so they share the Fold surface, scrim and shadow. The warning glyph sits bare in `--luma-coral` / `coralFall`, without a tinted tile. No backdrop blur anywhere.
+
+## Public pages
+
+The landing page (`frontend/src/app/landing/`) and the legal pages `/privasi` and `/syarat` (`frontend/src/app/legal/`, `privasi/`, `syarat/`) are light-only marketing surfaces with their own CSS modules (`landing.module.css`, `legal.module.css`). They reuse the Fold shapes (pills, folded corner, Plus Jakarta Sans) but not the app tokens.
+
+- Landing order: hero with the sample dashboard (labelled "Contoh dashboard"), the three interactive feature demos, the four start steps, FAQ, footer. Each feature appears once; there is no separate benefit strip repeating the demos.
+- The footer links Telegram, Privasi, Syarat and back to top.
+- The legal pages describe only what the code does: stored data, the optional Telegram, AI media reading, Gmail (read-only) and Google Sheets integrations, backup export and in-app account deletion. When data handling changes, update the page and its "Terakhir diperbarui" date in the same change.
+- The backend serves `/privasi` and `/syarat` through the same static-page route as `/landing` and `/dashboard` in `backend/main.py`. A new public page needs a route there too.
 
 ## Scope and known deviations
 
-This document describes the target. Resolved on 2026-11-22:
+This document describes the target. Resolved on 2026-12-01 (UI audit):
+
+- Glass and glow leftovers were removed: `.luma-hero` (24 px backdrop blur) and the unused `.luma-ember-glow` orb are gone, along with the blur on the toast, the topbar, the mobile drawer scrim and the category confirm.
+- Colored icon tiles were removed from the toast, the paycheck banner, the Sheets card and the category delete confirm.
+- Uppercase, wide-tracked labels in the internal-loan widget and settle dialog, and the "SETUP" badge, became sentence case ("Belum diatur").
+- The guest overview and the guest account card were simplified as described above. The old "Pengguna AI7" fallback name and the scale-on-press on the mobile avatar were removed.
+
+Resolved on 2026-11-22:
 
 - Radius tokens live only in `globals.css` (28 / 14 / 999 px). Tailwind `rounded-xl` maps to the control radius and `rounded-2xl` / `rounded-3xl` to the panel radius, so raw classes land on the Fold scale.
 - The Fold color remap applies at `:root` as well as `.tillfold-fold`, so `body`, scrollbars and portaled menus share the Fold palette. The legacy Ink & Silver and bluish light values were removed from `globals.css`; only `--luma-ember`, gold, transfer and a few accent tokens remain there.

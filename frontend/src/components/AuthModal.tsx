@@ -276,7 +276,6 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
           setError(null);
         }} />
 
-        {/* Google Sign-in Section */}
         <div className="space-y-2">
           {googleConfig.is_configured ? (
             <div className="space-y-2">
@@ -353,7 +352,6 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
           </div>
         </div>
 
-        {/* Error Alert */}
         {error && (
           <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-coralFall/10 border border-coralFall/25 text-coralFall text-xs leading-relaxed animate-fadeIn">
             <AlertCircle className="w-4 h-4 shrink-0 text-coralFall mt-0.5" />
@@ -361,7 +359,6 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
           </div>
         )}
 
-        {/* Login Form */}
         {googleLinkCredential ? (
           <form className="space-y-4" onSubmit={(event) => {
             event.preventDefault();

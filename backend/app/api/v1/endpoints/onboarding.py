@@ -29,7 +29,6 @@ def complete_onboarding(
         now_wib = datetime.now(WIB)
         tx_date = payload.cycle_start_date or now_wib.date()
 
-        # 1. Create Accounts
         for acc in payload.initial_accounts:
             existing_acc = db.query(Account).filter(Account.user_id == user.id, Account.name == acc.name).first()
             if existing_acc:
@@ -52,7 +51,6 @@ def complete_onboarding(
                     raw_text=f"Saldo Awal {acc.name} Rp {acc.initial_balance:,}", date=tx_date,
                 ))
 
-        # 2. Create or Update PaycheckConfig
         cfg = db.query(PaycheckConfig).filter(PaycheckConfig.user_id == user.id).first()
         if not cfg:
             cfg = PaycheckConfig(
@@ -79,7 +77,6 @@ def complete_onboarding(
             cfg.cycle_start_date = tx_date
             cfg.pocket_account = payload.pocket_account
 
-        # 3. Create Buckets
         db.query(PaycheckBucket).filter(PaycheckBucket.config_id == cfg.id).delete()
         for idx, b in enumerate(payload.buckets):
             bucket = PaycheckBucket(
@@ -93,7 +90,6 @@ def complete_onboarding(
             )
             db.add(bucket)
 
-        # 4. Mark user as onboarded
         user.is_onboarded = True
         db.commit()
         db.refresh(user)

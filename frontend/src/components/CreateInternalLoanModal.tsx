@@ -50,7 +50,6 @@ export function CreateInternalLoanModal({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Reset or initialize state when opening modal
   useEffect(() => {
     if (isOpen) {
       setSourceAccountId(defaultSourceId);
@@ -64,7 +63,6 @@ export function CreateInternalLoanModal({
     }
   }, [isOpen, defaultSourceId, defaultTargetId]);
 
-  // Account options
   const accountOptions: SelectOption[] = useMemo(() => {
     return activeAccounts.map((acc) => {
       const balance = acc.current_balance ?? acc.initial_balance ?? 0;
@@ -76,7 +74,6 @@ export function CreateInternalLoanModal({
     });
   }, [activeAccounts, formatRupiah]);
 
-  // Pockets for source account
   const sourcePockets = useMemo(() => {
     const numId = Number(sourceAccountId);
     return pockets.filter((p) => p.account_id === numId && p.is_active);
@@ -101,7 +98,6 @@ export function CreateInternalLoanModal({
     return opts;
   }, [sourcePockets, formatRupiah]);
 
-  // Pockets for target account
   const targetPockets = useMemo(() => {
     const numId = Number(targetAccountId);
     return pockets.filter((p) => p.account_id === numId && p.is_active);
@@ -126,7 +122,6 @@ export function CreateInternalLoanModal({
     return opts;
   }, [targetPockets, formatRupiah]);
 
-  // Selected source and target entities
   const selectedSourceAccount = useMemo(() => {
     return activeAccounts.find((a) => String(a.id) === sourceAccountId);
   }, [activeAccounts, sourceAccountId]);
@@ -143,7 +138,6 @@ export function CreateInternalLoanModal({
     return targetPockets.find((p) => String(p.id) === targetPocketId);
   }, [targetPockets, targetPocketId]);
 
-  // Maximum available balance from source
   const sourceAvailableBalance = useMemo(() => {
     if (selectedSourcePocket) {
       return selectedSourcePocket.balance ?? selectedSourcePocket.remaining_amount ?? 0;
@@ -156,7 +150,6 @@ export function CreateInternalLoanModal({
     return raw ? parseInt(raw, 10) : 0;
   }, [amount]);
 
-  // Real-time validation message
   const validationError = useMemo(() => {
     if (!sourceAccountId || !targetAccountId) {
       return "Pilih rekening sumber dan tujuan.";
@@ -247,7 +240,6 @@ export function CreateInternalLoanModal({
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Error notification banner */}
         {(error || (validationError && numericAmount > 0 && validationError !== "Masukkan nominal pinjaman lebih dari Rp 0.")) && (
           <div
             role="alert"
@@ -259,7 +251,6 @@ export function CreateInternalLoanModal({
         )}
 
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center">
-          {/* Source Account & Pocket Card */}
           <div className="rounded-2xl luma-inset p-4 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-luma-ivory">
@@ -305,7 +296,6 @@ export function CreateInternalLoanModal({
             </div>
           </div>
 
-          {/* Swap Control Divider */}
           <div className="relative flex items-center justify-center py-1">
             <div className="absolute inset-0 flex items-center md:hidden" aria-hidden="true">
               <div className="w-full border-t border-luma-smokeline" />
@@ -321,7 +311,6 @@ export function CreateInternalLoanModal({
             </button>
           </div>
 
-          {/* Target Account & Pocket Card */}
           <div className="rounded-2xl luma-inset p-4 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-luma-ivory">
@@ -375,7 +364,6 @@ export function CreateInternalLoanModal({
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Amount Input */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
               <label htmlFor="loan-amount-input" className="block text-xs font-medium text-luma-smoke">
@@ -404,7 +392,6 @@ export function CreateInternalLoanModal({
             />
           </div>
 
-          {/* Note / Keperluan Input */}
           <div className="space-y-1.5">
             <label htmlFor="loan-note-input" className="block text-xs font-medium text-luma-smoke">
               Keperluan (opsional)
@@ -421,14 +408,12 @@ export function CreateInternalLoanModal({
           </div>
         </div>
 
-        {/* Informational invariant disclaimer */}
         <div className="p-3 rounded-xl luma-inset text-xs text-luma-smoke">
           <span>
             Dicatat sebagai transfer antar-rekening, jadi total kekayaan Anda tidak berubah.
           </span>
         </div>
 
-        {/* Modal Actions */}
         <div className="ui-dialog-actions">
           <button
             type="button"

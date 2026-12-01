@@ -298,7 +298,7 @@
 .fold-content :is(.ai7-type-section, .ai7-type-card) { font-weight: 750; letter-spacing: -.015em; }
 .fold-content .ai7-type-metric { font-weight: 750; letter-spacing: -.035em; }
 .fold-subnav { padding-bottom: 8px; }
-.fold-content :is(.luma-glass, .luma-matte, .ai7-section, .fold-metric-grid > div) {
+.fold-content :is(.luma-glass, .luma-matte, .ai7-section) {
   background-color: var(--fold-surface);
   border-color: transparent;
   border-radius: 28px;
@@ -330,7 +330,7 @@
   input:not([type="checkbox"], [type="radio"], [type="range"])) { min-height: 44px; }
 .tillfold-fold .luma-dialog-panel button[aria-label="Tutup dialog"] { width: 44px; height: 44px; }
 .fold-content :is(.luma-inset, .luma-readout) { border-radius: 20px; }
-.fold-content :is(.luma-data-state, .luma-guest-banner) {
+.fold-content .luma-data-state {
   background: var(--fold-surface);
   border-color: transparent;
   border-radius: 28px;

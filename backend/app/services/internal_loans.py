@@ -135,7 +135,6 @@ def create_internal_loan(
     if payload.amount <= 0:
         raise HTTPException(status_code=400, detail="Nominal pinjaman harus lebih besar dari 0")
 
-    # 1. Validate accounts
     source_acc = db.query(Account).filter(
         Account.id == payload.source_account_id,
         Account.user_id == current_user.id,
@@ -154,14 +153,12 @@ def create_internal_loan(
     if target_acc.is_archived:
         raise HTTPException(status_code=400, detail=f"Rekening tujuan '{target_acc.name}' sedang diarsipkan")
 
-    # 2. Distinctness check
     if payload.source_account_id == payload.target_account_id:
         if not payload.source_pocket_id or not payload.target_pocket_id:
             raise HTTPException(status_code=400, detail="Rekening asal dan tujuan tidak boleh sama kecuali antar sub-kantong berbeda")
         if payload.source_pocket_id == payload.target_pocket_id:
             raise HTTPException(status_code=400, detail="Kantong asal dan tujuan tidak boleh sama")
 
-    # 3. Validate pockets if provided
     source_pocket = None
     if payload.source_pocket_id:
         source_pocket = db.query(Pocket).filter(
@@ -184,7 +181,6 @@ def create_internal_loan(
         if target_pocket.account_id and target_pocket.account_id != target_acc.id:
             raise HTTPException(status_code=400, detail=f"Kantong tujuan '{target_pocket.name}' tidak terdaftar pada rekening '{target_acc.name}'")
 
-    # 4. Check source balance
     source_pocket_balance = get_pocket_balance(db, current_user.id, source_pocket) if source_pocket else 0
     if source_pocket:
         if source_pocket_balance < payload.amount:
@@ -200,7 +196,7 @@ def create_internal_loan(
             detail=f"Saldo rekening sumber '{source_acc.name}' tidak mencukupi (Tersedia: Rp{source_acc_bal:,}, Dibutuhkan: Rp{payload.amount:,})".replace(",", ".")
         )
 
-    # 5. Atomic execution: ledger transactions & internal loan record
+    # Atomic execution: ledger transactions & internal loan record
     target_pocket_balance = get_pocket_balance(db, current_user.id, target_pocket) if target_pocket else 0
     now_wib = datetime.now(WIB)
     tx_date = now_wib.date()
@@ -247,7 +243,6 @@ def create_internal_loan(
     db.add(loan)
     db.flush()
 
-    # Link both ledger entries explicitly
     tx_out.raw_text = f"{tx_out.raw_text} [pair_id:{tx_in.id}] [internal_loan_id:{loan.id}]"
     tx_in.raw_text = f"{tx_in.raw_text} [pair_id:{tx_out.id}] [internal_loan_id:{loan.id}]"
 
@@ -328,7 +323,6 @@ def settle_internal_loan(
                     detail=f"Saldo kantong peminjam '{target_pocket.name}' tidak mencukupi untuk pelunasan (Tersedia: Rp{pocket_bal:,}, Dibutuhkan: Rp{settle_amount:,})".replace(",", ".")
                 )
 
-    # Check debtor account balance
     target_bal = get_account_balance(db, current_user.id, target_acc.name)
     if target_bal < settle_amount:
         raise HTTPException(

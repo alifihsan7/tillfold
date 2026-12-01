@@ -113,9 +113,7 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
   return response;
 }
 
-// ---------------------------------------------------------------------------
-// Account Pockets (Universal Sub-Pocket Vanguard) — /api/v1/pockets
-// ---------------------------------------------------------------------------
+// Account pockets: /api/v1/pockets
 
 export interface PocketItem {
   id: number;
@@ -158,7 +156,6 @@ export interface PocketsSummaryResponse {
   pockets: PocketItem[];
   items: PocketItem[];
 }
-export type JagoPocketsSummaryResponse = PocketsSummaryResponse;
 
 export interface PocketTransferPayload {
   account_id?: number;
@@ -192,7 +189,6 @@ export interface PocketTargetUpdate {
   target_amount: number;
   is_active?: boolean;
 }
-export type JagoPocketTargetUpdate = PocketTargetUpdate;
 
 async function parsePocketResponse(res: Response, action: string): Promise<PocketsSummaryResponse> {
   if (!res.ok) {
@@ -209,7 +205,6 @@ async function parsePocketResponse(res: Response, action: string): Promise<Pocke
   }
   return (await res.json()) as PocketsSummaryResponse;
 }
-export const parseJagoResponse = parsePocketResponse;
 
 export async function getPockets(accountId?: number, cycleStart?: string, cycleEnd?: string, signal?: AbortSignal): Promise<PocketsSummaryResponse> {
   const query = new URLSearchParams();
@@ -221,7 +216,6 @@ export async function getPockets(accountId?: number, cycleStart?: string, cycleE
   const res = await authFetch(`/api/v1/pockets${query.size ? `?${query}` : ""}`, { signal });
   return parsePocketResponse(res, "memuat");
 }
-export const getJagoPockets = getPockets;
 
 export async function updatePockets(
   payload: PocketTargetUpdate[],
@@ -234,7 +228,6 @@ export async function updatePockets(
   });
   return parsePocketResponse(res, "memperbarui");
 }
-export const updateJagoPockets = updatePockets;
 
 export interface PocketBill {
   id: number;
@@ -298,9 +291,7 @@ export async function transferPocketBalance(payload: PocketTransferPayload): Pro
   return res.json();
 }
 
-// ---------------------------------------------------------------------------
-// Google Sheets Multi-Tenant Sync — /api/v1/analytics/sync-sheets
-// ---------------------------------------------------------------------------
+// Google Sheets sync: /api/v1/analytics/sync-sheets
 
 export interface SheetsSyncResponse {
   success: boolean;
@@ -343,30 +334,7 @@ export async function syncGoogleSheets(cycleStart?: string): Promise<SheetsSyncR
   return res.json();
 }
 
-export async function updateGoogleSpreadsheet(urlOrId: string | null): Promise<UserProfile> {
-  const res = await authFetch("/api/v1/auth/me", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ google_sheet_url: urlOrId }),
-  });
-  if (!res.ok) {
-    let detail = "Gagal memperbarui link Google Sheets.";
-    try {
-      const data = await res.json();
-      if (data && typeof data.detail === "string" && data.detail.trim()) {
-        detail = data.detail;
-      }
-    } catch {
-      // Fall through to default message
-    }
-    throw new Error(detail);
-  }
-  return res.json();
-}
-
-// ---------------------------------------------------------------------------
-// Internal Loans (Dana Talangan Internal) — /api/v1/internal-loans
-// ---------------------------------------------------------------------------
+// Internal loans: /api/v1/internal-loans
 
 export interface InternalLoan {
   id: number;
@@ -402,12 +370,6 @@ export interface InternalLoanCreatePayload {
   note?: string;
 }
 
-export type CreateInternalLoanPayload = InternalLoanCreatePayload;
-
-export interface SettleInternalLoanPayload {
-  amount?: number | null;
-  note?: string | null;
-}
 
 export async function getInternalLoans(
   status?: string,

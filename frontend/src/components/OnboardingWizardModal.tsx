@@ -112,19 +112,16 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Step 1: Accounts
   const [accounts, setAccounts] = useState<InitialAccountInput[]>(DEFAULT_INITIAL_ACCOUNTS);
   const [newAccName, setNewAccName] = useState("");
   const [newAccType, setNewAccType] = useState("operasional");
 
-  // Step 2: Budget Cycle & Pocket
   const [cycleType, setCycleType] = useState<"biweekly" | "monthly_date" | "monthly" | "weekly" | "custom">("biweekly");
   const [paycheckDay, setPaycheckDay] = useState(25);
   const [customDays, setCustomDays] = useState(14);
   const [pocketAccount, setPocketAccount] = useState("Rekening Utama");
   const [startDateStr, setStartDateStr] = useState(todayWib());
 
-  // Step 3: Paycheck & Gate
   const [sourceAccount, setSourceAccount] = useState("Rekening Utama");
   const [useGate, setUseGate] = useState(false);
   const gateName = "Perantara transfer";
@@ -295,7 +292,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
       maxWidth="form"
     >
       <div className="space-y-5">
-        {/* Step Progress Indicators */}
         <div className="grid grid-cols-4 gap-2">
           {[
             { num: 1, label: "Rekening" },
@@ -343,7 +339,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
           </div>
         )}
 
-        {/* STEP 1: INITIAL ACCOUNTS */}
         {step === 1 && (
           <div className="space-y-4 animate-fadeIn">
             <div className="bg-obsidian-card p-4 rounded-2xl border border-luma-smokeline">
@@ -394,7 +389,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
               ))}
             </div>
 
-            {/* Quick add custom account */}
             <div className="p-3.5 rounded-2xl bg-obsidian-panel border border-dashed border-luma-smokeline flex flex-col sm:flex-row gap-2.5 items-center">
               <input
                 type="text"
@@ -436,7 +430,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
           </div>
         )}
 
-        {/* STEP 2: BUDGET CYCLE */}
         {step === 2 && (
           <div className="space-y-4 animate-fadeIn">
             <div className="bg-obsidian-card p-4 rounded-2xl border border-luma-smokeline">
@@ -581,7 +574,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
           </div>
         )}
 
-        {/* STEP 3: PAYCHECK DISTRIBUTION & GATE */}
         {step === 3 && (
           <div className="space-y-4 animate-fadeIn">
             <div className="bg-obsidian-card p-4 rounded-2xl border border-luma-smokeline">
@@ -666,7 +658,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
           </div>
         )}
 
-        {/* STEP 4: SUMMARY & READY */}
         {step === 4 && (
           <div className="space-y-4 animate-fadeIn">
             <div className="bg-mintRise/10 p-5 rounded-3xl border border-mintRise/30 text-center space-y-1">
@@ -710,7 +701,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
           </div>
         )}
 
-        {/* Navigation Buttons */}
         <div className="flex items-center justify-between pt-3 border-t border-luma-smokeline">
           {step > 1 ? (
             <button

@@ -99,7 +99,6 @@ export function SettleInternalLoanModal({
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Error banner */}
         {error && (
           <div
             role="alert"
@@ -110,7 +109,6 @@ export function SettleInternalLoanModal({
           </div>
         )}
 
-        {/* Loan Overview Card */}
         <div className="rounded-2xl luma-inset p-4 space-y-3.5">
           <div className="flex items-center justify-between gap-2 border-b border-luma-smokeline/60 pb-3">
             <span className="text-sm font-semibold text-luma-ivory">
@@ -121,9 +119,7 @@ export function SettleInternalLoanModal({
             </span>
           </div>
 
-          {/* Direction Flow */}
           <div className="flex items-center justify-between gap-2 p-3 rounded-xl luma-readout">
-            {/* Debtor (Yang membayar balik) */}
             <div className="min-w-0">
               <span className="text-xs font-semibold text-luma-smoke block">
                 Peminjam (membayar)
@@ -142,7 +138,6 @@ export function SettleInternalLoanModal({
               <ArrowRight className="w-4 h-4" />
             </div>
 
-            {/* Creditor (Yang menerima pelunasan) */}
             <div className="min-w-0 text-right">
               <span className="text-xs font-semibold text-luma-smoke block">
                 Rekening pemberi pinjaman
@@ -158,7 +153,6 @@ export function SettleInternalLoanModal({
             </div>
           </div>
 
-          {/* Balance comparison */}
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="p-2.5 rounded-xl luma-readout">
               <span className="text-xs text-luma-smoke block">Pinjaman awal</span>
@@ -181,7 +175,6 @@ export function SettleInternalLoanModal({
           )}
         </div>
 
-        {/* Settlement Mode Selection */}
         <div className="space-y-2">
           <label className="block text-xs font-medium text-luma-smoke">
             Cara pelunasan
@@ -223,7 +216,6 @@ export function SettleInternalLoanModal({
           </div>
         </div>
 
-        {/* Amount Input (If partial) */}
         {settleMode === "partial" && (
           <div className="space-y-1.5 animate-fadeIn">
             <div className="flex justify-between items-center">
@@ -254,7 +246,6 @@ export function SettleInternalLoanModal({
           </div>
         )}
 
-        {/* Note Input */}
         <div className="space-y-1.5">
           <label htmlFor="settle-note-input" className="block text-xs font-medium text-luma-smoke">
             Keterangan (opsional)
@@ -270,7 +261,6 @@ export function SettleInternalLoanModal({
           />
         </div>
 
-        {/* Invariant guarantee footnote */}
         <div className="p-3 rounded-xl luma-inset text-xs text-luma-smoke flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-luma-sage shrink-0" />
           <span>
@@ -278,7 +268,6 @@ export function SettleInternalLoanModal({
           </span>
         </div>
 
-        {/* Footer Actions */}
         <div className="ui-dialog-actions">
           <button
             type="button"

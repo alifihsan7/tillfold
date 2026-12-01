@@ -177,7 +177,6 @@ const NAV_SLUGS: Record<string, string> = {
 };
 
 const SLUG_TO_NAV: Record<string, string> = {
-  // Ringkasan
   "#/overview": "Ringkasan",
   "/overview": "Ringkasan",
   "overview": "Ringkasan",
@@ -185,7 +184,6 @@ const SLUG_TO_NAV: Record<string, string> = {
   "/ringkasan": "Ringkasan",
   "ringkasan": "Ringkasan",
 
-  // Transaksi (sebelumnya Buku Transaksi / Ledger)
   "#/transactions": "Transaksi",
   "/transactions": "Transaksi",
   "transactions": "Transaksi",
@@ -199,7 +197,6 @@ const SLUG_TO_NAV: Record<string, string> = {
   "/buku-transaksi": "Transaksi",
   "buku-transaksi": "Transaksi",
 
-  // Anggaran (Pos Amplop Belanja & Alokasi Peran Finansial)
   "#/budget": "Anggaran",
   "/budget": "Anggaran",
   "budget": "Anggaran",
@@ -216,7 +213,6 @@ const SLUG_TO_NAV: Record<string, string> = {
   "/amplop": "Anggaran",
   "amplop": "Anggaran",
 
-  // Rencana (Target Tabungan + Tagihan)
   "#/plan": "Rencana",
   "/plan": "Rencana",
   "plan": "Rencana",
@@ -257,7 +253,6 @@ const SLUG_TO_NAV: Record<string, string> = {
   "/rencana/tagihan": "Rencana",
   "rencana/tagihan": "Rencana",
 
-  // Laporan (sebelumnya Analisis & Tren / Analytics)
   "#/reports": "Laporan",
   "/reports": "Laporan",
   "reports": "Laporan",
@@ -271,7 +266,6 @@ const SLUG_TO_NAV: Record<string, string> = {
   "/analisis": "Laporan",
   "analisis": "Laporan",
 
-  // Pengaturan (sebelumnya Akun & Kategori / Settings)
   "#/settings": "Pengaturan",
   "/settings": "Pengaturan",
   "settings": "Pengaturan",
@@ -437,7 +431,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
   }, [customAccounts]);
   const [loading, setLoading] = useState(true);
 
-  // Period filter state
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodOption>({
     id: "cycle_current",
@@ -466,10 +459,8 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
   const [goalToDelete, setGoalToDelete] = useState<number | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  // Dynamic Categories & Manage Categories Modal state
   const [categories, setCategories] = useState<CategoryItem[]>([]);
 
-  // Dynamic category options derived from API categories
   const dynamicTxCategoryOptions: SelectOption[] = useMemo(() => {
     if (categories.length > 0) {
       return categories.map((c) => {
@@ -484,7 +475,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     return TX_CATEGORY_OPTIONS;
   }, [categories]);
 
-  // Form state for new subscription
   const [subName, setSubName] = useState("");
   const [subAmount, setSubAmount] = useState("");
   const [subCategory, setSubCategory] = useState("Lainnya");
@@ -495,7 +485,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
   const [subNotes, setSubNotes] = useState("");
   const [subToEdit, setSubToEdit] = useState<SubscriptionItem | null>(null);
 
-  // Paycheck configuration & buckets state
 
   const billAccountOptions = useMemo(() => {
     const options = activeAccounts.map(({ name }) => ({ value: name, label: name }));
@@ -505,20 +494,18 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     return options;
   }, [activeAccounts, subToEdit?.account]);
 
-  // Auto-sync subAccount to available accounts
   useEffect(() => {
     setSubAccount((previous) =>
       billAccountOptions.some((account) => account.value === previous) ? previous : activeAccounts[0]?.name || ""
     );
   }, [activeAccounts, billAccountOptions]);
 
-  // SPA Hash Routing sync & browser Back/Forward navigation listener
+  // Follow the URL hash, including browser Back/Forward.
   useEffect(() => {
     const handleHashSync = () => {
       const rawHash = window.location.hash;
       const cleanHash = rawHash.replace(/^#\/?/, "").replace(/\/+$/, "").toLowerCase();
 
-      // Backward-compatible & deep-linking sub-tab detection
       if (
         cleanHash === "subscriptions" ||
         cleanHash === "langganan" ||
@@ -791,7 +778,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     const initUser = async () => {
       const revision = sessionSyncRef.current;
       try {
-        // Cek integrasi Telegram Mini App (TWA)
         const tg = await getTelegramWebApp();
         if (revision !== sessionSyncRef.current) return;
         if (tg) {
@@ -1015,7 +1001,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     }).format(val);
   };
 
-  // Dynamic account options for modals
   const availableAccountOptions = useMemo(() => {
     if (activeAccounts.length > 0) {
       return activeAccounts.map((ca) => ({
@@ -1026,7 +1011,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     return TX_ACCOUNT_OPTIONS.map(({ value }) => ({ value, label: value }));
   }, [activeAccounts]);
 
-  // Dynamic tab list for transaction filtering
   const allAccountTabs = useMemo(() => {
     const tabs = [{ id: "all", label: "Semua" }];
     if (customAccounts.length > 0) {
@@ -1041,7 +1025,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     return tabs;
   }, [customAccounts]);
 
-  // Dynamic strata allocation buckets mapped from paycheck config or custom accounts
 
 
   const pocketAccountName = (summary.safe_to_spend?.pocket_account || "").toLowerCase();
@@ -1056,7 +1039,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     );
   });
 
-  // Real account balances mapped by type
   const { totalInvestasiReal, investasiLabels, totalDaruratReal, daruratLabels, totalTabunganReal, tabunganLabels } = useMemo(() => {
     const balanceMap: Record<string, number> = {};
     (summary.accounts || []).forEach((acc) => {
@@ -1229,7 +1211,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             </button>
           </div>
 
-          {/* Navigation Items — calm pill nav with soft glass hover */}
           <nav aria-label="Navigasi utama" className="mt-8 flex flex-col space-y-1">
             {[
               { name: "Ringkasan", icon: LayoutDashboard },
@@ -1261,7 +1242,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           </nav>
         </div>
 
-        {/* Secondary Navigation (Pengaturan) & Slim user footer */}
         <div className="mt-8 pt-5 border-t border-luma-smokeline space-y-2">
           <nav aria-label="Navigasi sekunder" className="flex flex-col space-y-1">
             <button
@@ -1312,7 +1292,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         </div>
       </aside>
 
-      {/* MOBILE STICKY TOP APP BAR */}
       <header className="luma-mobile-header md:hidden sticky top-0 z-30 w-full bg-luma-charcoal border-b border-luma-smokeline/60 px-3.5 py-2.5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <img src="/tillfold.svg" width={28} height={28} alt="" className="shrink-0" />
@@ -1370,19 +1349,15 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         </div>
       </header>
 
-      {/* MOBILE SLIDE-OVER DRAWER */}
       {isMobileDrawerOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          {/* Backdrop */}
           <div
             className="fold-mobile-drawer-scrim fixed inset-0 bg-black/80"
             onClick={() => setIsMobileDrawerOpen(false)}
           />
 
-          {/* Drawer Content */}
           <div className="fold-mobile-drawer relative w-[280px] max-w-[85vw] bg-luma-charcoal border-r border-luma-smokeline/60 p-5 flex flex-col justify-between h-full z-10 overflow-y-auto">
             <div>
-              {/* Header with Close */}
               <div className="flex items-center justify-between pb-4 border-b border-luma-smokeline">
                 <div className="flex items-center gap-2.5">
                   <img src="/tillfold.svg" width={28} height={28} alt="" />
@@ -1404,7 +1379,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 </div>
               </div>
 
-              {/* Navigation Items — 5 Main Menus */}
               <nav className="flex flex-col space-y-1" aria-label="Navigasi utama">
                 {[
                   { name: "Ringkasan", icon: LayoutDashboard },
@@ -1436,7 +1410,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 })}
               </nav>
 
-              {/* Secondary Navigation (Pengaturan) */}
               <div className="mt-4 pt-3 border-t border-white/[0.08]">
                 <nav aria-label="Navigasi sekunder">
                   <button
@@ -1458,7 +1431,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 </nav>
               </div>
 
-              {/* Quick Actions inside Drawer */}
               {currentUser && <div className="mt-6 pt-4 border-t border-luma-smokeline space-y-2">
                 <span className="text-xs font-semibold text-luma-smoke block mb-1">
                   Aksi cepat
@@ -1525,7 +1497,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>}
             </div>
 
-            {/* Slim profile footer — single calm line */}
             <div className="pt-4 border-t border-luma-smokeline text-xs mt-6">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-full bg-luma-sage/15 border border-luma-sage/30 text-luma-sage font-semibold text-xs flex items-center justify-center shrink-0">
@@ -1554,7 +1525,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         </div>
       )}
 
-      {/* MOBILE FLOATING ACTION BUTTON (Catat Transaksi) */}
       {currentUser && <button
         onClick={() => setIsModalOpen(true)}
         className="md:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-40 w-12 h-12 rounded-full bg-luma-ivory text-luma-charcoal flex items-center justify-center font-bold transition border border-white/20 cursor-pointer"
@@ -1564,7 +1534,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         <Plus className="w-6 h-6" />
       </button>}
 
-      {/* MOBILE BOTTOM NAVIGATION BAR — 5 Core Menus */}
       <nav className="luma-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 border-t px-1.5 py-1.5 flex items-center justify-around safe-bottom" aria-label="Navigasi utama">
         {[
           { name: "Ringkasan", icon: LayoutDashboard },
@@ -1593,13 +1562,10 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         })}
       </nav>
 
-      {/* MAIN VIEWPORT */}
       <main id="main-content" data-view={activeNav} ref={mainContentRef} className="luma-main flex-1 overflow-y-auto w-full">
-        {/* Persistent Sticky Topbar Header — slim Luma: period + utilities menu */}
         <header className="luma-topbar sticky top-0 z-20 bg-luma-charcoal border-b border-luma-smokeline/60 py-2.5 px-4 sm:px-6 lg:px-8">
           <div className="luma-topbar-inner max-w-7xl 2xl:max-w-[1600px] mx-auto w-full flex flex-row items-center justify-between gap-3 sm:gap-4">
             <span className="fold-topbar-title" aria-hidden="true">{activeNav}</span>
-            {/* Pure Control Period Selector & Theme Switch */}
             <div className="luma-period-controls flex items-center gap-2 sm:gap-2.5 min-w-0">
               {currentUser ? <PeriodSelector
                 key={currentUser.id}
@@ -1611,7 +1577,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>
             </div>
 
-            {/* Slim utility toolbar: guest badge + consolidated utilities menu */}
             <div className="luma-toolbar flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 
               {currentUser && <form role="search" aria-label="Pencarian Tillfold"
@@ -1629,7 +1594,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                   <Search className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>}
-              {/* Utilities menu */}
               {currentUser && <div className="relative" ref={utilitiesMenuRef}>
                 <button
                   type="button"
@@ -1751,7 +1715,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 )}
               </div>}
 
-              {/* Persistent primary action — stays visible, no stacking */}
               <button
                 type="button"
                 onClick={() => currentUser ? setIsModalOpen(true) : setIsAuthModalOpen(true)}
@@ -1765,7 +1728,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         </header>
 
         <div className="luma-page-content fold-content p-3.5 sm:p-5 md:p-6 lg:p-8 xl:p-10 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] md:pb-10 max-w-7xl 2xl:max-w-[1600px] mx-auto w-full space-y-6 sm:space-y-8">
-          {/* Page Title & Antislop Copy Header */}
           <div key={activeNav} className="fold-heading fold-page-title animate-fadeIn">
             <h1 className="ai7-type-page tracking-tight text-luma-ivory">
               {activeNav}
@@ -1780,12 +1742,8 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             </p>
           </div>
 
-        {/* ============================================================== */}
-        {/* VIEW 1: RINGKASAN */}
-        {/* ============================================================== */}
         {activeNav === "Ringkasan" && (
           <div className="fold-page animate-fadeIn">
-            {/* Active Paycheck Session Banner */}
             {activePaycheckSession && activePaycheckSession.status === "in_progress" && (
               <div className="luma-glass !rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -1814,7 +1772,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>
             )}
 
-            {/* Main balance with compact cash-flow and daily-budget panels. */}
             <LumaOverview
               totalBalance={summary.total_balance ?? (summary.income - summary.expense)}
               income={summary.income}
@@ -1898,9 +1855,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         )}
 
         {currentUser && <>
-        {/* ============================================================== */}
-        {/* VIEW 2: TRANSAKSI (SEBELUMNYA BUKU TRANSAKSI / LEDGER) */}
-        {/* ============================================================== */}
         {activeNav === "Transaksi" && (
           <div className="animate-fadeIn">
             <TransactionLedgerView
@@ -1927,9 +1881,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* VIEW 3: ANGGARAN & ALOKASI KANTONG */}
-        {/* ============================================================== */}
         {activeNav === "Anggaran" && (
           <div className="space-y-8 animate-fadeIn">
             <section aria-labelledby="budget-daily-title" className="tf-budget-priority luma-matte space-y-3 p-4 sm:p-6" aria-busy={loading}>
@@ -1968,7 +1919,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               onDataLoaded={setPocketsData}
             />
 
-            {/* Dana Talangan Internal (Internal Loans) */}
             <InternalLoansWidget
               accounts={activeAccounts}
               pockets={pocketsData?.pockets ?? pocketsData?.items}
@@ -1982,7 +1932,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               }}
             />
 
-            {/* Pos Tagihan & Utilitas */}
             <div className="luma-matte p-5 sm:p-6 space-y-5">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <div>
@@ -2077,12 +2026,8 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* VIEW 4: RENCANA (TARGET TABUNGAN & TAGIHAN) */}
-        {/* ============================================================== */}
         {activeNav === "Rencana" && (
           <div className="space-y-6 animate-fadeIn">
-            {/* Sub-tab Navigation */}
             <div className="fold-subnav flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <SelectionRail selection={planSubTab} className="ai7-tab-group inline-flex bg-white/[0.04] border border-luma-smokeline" role="tablist" aria-label="Rencana" onKeyDown={handleTabArrowKeys}>
                 <button
@@ -2133,7 +2078,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 </button>
               </SelectionRail>
 
-              {/* Action shortcut depending on active sub-tab */}
               <div className="flex items-center gap-2">
                 {planSubTab === "target" ? (
                   <button
@@ -2184,9 +2128,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* VIEW 5: LAPORAN (SEBELUMNYA ANALISIS & TREN) */}
-        {/* ============================================================== */}
         {activeNav === "Laporan" && (
           <div className="animate-fadeIn">
             <AnalyticsView
@@ -2213,12 +2154,8 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* VIEW 6: PENGATURAN (SEBELUMNYA AKUN & KATEGORI) */}
-        {/* ============================================================== */}
         {activeNav === "Pengaturan" && (
           <div className="space-y-6 animate-fadeIn">
-            {/* Sub-tab Navigation */}
             <div className="fold-subnav flex flex-wrap items-center justify-between gap-3">
               <SelectionRail selection={settingsSubTab} className="ai7-tab-group grid w-full grid-cols-2 gap-1 border border-luma-smokeline bg-white/[0.04] sm:flex sm:w-auto sm:max-w-full sm:flex-wrap" role="tablist" aria-label="Pengaturan" onKeyDown={handleTabArrowKeys}>
                 <button
@@ -2312,7 +2249,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                 </button>
               </SelectionRail>
 
-              {/* Sub-tab action shortcuts */}
               {settingsSubTab === "rekening" && (
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
                   <button
@@ -2338,7 +2274,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             </div>
 
             <div key={settingsSubTab} className="animate-fadeIn" role="tabpanel" id="settings-tab-content" aria-labelledby={`settings-tab-${settingsSubTab}`} tabIndex={0}>
-            {/* Sub-tab 1: Rekening */}
             {settingsSubTab === "rekening" && (
               <div className="space-y-4 animate-fadeIn">
                 <div>
@@ -2362,7 +2297,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>
             )}
 
-            {/* Sub-tab 2: Kantong */}
             {settingsSubTab === "kantong" && (
               <div className="space-y-4 animate-fadeIn">
                 <AccountPockets
@@ -2377,7 +2311,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>
             )}
 
-            {/* Sub-tab 3: Kategori */}
             {settingsSubTab === "kategori" && (
               <div className="animate-fadeIn">
                 <CategoryGrid
@@ -2392,7 +2325,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>
             )}
 
-            {/* Sub-tab 3: Profil & Preferensi */}
             {settingsSubTab === "profil" && (
               <div className="space-y-6 animate-fadeIn">
                 <div className="luma-glass !rounded-3xl p-6 sm:p-7 space-y-6">
@@ -2447,7 +2379,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                     </div>
                   </div>
 
-                  {/* Preferensi Antarmuka */}
                   <div className="space-y-3">
                     <h3 className="ai7-type-card text-luma-ivory tracking-tight">
                       Preferensi antarmuka
@@ -2474,7 +2405,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                     }}
                   />
 
-                  {/* Integrasi Google Sheets Universal */}
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="ai7-type-card text-luma-ivory tracking-tight">
@@ -2546,7 +2476,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                         </div>
                       </div>
 
-                      {/* Microcopy box with 1-click copy */}
                       <div className="rounded-xl luma-inset p-3 sm:p-3.5 space-y-2">
                         <p className="text-xs text-luma-smoke">
                           Bagikan akses <span className="text-luma-ivory font-medium">Editor</span> pada spreadsheet-mu ke:
@@ -2585,7 +2514,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             )}
 
             </div>
-            {/* Seksi 3: Navigasi CTA ke Transaksi */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-luma-smokeline bg-obsidian-panel/60 backdrop-blur-xs">
               <div className="text-sm text-luma-smoke">
                 Ingin melihat seluruh mutasi dan riwayat transaksi kas?
@@ -2607,7 +2535,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         </div>
       </main>
 
-      {/* QUICK ADD TRANSACTION MODAL */}
       <AddTransactionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -2617,7 +2544,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         defaultAccount={availableAccountNames[0] || "Rekening Utama"}
       />
 
-      {/* QUICK ADD SUBSCRIPTION MODAL */}
       <CustomModal
         isOpen={isSubModalOpen}
         onClose={() => setIsSubModalOpen(false)}
@@ -2781,7 +2707,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         onSuccess={fetchData}
       />
 
-      {/* Transfer Modal */}
       <TransferModal
         key={walletTransferSource ? `wallet:${walletTransferSource}` : "transfer"}
         isOpen={isTransferModalOpen}
@@ -2799,14 +2724,12 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         onSuccess={fetchData}
       />}
 
-      {/* Add Account Modal */}
       <AddAccountModal
         isOpen={isAddAccountModalOpen}
         onClose={() => setIsAddAccountModalOpen(false)}
         onSuccess={fetchData}
       />
 
-      {/* Edit Account Modal */}
       <EditAccountModal
         isOpen={accountToEdit !== null}
         onClose={() => setAccountToEdit(null)}
@@ -2814,7 +2737,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         onSuccess={handleAccountEditSuccess}
       />
 
-      {/* Confirm Delete Subscription Modal */}
       <ConfirmModal
         isOpen={subToDelete !== null}
         onClose={() => setSubToDelete(null)}
@@ -2825,7 +2747,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         loading={deleteLoading}
       />
 
-      {/* Edit Transaction Modal */}
       <EditTransactionModal
         isOpen={txToEdit !== null}
         onClose={() => setTxToEdit(null)}
@@ -2836,7 +2757,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         categoryOptions={dynamicTxCategoryOptions}
       />
 
-      {/* Confirm Delete Transaction Modal */}
       <ConfirmModal
         isOpen={txToDelete !== null}
         onClose={() => { setTxToDelete(null); setDeleteTxError(""); }}
@@ -2849,7 +2769,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         loading={deleteLoading}
       />
 
-      {/* Edit Subscription Modal */}
       <EditSubscriptionModal
         isOpen={subToEdit !== null}
         onClose={() => setSubToEdit(null)}
@@ -2860,7 +2779,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
       />
 
 
-      {/* Add Goal Modal */}
       <AddGoalModal
         isOpen={isAddGoalModalOpen}
         onClose={() => setIsAddGoalModalOpen(false)}
@@ -2868,7 +2786,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         availableAccounts={availableAccountNames}
       />
 
-      {/* Edit Goal Modal */}
       <EditGoalModal
         goal={goalToEdit}
         isOpen={goalToEdit !== null}
@@ -2878,7 +2795,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           ? [...availableAccountNames, goalToEdit.linked_account] : availableAccountNames}
       />
 
-      {/* Confirm Delete Goal Modal */}
       <ConfirmModal
         isOpen={goalToDelete !== null}
         onClose={() => setGoalToDelete(null)}
@@ -2889,7 +2805,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         loading={deleteLoading}
       />
 
-      {/* Auth Modal (Masuk / Daftar Akun) */}
       <AuthModal
         isOpen={isAuthModalOpen}
         notice={authNotice}
@@ -2906,7 +2821,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         }}
       />
 
-      {/* Onboarding Wizard Modal */}
       <OnboardingWizardModal
         isOpen={isOnboardingModalOpen}
         user={currentUser}
@@ -2918,7 +2832,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         }}
       />
 
-      {/* User Profile & Account Settings Modal */}
       {currentUser && <BackupModal isOpen={isBackupModalOpen} onClose={() => setIsBackupModalOpen(false)}
         onRestored={() => {
           setCurrentUser({ ...currentUser, is_onboarded: true });
@@ -2941,7 +2854,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         />
       )}
 
-      {/* Anti-Slop Toast Notification */}
       {toastMessage && (
         <aside
           aria-live="polite"

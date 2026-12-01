@@ -68,9 +68,7 @@ def _clean_amount_str(val_str: str) -> Optional[int]:
     cleaned = re.sub(r'(?i)^rp\.?\s*', '', val_str.strip())
     # Cut cents after comma if present (e.g. 10.000,00 -> 10.000)
     cleaned = cleaned.split(",")[0].strip()
-    # Remove thousand separator dots
     cleaned = cleaned.replace(".", "")
-    # Remove any non-digits
     digits = re.sub(r'\D', '', cleaned)
     if digits:
         try:
@@ -85,7 +83,6 @@ def _normalize_date_str(date_str: str) -> str:
     res = date_str
     for id_m, en_m in INDO_MONTHS.items():
         res = re.sub(rf"(?i)\b{id_m}\b", en_m, res)
-    # Remove commas
     res = re.sub(r'\s*,\s*', ' ', res)
     # Strip timezones like WIB, WITA, WIT, ICT, GMT+7, GMT+07:00, UTC+7, UTC, etc.
     res = re.sub(r'(?i)\b(?:wib|wita|wit|ict|gmt[+-]\d+(?::\d+)?|utc[+-]\d+(?::\d+)?|gmt|utc)\b', '', res).strip()
@@ -204,13 +201,11 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
     """
     text = html_to_text(html_content)
 
-    # Verification: must be Mandiri Livin
     if "bank mandiri" not in text.lower() and "livin" not in text.lower() and "mandiri" not in raw_subject.lower():
         return None
 
     lines = [line.strip() for line in text.splitlines() if line.strip()]
 
-    # Detect whether transaction is a transfer
     is_transfer = any(
         k in text.lower() or k in raw_subject.lower()
         for k in [
@@ -252,7 +247,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
                     if nominal:
                         break
 
-        # Admin fee
         fee_match = re.search(r"(?:Biaya\s*(?:Transfer|Admin))\s*[:\n]\s*(?:Rp\.?\s*)?([\d\.,]+)", text, re.IGNORECASE)
         if fee_match:
             admin_fee = _clean_amount_str(fee_match.group(1)) or 0
@@ -284,7 +278,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
     if not nominal:
         return None
 
-    # Destination / Recipient / Merchant
     dest_name = None
     for i, line in enumerate(lines):
         if line.lower() in ["penerima", "penyedia jasa", "tujuan", "nama penerima"]:
@@ -300,7 +293,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
         if penerima_match:
             dest_name = penerima_match.group(1).strip()
 
-    # Destination Bank
     dest_bank = None
     bank_match = re.search(r"(?:Bank\s*Tujuan|Nama\s*Bank)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if bank_match:
@@ -324,7 +316,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
             if dest_bank:
                 break
 
-    # Destination Account Number
     dest_acc_num = None
     acc_match = re.search(r"(?:No\.?\s*(?:Rekening\s*)?Tujuan|Nomor\s*(?:Rekening\s*)?Tujuan|Rekening\s*Tujuan)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if acc_match:
@@ -336,7 +327,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
                     dest_acc_num = lines[i + 1].strip()
                     break
 
-    # No. Referensi
     ref_number = None
     for label in ["No. Referensi BI Fast", "No. Referensi", "Nomor Referensi", "No Referensi", "No. Ref. QRIS"]:
         match = re.search(rf"{label}\s*[:\n]\s*([A-Za-z0-9]+)", text, re.IGNORECASE)
@@ -351,7 +341,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
                     ref_number = lines[i + 1].strip()
                     break
 
-    # Tanggal & Jam
     tx_datetime = None
     date_val = None
     time_val = None
@@ -373,7 +362,6 @@ def parse_mandiri_receipt(html_content: str, raw_subject: str = "") -> Optional[
         if date_match:
             tx_datetime = _parse_datetime(date_match.group(1).strip())
 
-    # Sumber Dana
     source_acc = None
     for i, line in enumerate(lines):
         if line.lower() in ["sumber dana", "rekening sumber"]:
@@ -449,7 +437,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
 
     lines = [line.strip() for line in text.splitlines() if line.strip()]
 
-    # Detect whether transaction is a transfer
     # QRIS payments are strictly non-transfer
     is_qris = "qris" in raw_subject.lower() or "pembelian qris" in text.lower() or "qr code" in text.lower()
     is_transfer = False
@@ -494,7 +481,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
                     if nominal:
                         break
 
-        # Admin fee
         fee_match = re.search(r"(?:Biaya\s*(?:Admin|Transfer))\s*[:\n]\s*(?:Rp\.?\s*)?([\d\.,]+)", text, re.IGNORECASE)
         if fee_match:
             admin_fee = _clean_amount_str(fee_match.group(1)) or 0
@@ -531,7 +517,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
     if not nominal:
         return None
 
-    # Destination / Merchant / Tujuan / Penerima
     dest_name = None
     for i, line in enumerate(lines):
         line_low = line.lower()
@@ -552,7 +537,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
         if tujuan_match:
             dest_name = tujuan_match.group(1).strip()
 
-    # Destination Bank
     dest_bank = None
     bank_match = re.search(r"(?:Bank\s*Tujuan|Nama\s*Bank)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if bank_match:
@@ -567,7 +551,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
     if not dest_bank and ("sesama rekening bri" in text.lower() or "sesama rekening bri" in raw_subject.lower() or "sesama bri" in text.lower()):
         dest_bank = "BANK BRI"
 
-    # Destination Account Number
     dest_acc_num = None
     acc_match = re.search(r"(?:Nomor\s*Tujuan|No\.?\s*Tujuan|Rekening\s*Tujuan|No\.?\s*Rekening\s*Tujuan)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if acc_match:
@@ -579,7 +562,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
                     dest_acc_num = lines[i + 1].strip()
                     break
 
-    # No. Referensi
     ref_number = None
     for label in ["Nomor Referensi", "No. Referensi", "Ref Number", "No Referensi"]:
         match = re.search(rf"{label}\s*[:\n]\s*([A-Za-z0-9]+)", text, re.IGNORECASE)
@@ -594,7 +576,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
                     ref_number = lines[i + 1].strip()
                     break
 
-    # Tanggal Transaksi
     tx_datetime = None
     for i, line in enumerate(lines):
         if line.lower() in ["tanggal transaksi", "tanggal", "waktu transaksi"]:
@@ -608,7 +589,6 @@ def parse_brimo_receipt(html_content: str, raw_subject: str = "") -> Optional[Di
         if date_match:
             tx_datetime = _parse_datetime(date_match.group(1).strip())
 
-    # Rekening Sumber Dana & Detect Account
     source_acc = None
     src_match = re.search(r"(?:Rekening\s*Sumber(?:\s*Dana)?|Sumber\s*Dana|Dari\s*Rekening)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if src_match and re.search(r'\d', src_match.group(1)):
@@ -779,7 +759,6 @@ def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optio
 
     lines = [line.strip() for line in text.splitlines() if line.strip()]
 
-    # 1. Order Number / Ref Number
     ref_match = re.search(r"\b(GPA\.[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4,5})\b", text)
     if not ref_match:
         ref_match = re.search(r"\b(GPA\.[0-9\-]+)\b", text)
@@ -787,7 +766,6 @@ def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optio
         return None
     ref_number = ref_match.group(1).strip()
 
-    # 2. Nominal (Total including tax)
     nominal = None
     match = re.search(r"Total\s*[:\n]\s*(?:Rp\.?\s*)?([\d\.,]+)", text, re.IGNORECASE)
     if match:
@@ -811,7 +789,6 @@ def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optio
     if not nominal:
         return None
 
-    # 3. Item / Merchant
     item = None
     item_match = re.search(r"(?:Item|Barang|Deskripsi|Description)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if item_match:
@@ -836,7 +813,6 @@ def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optio
     if not item:
         item = "Google Play Purchase"
 
-    # 4. Payment Method
     payment_method = None
     pm_match = re.search(r"(?:Payment\s*method|Metode\s*pembayaran)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if pm_match:
@@ -850,7 +826,6 @@ def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optio
     if not payment_method:
         payment_method = "Google Play"
 
-    # 5. Datetime
     tx_datetime = None
     dt_match = re.search(r"(?:Order\s*date|Tanggal\s*(?:pemesanan|pesanan)|Tanggal)\s*[:\n]\s*([^\n\r]+)", text, re.IGNORECASE)
     if dt_match:
@@ -868,7 +843,6 @@ def parse_google_play_receipt(html_or_text: str, raw_subject: str = "") -> Optio
                     if tx_datetime:
                         break
 
-    # 6. Inferred Category & Account
     cat = infer_category(item, text)
     if cat == "Lainnya":
         cat = "Langganan & Servis"

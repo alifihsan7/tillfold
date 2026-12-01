@@ -151,7 +151,6 @@ export function CustomSelect({
 
   return (
     <div className={`relative ${className}`}>
-      {/* Trigger Button */}
       <button
         ref={triggerRef}
         type="button"
@@ -174,7 +173,7 @@ export function CustomSelect({
         />
       </button>
 
-      {/* Floating Custom Dropdown Menu via Portal to break out of modal overflow clipping */}
+      {/* The menu is portaled so a modal's overflow cannot clip it. */}
       {mounted &&
         isOpen &&
         createPortal(

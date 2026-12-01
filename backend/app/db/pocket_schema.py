@@ -13,7 +13,7 @@ def ensure_pocket_schema(engine):
     tables = set(inspector.get_table_names())
 
     with engine.begin() as connection:
-        # 1. Seamless migration: Rename legacy jago_pockets to universal pockets
+        # Seamless migration: Rename legacy jago_pockets to universal pockets
         if "jago_pockets" in tables and "pockets" not in tables:
             connection.execute(text("ALTER TABLE jago_pockets RENAME TO pockets"))
         elif "jago_pockets" in tables and "pockets" in tables:
@@ -21,7 +21,6 @@ def ensure_pocket_schema(engine):
             p_count = connection.execute(text("SELECT COUNT(*) FROM pockets")).scalar()
             j_count = connection.execute(text("SELECT COUNT(*) FROM jago_pockets")).scalar()
             if p_count == 0 and j_count > 0:
-                # Copy existing data from jago_pockets to pockets
                 j_cols = [c["name"] for c in inspector.get_columns("jago_pockets")]
                 p_cols = [c["name"] for c in inspector.get_columns("pockets")]
                 common_cols = [c for c in j_cols if c in p_cols]
@@ -33,7 +32,6 @@ def ensure_pocket_schema(engine):
                 connection.execute(text(f"INSERT INTO pockets ({cols_str}) SELECT {select_cols} FROM jago_pockets"))
                 connection.execute(text("DROP TABLE jago_pockets"))
 
-    # Re-inspect tables after migration
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
 

@@ -132,7 +132,6 @@ export function GoalsView({
         Progres tabungan &amp; investasi
       </h2>
 
-      {/* Goal cards */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-7 lg:gap-8">
           {[1, 2, 3].map((i) => (
@@ -195,10 +194,8 @@ export function GoalsView({
                 className="ai7-goal-card luma-glass group relative p-6 sm:p-7 flex flex-col justify-between overflow-hidden"
               >
                 <div className="space-y-6 relative z-[1]">
-                  {/* Top Header: Icon + Category Badge + Account + Actions */}
                   <div className="flex items-start justify-between gap-3.5">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      {/* Circular icon well */}
                       <div className="fold-goal-mark size-9 flex items-center justify-center shrink-0">
                         {renderGoalIcon(goal.icon, goal.name)}
                       </div>
@@ -226,7 +223,6 @@ export function GoalsView({
                       </div>
                     </div>
 
-                    {/* Actions: thumb-friendly 44px pill buttons */}
                     <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
                       <button
                         type="button"
@@ -249,7 +245,6 @@ export function GoalsView({
                     </div>
                   </div>
 
-                  {/* Amounts & Percentage Display — tabular numerals, mono percent */}
                   <div className="space-y-2 pt-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <div className="ai7-type-metric text-luma-ivory tracking-tight tabular-nums">
@@ -266,7 +261,6 @@ export function GoalsView({
                     </div>
                   </div>
 
-                  {/* Luma progress bar */}
                   <div className="space-y-2 pt-1">
                     <div
                       className="fold-goal-progress h-2 w-full rounded-full overflow-hidden"
@@ -287,7 +281,6 @@ export function GoalsView({
                     </div>
                   </div>
 
-                  {/* Clean Projections Separator */}
                   <div className="border-t border-luma-smokeline pt-4 space-y-2 text-xs">
                     {isCompleted ? (
                       <div className="flex items-center gap-2 text-luma-sage font-medium">
@@ -336,7 +329,6 @@ export function GoalsView({
                     )}
                   </div>
 
-                  {/* Clean Notes */}
                   {goal.notes && (
                     <p className="text-xs text-luma-smoke line-clamp-2 leading-relaxed pt-3 border-t border-luma-smokeline text-pretty">
                       {goal.notes}

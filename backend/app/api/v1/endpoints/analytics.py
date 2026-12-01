@@ -99,7 +99,6 @@ def list_available_cycles(db: Session, user_id: int, today_wib: date) -> list[di
 
     label_prefix = cycle_label_prefix(cycle_type, cycle_days, paycheck_day)
 
-    # 1. Ambil semua gajian unik milik user
     paycheck_rows = db.query(Transaction.date).filter(
         Transaction.user_id == user_id,
         Transaction.type == "income",
@@ -169,7 +168,6 @@ def get_available_periods(
     today_wib = now_wib.date()
     cycles = list_available_cycles(db, current_user.id, today_wib)
 
-    # 2. Minggu ini & minggu lalu
     this_week_start = today_wib - timedelta(days=today_wib.weekday())
     this_week_end = this_week_start + timedelta(days=6)
     last_week_start = this_week_start - timedelta(days=7)
@@ -194,7 +192,7 @@ def get_available_periods(
         }
     ]
 
-    # 3. Bulan (bulan ini & 5 bulan ke belakang)
+    # Bulan (bulan ini & 5 bulan ke belakang)
     months = []
     curr_yr = now_wib.year
     curr_mo = now_wib.month
@@ -245,7 +243,6 @@ def get_monthly_summary(
         Transaction.category.in_(["Gajian", "Gaji", "Pemasukan", "Uang Saku Ortu", "Income"]) | Transaction.description.ilike("%gajian%") | Transaction.description.ilike("%pemasukan%")
     ).order_by(desc(Transaction.date), desc(Transaction.id)).all()
 
-    # Default cycle anchor
     if paychecks:
         latest_cycle_start = paychecks[0].date
     else:

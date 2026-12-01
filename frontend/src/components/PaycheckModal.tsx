@@ -450,7 +450,6 @@ export default function PaycheckModal({
         </div>
       )}
 
-      {/* -------------------- VIEW 1: SETUP & ADJUSTMENT -------------------- */}
       {view === "setup" && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -528,7 +527,6 @@ export default function PaycheckModal({
             {" · "}{buckets.length} pos alokasi
           </p>
 
-          {/* Allocation Breakdown Table */}
           <div className="p-5 rounded-3xl luma-inset space-y-3.5 shadow-sm">
             <div className="flex justify-between items-center pb-3 border-b border-luma-smokeline">
               <div className="flex items-center gap-2">
@@ -596,7 +594,6 @@ export default function PaycheckModal({
               })}
             </div>
 
-            {/* Total Balance Status Banner */}
             <div className="pt-3 border-t border-luma-smokeline flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-xs text-luma-smoke">Total terbagi:</span>
@@ -624,7 +621,6 @@ export default function PaycheckModal({
             </div>
           </div>
 
-          {/* Action Row */}
           <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-luma-smokeline">
             <button
               type="button"
@@ -661,10 +657,8 @@ export default function PaycheckModal({
         </div>
       )}
 
-      {/* -------------------- VIEW 2: STEP-BY-STEP CHECKLIST -------------------- */}
       {view === "checklist" && activeSession && (
         <div className="space-y-4">
-          {/* Progress Header Card */}
           <div className="p-5 rounded-3xl luma-inset space-y-3 shadow-sm">
             <div className="flex justify-between items-center">
               <div>
@@ -690,7 +684,6 @@ export default function PaycheckModal({
               </div>
             </div>
 
-            {/* Progress Bar */}
             <div className="w-full h-2 rounded-full bg-obsidian-card overflow-hidden p-0.5 border border-luma-smokeline">
               <div
                 className="h-full rounded-full bg-mintRise transition-all duration-500"
@@ -699,7 +692,6 @@ export default function PaycheckModal({
             </div>
           </div>
 
-          {/* Congratulations banner if completed */}
           {isAllCompleted && (
             <div className="p-4 rounded-2xl bg-mintRise/10 border border-mintRise/30 flex items-center justify-between gap-3 shadow-sm">
               <div className="flex items-center gap-3">
@@ -723,7 +715,6 @@ export default function PaycheckModal({
             </div>
           )}
 
-          {/* Grouped Steps List */}
           <div className="space-y-4 max-h-[55vh] overflow-y-auto scrollbar-thin pr-1">
             {[1, 2, 3].map((phaseNum) => {
               const phaseSteps = groupedSteps[phaseNum];
@@ -765,7 +756,6 @@ export default function PaycheckModal({
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            {/* Checkbox button */}
                             <div className="shrink-0">
                               {step.is_done ? (
                                 <div className="w-6 h-6 rounded-lg bg-mintRise/20 border border-mintRise/50 flex items-center justify-center text-mintRise">
@@ -780,7 +770,6 @@ export default function PaycheckModal({
                               )}
                             </div>
 
-                            {/* Step details */}
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span
@@ -809,7 +798,6 @@ export default function PaycheckModal({
                             </div>
                           </div>
 
-                          {/* Step amount */}
                           <div className="text-right shrink-0">
                             <span
                               className={`font-sans font-semibold text-sm ${
@@ -830,7 +818,6 @@ export default function PaycheckModal({
             })}
           </div>
 
-          {/* Action Row */}
           <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-luma-smokeline">
             <button
               type="button"
@@ -892,7 +879,6 @@ export default function PaycheckModal({
           </fieldset>
 
           {!settingsOnly && <>
-          {/* Buckets Editor */}
           <div className="p-5 rounded-3xl luma-inset space-y-3 shadow-sm">
             <div className="flex justify-between items-center pb-2 border-b border-luma-smokeline">
               <span className="text-xs font-semibold text-luma-smoke ">
@@ -1006,7 +992,6 @@ export default function PaycheckModal({
               ))}
             </div>
 
-            {/* Validation sum */}
             <div className="flex flex-wrap justify-between gap-2 border-t border-luma-smokeline pt-3 text-xs tabular-nums" aria-live="polite">
               <span>Total pembagian {allocationPercent}%</span>
               <span className={unallocatedPercent === 0 ? "text-mintRise" : "text-amberGold"}>

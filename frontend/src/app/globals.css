@@ -212,14 +212,8 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .safe-bottom {
   padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
 }
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
-}
 
-/* =========================================================================
-   LIGHT MODE ANTI-SLOP SURFACES, BORDERS & CONTRAST RULES
-   Eradicates low contrast, washed out text, and white-on-white collisions
-   ========================================================================= */
+/* Light mode: keep text, borders and fills legible on white surfaces. */
 
 .light {
   /* Panels sit flat; elevation belongs to overlays. */
@@ -276,7 +270,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
   .text-pink-300 { color: #BE185D; }
 
   /* Buttons & badges that MUST retain white typography */
-  .btn-amberGold,
   [class*="bg-rose-"] .text-white,
   [class*="bg-red-"] .text-white,
   [class*="bg-emerald-600"] .text-white,
@@ -342,10 +335,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .luma-sidebar nav button:not([aria-current]) { background: transparent; }
 .luma-sidebar nav button:not([aria-current]):hover { background: var(--luma-coal); }
 .luma-page-content { max-width: none; }
-.luma-guest-banner { padding: 12px 16px; background: rgba(255,255,255,.04); border-radius: var(--ai7-radius-panel); }
-.luma-guest-banner > div > div:first-child { display: none; }
-/* The balance strip is the frosted surface. Data panels use solid surfaces. */
-/* Static grain and an upper-edge reflection identify the single glass surface. */
 .luma-hidden-amount { white-space: nowrap; }
 .luma-hidden-amount-dots { margin-inline-start: .35em; letter-spacing: .09em; color: var(--luma-smoke); }
 .luma-action-primary, .luma-action-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: var(--ai7-radius-control); padding: 11px 16px; font-size: 14px; font-weight: 500; transition: background-color .15s; }
@@ -354,10 +343,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .luma-action-secondary { color: var(--luma-ivory); background: var(--luma-coal); border: 1px solid var(--luma-smokeline); }
 .luma-action-secondary:hover:not(:disabled) { background: var(--ai7-selected); }
 .luma-glass, .luma-matte { background: var(--luma-panel-surface); border: 1px solid var(--ui-panel-edge); border-radius: var(--ai7-radius-panel); }
-.luma-flow-track { height: 6px; background: var(--obsidian-hover); border-radius: 8px; overflow: hidden; }
-.luma-flow-track > div {
-  height: 100%; border-radius: inherit; transform-origin: left center; transform: scaleX(var(--meter-fill, 1));
-}
 .luma-app .ai7-ledger-table tbody tr[data-new-transaction="true"],
 .luma-app .ai7-ledger-table li[data-new-transaction="true"] {
   background: rgb(var(--luma-transfer-rgb) / .14);
@@ -374,7 +359,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .light .luma-app, .light .luma-main { background: var(--luma-charcoal); }
 .light .luma-sidebar { background: var(--luma-sidebar-surface); border-color: var(--luma-smokeline); }
 .light .luma-topbar { background: var(--luma-charcoal); }
-.light .luma-flow-track { background: var(--obsidian-hover); }
 .light .luma-dialog-panel { box-shadow: 0 20px 56px rgb(24 40 62 / .18); }
 .light .ai7-select-menu, .light .tillfold-calendar { box-shadow: 0 8px 24px rgb(24 40 62 / .16); }
 .luma-text-action { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; color: var(--luma-ivory); font-size: 12px; }
@@ -473,10 +457,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .ai7-account-card button, .ai7-goal-card button, .ai7-ledger-table button { border-radius: 10px; }
 .ai7-account-card button[aria-label^="Edit"]:hover, .ai7-ledger-table button[aria-label^="Edit"]:hover { color: var(--luma-ivory); background: var(--luma-coal); border-color: var(--luma-smokeline); }
 .ai7-category-card button[aria-label^="Edit"], .ai7-category-card button[aria-label^="Hapus"] { min-width: 44px; min-height: 44px; }
-.ai7-filters { border-bottom: 1px solid var(--luma-smokeline); }
-.luma-app .ai7-filters button { background: transparent; color: var(--luma-smoke); border: 0; border-radius: 8px 8px 0 0; box-shadow: none; min-height: 44px; font: 500 14px/1.4 var(--ai7-font-ui); }
-.luma-app .ai7-filters button[aria-pressed="true"], .luma-app .ai7-filters button.bg-amberGold:hover { color: var(--luma-ivory); background: var(--ai7-selected); }
-.ai7-filters button:hover { color: var(--luma-ivory); }
 .ai7-ledger-table thead { background: var(--obsidian-card); }
 .ai7-ledger-table th { color: var(--luma-smoke); letter-spacing: normal; font-weight: 500; }
 .ai7-ledger-table tbody tr:hover { background: var(--obsidian-hover); }
@@ -511,9 +491,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
   padding: var(--ai7-tab-inset);
   border-radius: calc(var(--ai7-radius-control) + var(--ai7-tab-inset) + 1px);
 }
-.ai7-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media(min-width: 1440px) { .ai7-metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media(max-width: 600px) { .ai7-metric-grid { grid-template-columns: minmax(0, 1fr); } }
 .luma-app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, select) {
   border-radius: var(--ai7-radius-control);
   background-color: var(--ai7-field-surface);
@@ -521,7 +498,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
   min-height: 44px;
 }
 .luma-app .ai7-currency-field input { background: transparent; border-radius: 0; border: 0; }
-.luma-app .ai7-filters button { border-radius: var(--ai7-radius-control) var(--ai7-radius-control) 0 0; }
 @media(max-width: 600px) {
   :root { --ai7-text-page: 24px; --ai7-text-metric: 24px; }
 }
@@ -555,16 +531,11 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
     transition: background-color var(--luma-motion-quick) ease-out, color var(--luma-motion-quick) ease-out;
   }
 
-  .luma-app [role="progressbar"] > div,
-  .luma-flow-track > div {
+  .luma-app [role="progressbar"] > div {
     transition: width var(--luma-motion-meter) var(--luma-motion-out),
       background-color var(--luma-motion-quick) ease-out;
   }
 
-  .luma-app :is(.luma-flow-track, .luma-quota-track) > div {
-    animation: luma-meter-enter var(--luma-motion-meter) var(--luma-motion-out);
-    transition-property: width, transform, background-color;
-  }
 
   
     :is(.luma-topbar [role="menu"], .luma-period-popup, .ai7-select-menu, .tillfold-calendar) {
@@ -820,7 +791,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .ui-chip[aria-pressed="true"]:hover,
 .ui-segment:is([aria-pressed="true"], [aria-selected="true"]):hover,
 .luma-app .ai7-tab-group [role="tab"][aria-selected="true"]:hover { background: var(--ui-selected-bg); color: var(--ui-selected-ink); }
-.luma-app .ai7-filters button[aria-pressed="true"] { color: var(--ui-selected-ink); background: var(--ui-selected-bg); box-shadow: none; font-weight: 600; }
 .ai7-select-menu button.bg-amberGold\/10 { color: var(--ui-selected-ink); background: var(--ui-selected-bg); box-shadow: none; }
 
 .ui-badge {
@@ -849,7 +819,7 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 /* Interactive controls use fill, while structural borders can separate adjacent content. */
 .luma-app :is(main, .luma-dialog-panel, .luma-sidebar)
   :where(button, .ai7-tab-group, .ui-segmented).border:not([aria-invalid="true"]),
-.luma-app :is(.luma-action-secondary, .luma-balance-panel .luma-action-secondary, .luma-toolbar button, .luma-period-controls button),
+.luma-app :is(.luma-action-secondary, .luma-toolbar button, .luma-period-controls button),
 :is(.ai7-select-menu, .tillfold-calendar) button.border:not([aria-invalid="true"]) {
   border-color: transparent;
 }
@@ -867,7 +837,7 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .luma-app .transaction-calendar-grid { background-color: var(--ui-panel-edge); }
 .luma-app .luma-bottom-nav { background-color: var(--luma-panel-surface); border-color: var(--ui-panel-edge); }
 .luma-bottom-nav button[aria-current="page"] { color: var(--ui-selected-ink); background-color: var(--ui-selected-bg); }
-.luma-app :is(.luma-accounts, .luma-recent, .luma-glass, .luma-matte, .luma-dialog-panel) [role="progressbar"]:not(.luma-quota-track) {
+.luma-app :is(.luma-glass, .luma-matte, .luma-dialog-panel) [role="progressbar"] {
   background-color: var(--ui-readout-bg);
 }
 
@@ -880,7 +850,7 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 
 
 @media (min-width: 768px) and (pointer: fine) {
-  .luma-app :is(.ui-btn, .ui-chip, .ui-segment, .ai7-filters button, .luma-action-primary, .luma-action-secondary) {
+  .luma-app :is(.ui-btn, .ui-chip, .ui-segment, .luma-action-primary, .luma-action-secondary) {
     min-height: 36px;
     font-size: 13px;
   }
@@ -894,14 +864,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
 .fold-report-panel { min-width: 0; padding: 24px; border-radius: var(--ai7-radius-panel); background: var(--luma-panel-surface); }
 .fold-report-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
 .fold-report-heading p, .fold-report-caption { margin-top: 5px; font-size: 12px; line-height: 1.6; color: var(--luma-smoke); }
-.fold-report-ratio { display: flex; align-items: baseline; gap: 8px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.fold-report-ratio > span { font-size: 11px; font-weight: 400; color: var(--luma-smoke); }
-.fold-report-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
-.fold-report-metrics dt { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--luma-smoke); }
-.fold-report-metric-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.fold-report-metrics dd { margin-top: 8px; font-size: clamp(20px, 2.2vw, 32px); font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fold-report-metrics .fold-report-metric-caption { margin-top: 5px; font-size: 11px; font-weight: 400; letter-spacing: normal; color: var(--luma-smoke); }
-.fold-report-opening { margin-top: 20px; font-size: 11px; line-height: 1.7; color: var(--luma-smoke); }
 .fold-report-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; color: var(--luma-smoke); }
 .fold-report-legend > button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 8px; color: var(--luma-ivory); cursor: pointer; background: var(--ui-control-bg); min-height: 36px; }
 .fold-report-legend > button[aria-pressed="false"] { background: transparent; color: var(--luma-smoke); }
@@ -959,11 +921,6 @@ input[type="range"].tillfold-range { appearance: none; min-height: 44px; border:
   .fold-reports { gap: 16px; }
   .fold-report-scroll-hint { display: inline; }
   .fold-report-panel { padding: 20px 16px; }
-  .fold-report-ratio { font-size: 16px; }
-  .fold-report-metrics { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
-  .fold-report-metrics > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
-  .fold-report-metrics dd { margin-top: 0; font-size: 24px; text-align: right; }
-  .fold-report-metrics .fold-report-metric-caption { grid-column: 1 / -1; margin-top: 4px; text-align: left; }
   .fold-report-chart-layout { grid-template-columns: 52px minmax(0, 1fr); }
   .fold-report-y-axis { padding-right: 8px; font-size: 9px; }
   .fold-report-day-detail { padding: 16px 12px; gap: 18px; }

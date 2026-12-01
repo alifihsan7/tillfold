@@ -30,7 +30,6 @@ export function TransferPocketModal({
   formatRupiah,
   onSuccess,
 }: TransferPocketModalProps) {
-  // Sort pockets: Utama first, then by name
   const sortedPockets = useMemo(() => {
     return [...pockets].sort((a, b) => {
       if (a.slug === "utama" || a.slug.startsWith("utama-")) return -1;
@@ -39,7 +38,6 @@ export function TransferPocketModal({
     });
   }, [pockets]);
 
-  // Default source: either initialSourcePocketId or "utama" or first pocket
   const defaultSource = useMemo(() => {
     if (initialSourcePocketId && sortedPockets.some((p) => p.id === initialSourcePocketId)) {
       return String(initialSourcePocketId);
@@ -48,7 +46,6 @@ export function TransferPocketModal({
     return utama ? String(utama.id) : sortedPockets[0] ? String(sortedPockets[0].id) : "";
   }, [initialSourcePocketId, sortedPockets]);
 
-  // Default target: either initialTargetPocketId or first non-source pocket
   const defaultTarget = useMemo(() => {
     if (initialTargetPocketId && sortedPockets.some((p) => p.id === initialTargetPocketId)) {
       return String(initialTargetPocketId);
@@ -64,7 +61,6 @@ export function TransferPocketModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync initial values when modal opens
   useEffect(() => {
     if (isOpen) {
       setFromPocketId(defaultSource);
@@ -187,7 +183,6 @@ export function TransferPocketModal({
           </div>
         )}
 
-        {/* Source & Destination Selector with tactile swap */}
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
@@ -262,7 +257,6 @@ export function TransferPocketModal({
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 md:items-start">
-          {/* Nominal with CurrencyInput */}
           <div className="space-y-1.5 pt-1">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-luma-secondary">
@@ -292,7 +286,6 @@ export function TransferPocketModal({
             />
           </div>
 
-          {/* Real-time Balance Preview */}
           {numericAmount > 0 && sourcePocket && targetPocket && fromPocketId !== toPocketId && (
             <div className="p-3.5 rounded-2xl luma-inset space-y-2">
               <span className="text-xs text-luma-smoke font-medium block">
@@ -320,7 +313,6 @@ export function TransferPocketModal({
           )}
         </div>
 
-        {/* Keterangan / Note (Optional) */}
         <div className="space-y-1.5">
           <label htmlFor="pocket-transfer-note" className="text-xs font-semibold text-luma-secondary">
             Catatan (opsional)
@@ -337,7 +329,6 @@ export function TransferPocketModal({
           />
         </div>
 
-        {/* Action Buttons */}
         <div className="ui-dialog-actions">
           <button
             type="button"

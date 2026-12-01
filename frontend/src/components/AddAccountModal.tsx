@@ -70,7 +70,6 @@ export function AddAccountModal({ isOpen, onClose, onSuccess }: AddAccountModalP
         throw new Error(data.detail || "Gagal menambahkan rekening baru");
       }
 
-      // Reset form
       setName("");
       setTag("");
       setInitialBalance("");

@@ -15,7 +15,6 @@ from app.api.deps import get_current_user
 router = APIRouter()
 
 DEFAULT_CATEGORIES = [
-    # Expense
     {"name": "Makan", "type": "expense", "color": "amberGold", "icon": "Utensils"},
     {"name": "Transport", "type": "expense", "color": "cyanHub", "icon": "Car"},
     {"name": "Tagihan", "type": "expense", "color": "purpleLock", "icon": "Receipt"},
@@ -24,7 +23,6 @@ DEFAULT_CATEGORIES = [
     {"name": "Tabungan", "type": "expense", "color": "teal", "icon": "PiggyBank"},
     {"name": "Kesehatan", "type": "expense", "color": "mintRise", "icon": "HeartPulse"},
     {"name": "Lainnya", "type": "expense", "color": "slateText", "icon": "Tag"},
-    # Income
     {"name": "Gaji", "type": "income", "color": "mintRise", "icon": "Wallet"},
     {"name": "Bonus", "type": "income", "color": "amberGold", "icon": "Gift"},
     {"name": "Investasi", "type": "income", "color": "teal", "icon": "TrendingUp"},
@@ -50,7 +48,6 @@ def get_category_color_and_icon(name: str, cat_type: str) -> tuple[str, str]:
             return "mintRise", "HandCoins"
         return "mintRise", "Wallet"
 
-    # Expense mappings
     if any(k in lower for k in ("makan", "minum", "jajan", "ngopi", "kuliner", "resto")):
         return "amberGold", "Utensils"
     if any(k in lower for k in ("trans", "bensin", "ojek", "grab", "gojek", "parkir", "tol")):

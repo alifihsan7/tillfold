@@ -150,7 +150,6 @@ def get_target_pocket_account_names(db: Session, user_id: int) -> List[str]:
                 ):
                     matched.add(name_l)
 
-    # Backward-compatible tokens
     matched.add("bank jago")
     matched.add("jago")
     return list(matched)
@@ -163,7 +162,7 @@ def ensure_default_pockets(db: Session, user_id: int, account_id: Optional[int] 
     - If account_id is provided, seeds canonical pockets if it's Jago/pocket-enabled, or 1 Kantong Utama for other accounts.
     - Automatically migrates existing pockets with account_id=None to user's active operational account.
     """
-    # 1. Fallback migration: link orphan pockets with account_id=None
+    # Fallback migration: link orphan pockets with account_id=None
     orphans = db.query(Pocket).filter(Pocket.user_id == user_id, Pocket.account_id == None).all()
     if orphans:
         target_names = get_target_pocket_account_names(db, user_id)
@@ -183,7 +182,6 @@ def ensure_default_pockets(db: Session, user_id: int, account_id: Optional[int] 
                 p.account_id = target_acc.id
             db.commit()
 
-    # 2. If specific account requested
     if account_id is not None:
         target_acc = db.query(Account).filter(Account.id == account_id, Account.user_id == user_id).first()
         if not target_acc:
@@ -235,7 +233,7 @@ def ensure_default_pockets(db: Session, user_id: int, account_id: Optional[int] 
             db.commit()
         return db.query(Pocket).filter(Pocket.user_id == user_id, Pocket.account_id == account_id).all()
 
-    # 3. Default / backward compatibility mode (no account_id specified)
+    # Default / backward compatibility mode (no account_id specified)
     existing = db.query(Pocket).filter(Pocket.user_id == user_id).all()
     existing_map = {p.slug: p for p in existing}
 
@@ -329,7 +327,7 @@ def classify_pocket_transaction(tx: Transaction) -> str:
     cat = (tx.category or "").lower()
     combined = f"{cat} {desc}"
 
-    # 1. GYM: 'Gym & Fitness' or keyword 'gym' / 'fitness'
+    # GYM: 'Gym & Fitness' or keyword 'gym' / 'fitness'
     if (
         "gym" in cat
         or "fitness" in cat
@@ -337,7 +335,6 @@ def classify_pocket_transaction(tx: Transaction) -> str:
     ):
         return "gym"
 
-    # 2. Subscription Claude: 'Claude' / 'AI'
     if (
         "claude" in combined
         or "anthropic" in combined
@@ -347,14 +344,12 @@ def classify_pocket_transaction(tx: Transaction) -> str:
     ):
         return "claude"
 
-    # 3. Kuota: Kuota / Pulsa
     if (
         any(k in cat for k in ["kuota", "pulsa", "paket data", "internet", "telekomunikasi"])
         or any(k in desc for k in ["kuota", "pulsa", "paket data", "paket internet", "by.u", "byu", "telkomsel", "indosat", "tri", "three", "xl axiata", "smartfren"])
     ):
         return "kuota"
 
-    # 4. VISA: VISA / Online debit
     if (
         "visa" in combined
         or "online debit" in combined
@@ -363,7 +358,6 @@ def classify_pocket_transaction(tx: Transaction) -> str:
     ):
         return "visa"
 
-    # 5. Default fallback: Kantong Utama
     return "utama"
 
 
@@ -391,7 +385,7 @@ def classify_pocket_transaction_for_account(tx: Transaction, pockets: List[Pocke
     cat = (tx.category or "").lower()
     combined = f"{cat} {desc}"
 
-    # 1. Match by pocket name or slug keyword
+    # Match by pocket name or slug keyword
     for p in pockets:
         p_name_clean = (p.name or "").strip().lower()
         if p_name_clean and p_name_clean != "kantong utama" and p_name_clean in combined:
@@ -400,13 +394,12 @@ def classify_pocket_transaction_for_account(tx: Transaction, pockets: List[Pocke
         if p_slug_clean and not p_slug_clean.startswith("utama") and p_slug_clean in combined:
             return p.slug
 
-    # 2. Match by role (e.g. tagihan category)
     if any(k in combined for k in ["tagihan", "subs", "langganan", "cicilan", "listrik", "air", "wifi", "internet"]):
         tagihan_p = next((p for p in pockets if p.role == "tagihan"), None)
         if tagihan_p:
             return tagihan_p.slug
 
-    # 3. Fallback to Utama or first operasional pocket
+    # Fallback to Utama or first operasional pocket
     main_pocket = next((p for p in pockets if p.slug.startswith("utama") and p.role == "operasional"), None)
     fallback_p = main_pocket or next((p for p in pockets if p.role == "operasional"), None)
     # General spending remains unallocated; protected pockets only receive explicit/matching expenses.
@@ -453,7 +446,6 @@ def compute_pockets_summary(
             Pocket.is_active == True,
         ).order_by(Pocket.id.asc()).all()
     else:
-        # Default mode (no account_id specified)
         target_account_names = get_target_pocket_account_names(db, user_id)
         acc = db.query(Account).filter(
             Account.user_id == user_id,
@@ -702,7 +694,6 @@ def create_pocket(
             detail="Nama kantong tidak boleh kosong",
         )
 
-    # Resolve parent account
     acc = None
     if payload.account_id is not None:
         acc = db.query(Account).filter(
@@ -725,7 +716,6 @@ def create_pocket(
         if not acc:
             acc = db.query(Account).filter(Account.user_id == current_user.id, Account.is_archived == False).first()
 
-    # Generate or sanitize slug
     slug = payload.slug.strip().lower() if payload.slug else None
     if not slug:
         base_slug = re.sub(r"[^a-z0-9]+", "-", name_clean.lower()).strip("-") or "pocket"
@@ -897,7 +887,7 @@ def transfer_pocket_balance(
     if payload.amount <= 0:
         raise HTTPException(status_code=400, detail="Nominal alokasi harus lebih besar dari 0")
 
-    # 1. Determine target account and ensure default pockets exist
+    # Determine target account and ensure default pockets exist
     acc_id = payload.account_id
     if not acc_id:
         if payload.from_pocket_id:
@@ -927,7 +917,6 @@ def transfer_pocket_balance(
     from_pocket: Optional[Pocket] = None
     to_pocket: Optional[Pocket] = None
 
-    # Resolve from_pocket
     if payload.from_pocket_id:
         from_pocket = db.query(Pocket).filter(
             Pocket.id == payload.from_pocket_id,
@@ -948,7 +937,6 @@ def transfer_pocket_balance(
     else:
         from_pocket = utama_pocket
 
-    # Resolve to_pocket
     if payload.to_pocket_id:
         to_pocket = db.query(Pocket).filter(
             Pocket.id == payload.to_pocket_id,

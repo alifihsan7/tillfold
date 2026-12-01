@@ -112,7 +112,6 @@ export function CustomModal({
         ref={dialogRef}
         className={`luma-dialog-panel relative rounded-3xl w-full shadow-luma-glass flex flex-col max-h-[90dvh] my-auto ${maxWidthStyles[maxWidth]} ${mobileSheet ? "fold-sheet-panel" : ""}`}
       >
-        {/* Close Button — 44x44 touch target */}
         <button
           type="button"
           onClick={dismiss}
@@ -122,7 +121,6 @@ export function CustomModal({
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        {/* Modal Header (Fixed at top of modal) */}
         <div className="p-5 sm:p-6 pb-3 sm:pb-4 shrink-0">
           <div className="flex items-start gap-3.5 pr-12 sm:pr-14">
             {icon && (
@@ -145,7 +143,6 @@ export function CustomModal({
           </div>
         </div>
 
-        {/* Modal Scrollable Body — Luma form wells live here */}
         <div className="p-5 sm:p-6 overflow-y-auto luma-form-scope">
           {children}
         </div>

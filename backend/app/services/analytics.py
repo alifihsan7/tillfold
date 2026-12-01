@@ -60,17 +60,14 @@ def resolve_pocket_account(
     if cfg and cfg.pocket_account and cfg.pocket_account in user_acc_names:
         return cfg.pocket_account
 
-    # 1. Prefer accounts explicitly designated as 'operasional'
     op_acc = next((a for a in accounts_list if (a.type or "").strip().lower() == "operasional"), None)
     if op_acc:
         return op_acc.name
 
-    # 2. Prefer ewallet accounts
     ewallet_acc = next((a for a in accounts_list if (a.type or "").strip().lower() == "ewallet"), None)
     if ewallet_acc:
         return ewallet_acc.name
 
-    # 3. Prefer non-protected, non-gajian accounts
     non_protected = next(
         (a for a in accounts_list if (a.type or "").strip().lower() not in PROTECTED_ACCOUNT_TYPES and (a.type or "").strip().lower() != "gajian"),
         None
@@ -78,7 +75,7 @@ def resolve_pocket_account(
     if non_protected:
         return non_protected.name
 
-    # 4. Fallback to first user account or default label
+    # Fallback to first user account or default label
     if accounts_list:
         return accounts_list[0].name
     return "Rekening Utama"

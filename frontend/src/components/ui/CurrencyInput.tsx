@@ -42,14 +42,12 @@ export function CurrencyInput({
       <div
         className="ai7-currency-field relative flex items-stretch min-h-[44px] overflow-hidden border bg-obsidian-panel"
       >
-        {/* Rp Prefix Badge */}
         <div
           className="ai7-currency-prefix px-3.5 sm:px-4 py-2.5 flex items-center justify-center text-sm border-r select-none"
         >
           Rp
         </div>
 
-        {/* Input Element */}
         <input
           id={id}
           type="text"
@@ -64,7 +62,6 @@ export function CurrencyInput({
         />
       </div>
 
-      {/* Quick Amount Suggestion Pills */}
       {quickAmounts && quickAmounts.length > 0 && (
         <div className={`grid gap-2 pt-1 ${quickAmounts.length === 4 ? "grid-cols-4" : quickAmounts.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
           {quickAmounts.map((amt) => {

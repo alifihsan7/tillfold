@@ -122,7 +122,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
         throw new Error(data.detail || "Gagal membuat target baru");
       }
 
-      // Reset
       setName("");
       setTargetAmount("");
       setManualCurrentAmount("");
@@ -155,7 +154,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] md:items-start">
           <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-            {/* Nama Target */}
             <div>
               <label htmlFor={`${formId}-name`} className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Nama target <span className="text-coralFall">*</span>
@@ -171,7 +169,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
               />
             </div>
 
-            {/* Nominal Target */}
             <div>
               <label htmlFor={`${formId}-target`} className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Nominal target (Rp) <span className="text-coralFall">*</span>
@@ -187,7 +184,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
               />
             </div>
 
-            {/* 2 Kolom: Rekening & Kategori */}
             <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
@@ -230,7 +226,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
               </div>
             )}
 
-            {/* 2 Kolom: Tanggal & Catatan */}
             <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
@@ -258,7 +253,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
             </div>
           </div>
           <div className="grid gap-4 md:gap-3">
-            {/* Tema Warna - Grid 5 Kolom Proporsional */}
             <div>
               <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Tema warna aksen
@@ -284,7 +278,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
               </div>
             </div>
 
-            {/* Pilih Ikon */}
             <div>
               <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Pilih ikon
@@ -316,7 +309,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
           </div>
         </div>
 
-        {/* Action Buttons */}
         <div className="ui-dialog-actions">
           <button
             type="button"

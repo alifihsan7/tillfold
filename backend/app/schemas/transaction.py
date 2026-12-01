@@ -1,6 +1,6 @@
 from typing import Optional, List, Literal
 from datetime import date as dt_date, datetime as dt_datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class TransactionBase(BaseModel):
     type: Literal["expense", "income", "transfer_out", "transfer_in"]
@@ -34,8 +34,7 @@ class TransactionOut(TransactionBase):
     pocket_name: Optional[str] = None
     created_at: dt_datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class CategorySummary(BaseModel):
     category: str

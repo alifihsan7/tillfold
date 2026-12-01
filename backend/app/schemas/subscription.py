@@ -1,6 +1,6 @@
 from typing import Optional, List
 from datetime import datetime, date
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class SubscriptionBase(BaseModel):
     name: str
@@ -41,8 +41,7 @@ class SubscriptionResponse(SubscriptionBase):
     payment_transaction_id: Optional[int] = None
     paid_amount: Optional[int] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class SubscriptionsSummary(BaseModel):
     total_monthly_commitment: int

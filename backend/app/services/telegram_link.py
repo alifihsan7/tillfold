@@ -1,11 +1,16 @@
 import hashlib
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.user import TelegramLink, User
+
+
+def _utcnow() -> datetime:
+    # expires_at is a naive UTC column.
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def create_link(db: Session, user: User) -> str:
@@ -16,7 +21,7 @@ def create_link(db: Session, user: User) -> str:
         link = TelegramLink(user_id=user.id)
         db.add(link)
     link.token_hash = hashlib.sha256(token.encode()).hexdigest()
-    link.expires_at = datetime.utcnow() + timedelta(minutes=10)
+    link.expires_at = _utcnow() + timedelta(minutes=10)
     db.commit()
     return token
 
@@ -24,14 +29,14 @@ def create_link(db: Session, user: User) -> str:
 def consume_link(db: Session, token: str, chat_id: int) -> bool:
     link = db.query(TelegramLink).filter(
         TelegramLink.token_hash == hashlib.sha256(token.encode()).hexdigest(),
-        TelegramLink.expires_at > datetime.utcnow(),
+        TelegramLink.expires_at > _utcnow(),
     ).first()
     if link is None:
         return False
     user = db.query(User).filter(User.id == link.user_id, User.is_active == True).with_for_update().first()
     link = db.query(TelegramLink).filter(
         TelegramLink.token_hash == hashlib.sha256(token.encode()).hexdigest(),
-        TelegramLink.expires_at > datetime.utcnow(),
+        TelegramLink.expires_at > _utcnow(),
     ).with_for_update().first()
     if link is None:
         db.rollback()

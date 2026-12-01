@@ -1,7 +1,7 @@
 import os
 import secrets
 from typing import Optional
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -22,18 +22,15 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     
-    # Database
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", 
         "postgresql://postgres:postgres@localhost:5432/ai7_finance"
     )
     
-    # Telegram Bot
     BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN", "")
     TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN", "")
     ALLOWED_USER_ID: int = int(os.getenv("ALLOWED_USER_ID", "0"))
     
-    # Web App URL
     APP_BASE_URL: str = os.getenv("APP_BASE_URL", "http://localhost:8080")
 
     RECEIPT_RADAR_DOMAIN: str = ""
@@ -42,14 +39,11 @@ class Settings(BaseSettings):
     RECEIPT_GMAIL_CLIENT_SECRET: str = ""
     RECEIPT_GMAIL_ENCRYPTION_KEY: str = ""
 
-    # Timezone
     TIMEZONE: str = "Asia/Jakarta"
 
-    # Google Sheets Integration
     GOOGLE_SERVICE_ACCOUNT_FILE: str = os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE", "credentials_google.json")
     GOOGLE_SHEETS_SPREADSHEET_ID: Optional[str] = os.getenv("GOOGLE_SHEETS_SPREADSHEET_ID") or None
 
-    # AI Media Extraction (OCR & Voice Notes via 9router)
     AI_ROUTER_URL: str = os.getenv("AI_ROUTER_URL", "http://127.0.0.1:20128/v1")
     AI_ROUTER_KEY: str = os.getenv("AI_ROUTER_KEY", "")
     AI_ROUTER_MODEL: str = os.getenv("AI_ROUTER_MODEL", "ag/gemini-3.8-flash")
@@ -62,14 +56,12 @@ class Settings(BaseSettings):
     # Bot Token Symmetric Encryption Key (Fernet) - Falls back to JWT_SECRET_KEY
     BOT_TOKEN_ENCRYPTION_KEY: Optional[str] = os.getenv("BOT_TOKEN_ENCRYPTION_KEY", None)
 
-    # Google OAuth Sign-In (Web)
     GOOGLE_CLIENT_ID: Optional[str] = os.getenv("GOOGLE_CLIENT_ID", None)
 
     @property
     def dashboard_url(self) -> str:
         return f"{self.APP_BASE_URL.rstrip('/')}/dashboard"
 
-    class Config:
-        case_sensitive = True
+    model_config = SettingsConfigDict(case_sensitive=True)
 
 settings = Settings()

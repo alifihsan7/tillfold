@@ -339,11 +339,11 @@ def restore_backup(db: Session, user: User, data):
     if populated:
         raise HTTPException(409, "Restore hanya tersedia untuk akun dengan data keuangan kosong.")
     # A new account may already have seeded categories and paycheck defaults.
-    scoped(db, Pocket, user.id).delete(synchronize_session=False)
-    scoped(db, PaycheckBucket, user.id).delete(synchronize_session=False)
-    scoped(db, PaycheckConfig, user.id).delete(synchronize_session=False)
-    scoped(db, Category, user.id).delete(synchronize_session=False)
-    scoped(db, Account, user.id).delete(synchronize_session=False)
+    scoped(db, Pocket, user.id).delete(synchronize_session="fetch")
+    scoped(db, PaycheckBucket, user.id).delete(synchronize_session="fetch")
+    scoped(db, PaycheckConfig, user.id).delete(synchronize_session="fetch")
+    scoped(db, Category, user.id).delete(synchronize_session="fetch")
+    scoped(db, Account, user.id).delete(synchronize_session="fetch")
     maps = {}
     for name, model in MODELS.items():
         maps[name] = {}

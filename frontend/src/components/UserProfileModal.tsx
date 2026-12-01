@@ -345,7 +345,6 @@ export function UserProfileModal({
           </p>
         )}
 
-        {/* Tab 1: Profil */}
         {activeTab === "profile" && (
           <div role="tabpanel" id="profile-panel" aria-labelledby="profile-tab" className="space-y-5">
             <form onSubmit={handleSaveProfile} className="grid gap-4 md:grid-cols-2">
@@ -417,7 +416,6 @@ export function UserProfileModal({
           </div>
         )}
 
-        {/* Tab 2: Telegram */}
         {activeTab === "telegram" && (
           <div role="tabpanel" id="telegram-panel" aria-labelledby="telegram-tab" className="space-y-4">
             <div className="space-y-2 rounded-3xl luma-inset p-5">
@@ -472,7 +470,6 @@ export function UserProfileModal({
           </div>
         )}
 
-        {/* Tab 3: Google Sheets */}
         {activeTab === "sheets" && (
           <div role="tabpanel" id="sheets-panel" aria-labelledby="sheets-tab" className="space-y-4">
             <div className="space-y-3 rounded-3xl luma-inset p-5">
@@ -514,7 +511,6 @@ export function UserProfileModal({
               )}
             </div>
 
-            {/* Microcopy: Editor Access */}
             <div className="rounded-3xl luma-inset p-4 space-y-2.5">
               <p className="text-xs text-luma-smoke">
                 Bagikan akses <span className="text-luma-ivory font-medium">Editor</span> pada spreadsheet-mu ke:
@@ -547,7 +543,6 @@ export function UserProfileModal({
               </p>
             </div>
 
-            {/* Input Form */}
             <form onSubmit={handleSaveSheets} className="space-y-4">
               <div className="space-y-2">
                 <label htmlFor="sheets-link" className="font-medium text-luma-ivory">Tautan Google Spreadsheet</label>

@@ -228,11 +228,8 @@ export function TransactionLedgerView({
       {historyError && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-luma-coral">
         <span>{historyError}</span><button type="button" className="luma-action-secondary" onClick={() => setRetry((value) => value + 1)}>Coba lagi</button>
       </div>}
-      {/* 2. FILTER & CONTROL PANEL */}
       <div className="fold-ledger-filters fold-card p-4 sm:p-5 space-y-4">
-        {/* Top Control Bar: Search & Account Pills */}
         <div className="tf-history-controls flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
-          {/* Account Tabs */}
           <ChipRow label="Filter rekening" className="w-full lg:w-auto lg:max-w-[60%]">
             {accounts.map((tab) => (
               <Chip key={tab.id} selected={activeAccount === tab.id}
@@ -242,7 +239,6 @@ export function TransactionLedgerView({
             ))}
           </ChipRow>
 
-          {/* Search Bar & Quick Add */}
           <div className="tf-history-search flex items-center gap-2 w-full lg:w-auto shrink-0 justify-end">
             <div className="relative flex-1 lg:w-64">
               <Search className="w-4 h-4 text-luma-smoke absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -270,9 +266,7 @@ export function TransactionLedgerView({
           </div>
         </div>
 
-        {/* Bottom Filter Controls: Type, Category, Date, Sort */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-luma-smokeline">
-          {/* Filter Tipe Transaksi */}
           <div>
             <label className="block text-xs font-medium text-luma-smoke mb-1">
               Tipe transaksi
@@ -289,7 +283,6 @@ export function TransactionLedgerView({
             />
           </div>
 
-          {/* Filter Kategori */}
           <div>
             <label className="block text-xs font-medium text-luma-smoke mb-1">
               Kategori
@@ -306,7 +299,6 @@ export function TransactionLedgerView({
             />
           </div>
 
-          {/* Filter Rentang Tanggal */}
           <div>
             <label className="block text-xs font-medium text-luma-smoke mb-1">
               Rentang waktu
@@ -323,7 +315,6 @@ export function TransactionLedgerView({
             />
           </div>
 
-          {/* Pengurutan (Sort By) */}
           <div>
             <label className="block text-xs font-medium text-luma-smoke mb-1">
               Urutkan berdasarkan
@@ -341,7 +332,6 @@ export function TransactionLedgerView({
           </div>
         </div>
 
-        {/* Conditional Custom Date Range Picker */}
         {dateFilter === "custom" && (
           <div className="p-3.5 rounded-2xl bg-obsidian-card border border-luma-smokeline flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-xs text-luma-secondary">
@@ -368,7 +358,6 @@ export function TransactionLedgerView({
           </div>
         )}
 
-        {/* Active Filters Bar & Reset Action */}
         {activeFiltersCount > 0 && (
           <div className="flex items-center justify-between pt-1 text-xs">
             <div className="flex items-center gap-2 text-luma-smoke font-medium">
@@ -390,7 +379,6 @@ export function TransactionLedgerView({
         )}
       </div>
 
-      {/* 3. TRANSACTION TABLE */}
       <div className="space-y-3">
         <header className="tf-history-results"><h2 className="ai7-type-section">Riwayat transaksi</h2><p role="status" aria-live="polite">{loading ? "Memuat riwayat…" : `${stats.count} transaksi ditemukan`}</p></header>
         <details className="tf-history-summary"><summary>Lihat ringkasan nominal</summary>
@@ -409,7 +397,6 @@ export function TransactionLedgerView({
           loading={loading}
         />
 
-        {/* 4. PAGINATION FOOTER */}
         {history.total > pageSize && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 pt-1 text-xs text-luma-smoke font-sans">
             <div>

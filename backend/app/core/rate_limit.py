@@ -66,7 +66,6 @@ class SimpleRateLimiter:
         now = time.time()
         
         with self.lock:
-            # Clean expired timestamps
             cutoff = now - self.window_seconds
             self.requests[client_ip] = [ts for ts in self.requests[client_ip] if ts > cutoff]
             

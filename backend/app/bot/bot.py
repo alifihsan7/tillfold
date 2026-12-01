@@ -497,7 +497,6 @@ def handle_saldo(chat_id: int, db: Session, user: Optional[User] = None, bot_tok
     from app.api.v1.endpoints.accounts import ensure_default_accounts
     ensure_default_accounts(db, user_id)
 
-    # Real ledger balance from transactions
     acc_rows = db.query(
         Transaction.account,
         func.sum(
@@ -903,22 +902,19 @@ def resolve_account_from_list(raw: str, accounts: List[Account]) -> Optional[Acc
     c_lower = cleaned.lower()
     c_compact = re.sub(r"\s+", "", c_lower)
 
-    # 1. Exact case-insensitive match
     for acc in accounts:
         if acc.name.casefold() == c_lower:
             return acc
 
-    # 2. Compact match (ignoring whitespace differences, e.g. "bri 2" == "bri2")
+    # Compact match (ignoring whitespace differences, e.g. "bri 2" == "bri2")
     for acc in accounts:
         if re.sub(r"\s+", "", acc.name.lower()) == c_compact:
             return acc
 
-    # 3. Word boundary regex match
     for acc in accounts:
         if re.search(r"(?<!\w)" + re.escape(c_lower) + r"(?!\w)", acc.name.lower()):
             return acc
 
-    # 4. Known common aliases
     alias_map = {
         "jago": ["bank jago", "jago"],
         "mandiri": ["mandiri", "bank mandiri"],
@@ -940,7 +936,6 @@ def resolve_account_from_list(raw: str, accounts: List[Account]) -> Optional[Acc
                 if any(re.sub(r"\s+", "", t) in acc_compact for t in targets):
                     return acc
 
-    # 5. Unambiguous substring containment
     substr_matches = [acc for acc in accounts if c_lower in acc.name.lower()]
     if len(substr_matches) == 1:
         return substr_matches[0]
@@ -1067,7 +1062,7 @@ def handle_pinjam(chat_id: int, text: str, db: Session, user: Optional[User] = N
     clean = text.strip()
     clean_args = re.sub(r"^(?:/pinjam|/talangan|pinjam|talangan)\s*", "", clean, flags=re.IGNORECASE).strip()
 
-    # Case A: Tanpa argumen -> Tampilkan daftar pinjaman aktif atau panduan
+    # Tanpa argumen -> Tampilkan daftar pinjaman aktif atau panduan
     if not clean_args:
         active_loans = get_active_internal_loans(db, user_id)
         if not active_loans:
@@ -1116,7 +1111,6 @@ atau singkat:
         send_message(chat_id, "\n".join(lines), bot_token=bot_token)
         return
 
-    # Case B: Dengan argumen
     if not user_accs:
         send_message(chat_id, "Tambahkan rekening di web sebelum mencatat dana talangan.", bot_token=bot_token)
         return
@@ -1246,7 +1240,6 @@ def handle_lunasi(chat_id: int, text: str, db: Session, user: Optional[User] = N
     user_accs = db.query(Account).filter(Account.user_id == user_id).all()
     acc_map = {a.id: a.name for a in user_accs}
 
-    # Case A: Tanpa argumen
     if not clean_args:
         active_loans = get_active_internal_loans(db, user_id)
         if not active_loans:
@@ -1277,7 +1270,6 @@ def handle_lunasi(chat_id: int, text: str, db: Session, user: Optional[User] = N
         send_message(chat_id, "\n".join(lines), bot_token=bot_token)
         return
 
-    # Case B: Dengan argumen
     parts = clean_args.split(maxsplit=1)
     raw_id = parts[0].lstrip("#")
     if not raw_id.isdigit():
@@ -1536,7 +1528,7 @@ Contoh: `/gajian 5.000.000` atau `/gajian 5jt`
         send_message(chat_id, "Nominal gaji tidak valid.", bot_token=bot_token)
         return
 
-    # 1. Record single income transaction in receiver account (source_account)
+    # Record single income transaction in receiver account (source_account)
     tx = Transaction(
         user_id=user_id,
         type="income",
@@ -1550,7 +1542,7 @@ Contoh: `/gajian 5.000.000` atau `/gajian 5jt`
     db.add(tx)
     db.flush()
 
-    # 2. Compute dynamic bucket allocations without hardcoding
+    # Compute dynamic bucket allocations without hardcoding
     bucket_amounts = compute_bucket_amounts(total, buckets)
     allocations_json_data = []
     remaining = total
@@ -1566,7 +1558,7 @@ Contoh: `/gajian 5.000.000` atau `/gajian 5jt`
             })
             remaining -= alloc_amt
 
-    # 3. Create PaycheckReceipt linking the transaction and optional transfer allocations
+    # Create PaycheckReceipt linking the transaction and optional transfer allocations
     receipt = PaycheckReceipt(
         transaction_id=tx.id,
         user_id=user_id,
@@ -1576,12 +1568,10 @@ Contoh: `/gajian 5.000.000` atau `/gajian 5jt`
     )
     db.add(receipt)
 
-    # 4. Synchronize cycle start date in PaycheckConfig
     cfg.cycle_start_date = cycle_start
     db.add(cfg)
     db.commit()
 
-    # Build response message
     distrib_lines = []
     for b in buckets:
         amt = bucket_amounts.get(b.account, 0)
@@ -1920,7 +1910,6 @@ def record_text_items(
     now_wib = datetime.now(WIB)
     time_str = now_wib.strftime("%Y-%m-%d %H:%M:%S")
 
-    # If single transaction
     if len(items) == 1:
         parsed = items[0]
         tx = Transaction(
@@ -1961,7 +1950,6 @@ def record_text_items(
                      reply_markup=correction_markup([tx], chat_id, show_pockets=pocket_label is not None))
         return
 
-    # If multiple transactions in one message
     created_txs = []
     total_amount = 0
 
@@ -2657,7 +2645,6 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                 db.add(tx_in)
                 db.flush()
 
-                # Link pair via pair_id tag
                 tx_out.raw_text = f"{tx_out.raw_text} [pair_id:{tx_in.id}]"
                 tx_in.raw_text = f"{tx_in.raw_text} [pair_id:{tx_out.id}]"
 

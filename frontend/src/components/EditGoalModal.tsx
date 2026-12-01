@@ -190,7 +190,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] md:items-start">
           <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-            {/* Nama Target */}
             <div>
               <label htmlFor={`${formId}-name`} className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Nama target <span className="text-coralFall">*</span>
@@ -205,7 +204,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
               />
             </div>
 
-            {/* Nominal Target */}
             <div>
               <label htmlFor={`${formId}-target`} className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Nominal target (Rp) <span className="text-coralFall">*</span>
@@ -221,7 +219,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
               />
             </div>
 
-            {/* 2 Kolom: Rekening & Kategori */}
             <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
@@ -264,7 +261,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
               </div>
             )}
 
-            {/* 2 Kolom: Tanggal & Catatan */}
             <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
@@ -292,7 +288,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
             </div>
           </div>
           <div className="grid gap-4 md:gap-3">
-            {/* Tema Warna - Grid 5 Kolom Proporsional */}
             <div>
               <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Tema warna aksen
@@ -318,7 +313,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
               </div>
             </div>
 
-            {/* Pilih Ikon */}
             <div>
               <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
                 Pilih ikon
@@ -350,7 +344,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
           </div>
         </div>
 
-        {/* Action Buttons */}
         <div className="ui-dialog-actions">
           <button
             type="button"

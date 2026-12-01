@@ -61,7 +61,6 @@ export function SubscriptionsView({
         primary={{ label: "Komitmen bulanan", value: formatRupiah(subsData.total_monthly_commitment), description: "Total tagihan aktif, disetarakan per bulan" }}
         supporting={[{ label: "Tagihan aktif", value: subsData.active_count }, { label: "Jatuh tempo pekan ini", value: subsData.upcoming_this_week }]} />
 
-      {/* Subscriptions Grid Cards */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>

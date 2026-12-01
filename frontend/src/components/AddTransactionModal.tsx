@@ -63,7 +63,6 @@ export function AddTransactionModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Compute category options from API categories filtered by current type
   const activeCategoryOptions: SelectOption[] = useMemo(() => {
     const filtered = categories.filter((c) => c.type === formType);
     if (filtered.length > 0) {
@@ -89,7 +88,7 @@ export function AddTransactionModal({
     }
   }, [activeCategoryOptions, formCategory]);
 
-  // Reset and initialize form state cleanly only when modal opens (transition to isOpen === true)
+  // Reset the form only when the modal opens, not on every prop change.
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
       isSubmittingRef.current = false;
@@ -153,7 +152,6 @@ export function AddTransactionModal({
         throw new Error(errJson?.detail || `Gagal mencatat transaksi (${res.status})`);
       }
 
-      // Reset form on success
       setFormAmount("");
       setFormDesc("");
       setError(null);
@@ -184,7 +182,6 @@ export function AddTransactionModal({
           { value: "income", label: "Pemasukan", tone: "income" },
         ]} />
 
-        {/* Amount */}
         <div>
           <label htmlFor="add-transaction-amount" className="block text-xs font-semibold text-luma-smoke mb-1.5">
             Nominal transaksi
@@ -204,7 +201,6 @@ export function AddTransactionModal({
           />
         </div>
 
-        {/* Description */}
         <div>
           <label htmlFor="add-transaction-description" className="block text-xs font-semibold text-luma-smoke mb-1.5">
             Keterangan
@@ -220,7 +216,6 @@ export function AddTransactionModal({
           />
         </div>
 
-        {/* Account and Category */}
         <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 relative z-20">
           <div>
             <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
@@ -243,7 +238,6 @@ export function AddTransactionModal({
             />
           </div>
 
-          {/* Date */}
           <div>
             <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
               Tanggal transaksi
@@ -256,14 +250,12 @@ export function AddTransactionModal({
           </div>
         </div>
 
-        {/* Error message */}
         {error && (
           <div className="md:col-span-2 p-3 rounded-2xl bg-coralFall/10 border border-coralFall/20 text-coralFall text-xs">
             {error}
           </div>
         )}
 
-        {/* Actions */}
         <div className="md:col-span-2 ui-dialog-actions">
           <button type="button" onClick={onClose} disabled={loading} className="luma-action-secondary">
             Batal

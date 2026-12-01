@@ -55,7 +55,6 @@ def commit_identity(db):
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: UserCreate, request: Request, db: Session = Depends(get_db)):
     register_limiter.check(request)
-    # Check existing username or email
     clean_username = payload.username.strip().lower()
     existing = db.query(User).filter(
         or_(
@@ -87,7 +86,7 @@ def register(payload: UserCreate, request: Request, db: Session = Depends(get_db
     return TokenResponse(
         access_token=token,
         token_type="bearer",
-        user=UserResponse.from_orm(user)
+        user=UserResponse.model_validate(user)
     )
 
 @router.post("/login", response_model=TokenResponse)
@@ -120,12 +119,12 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
     return TokenResponse(
         access_token=token,
         token_type="bearer",
-        user=UserResponse.from_orm(user)
+        user=UserResponse.model_validate(user)
     )
 
 @router.get("/me", response_model=UserResponse)
 def get_current_user_profile(user: User = Depends(get_strict_current_user)):
-    return UserResponse.from_orm(user)
+    return UserResponse.model_validate(user)
 
 @router.put("/me", response_model=UserResponse)
 def update_profile(
@@ -154,7 +153,6 @@ def update_profile(
     if payload.full_name:
         user.full_name = payload.full_name.strip()
     if "email" in payload.model_fields_set:
-        # Check email uniqueness
         existing = db.query(User).filter(func.lower(User.email) == payload.email, User.id != user.id).first() if payload.email else None
         if existing:
             raise HTTPException(status_code=400, detail="Email sudah digunakan akun lain")
@@ -171,7 +169,7 @@ def update_profile(
 
     commit_identity(db)
     db.refresh(user)
-    return UserResponse.from_orm(user)
+    return UserResponse.model_validate(user)
 
 @router.post("/link-telegram")
 def link_telegram_chat(
@@ -212,7 +210,7 @@ def unlink_telegram(
     user.telegram_mode = "shared"
     db.commit()
     db.refresh(user)
-    return UserResponse.from_orm(user)
+    return UserResponse.model_validate(user)
 
 @router.get("/google/config")
 def get_google_auth_config():
@@ -252,7 +250,6 @@ def google_auth(payload: GoogleAuthRequest, request: Request, db: Session = Depe
     if not email:
         raise HTTPException(status_code=400, detail="Akun Google Anda tidak menyediakan alamat email")
 
-    # 1. Cari user berdasarkan google_id
     user = db.query(User).filter(User.google_id == google_id).first()
     if not user:
         # An email match is only a link proposal, never proof of owning a Tillfold account.
@@ -278,7 +275,6 @@ def google_auth(payload: GoogleAuthRequest, request: Request, db: Session = Depe
             commit_identity(db)
             db.refresh(user)
         else:
-            # 3. Buat user baru
             base_username = email.split("@")[0].lower()
             clean_username = "".join(c for c in base_username if c.isalnum() or c in ("_", "-")) or "user"
             candidate = clean_username
@@ -330,7 +326,6 @@ def verify_telegram_init_data(init_data: str, bot_token: str) -> Optional[dict]:
         if not hmac.compare_digest(computed_hash, received_hash):
             return None
 
-        # Check auth_date within 7 days
         auth_date = int(parsed_data.get("auth_date", 0))
         if time.time() - auth_date > 86400 * 7:
             return None
@@ -369,7 +364,7 @@ def telegram_webapp_auth(payload: TelegramWebAppAuthRequest, request: Request, d
     if not tg_id:
         raise HTTPException(status_code=400, detail="Data Telegram tidak memuat ID pengguna")
 
-    # 1. Cari user yang sudah terhubung dengan telegram_chat_id ini
+    # Cari user yang sudah terhubung dengan telegram_chat_id ini
     user = db.query(User).filter(User.telegram_chat_id == int(tg_id)).first()
     
     if not user:
@@ -405,7 +400,7 @@ def telegram_webapp_auth(payload: TelegramWebAppAuthRequest, request: Request, d
     return TokenResponse(
         access_token=token,
         token_type="bearer",
-        user=UserResponse.from_orm(user),
+        user=UserResponse.model_validate(user),
     )
 
 @router.delete("/me")

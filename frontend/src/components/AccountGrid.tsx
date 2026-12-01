@@ -339,7 +339,6 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
                 )}
               </div>
 
-              {/* Tag / Deskripsi — full wrap, never clipped */}
               <div className="text-xs text-luma-smoke mt-2 w-full break-words leading-relaxed">
                 {acc.tag}
               </div>
@@ -441,7 +440,6 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
           </div>
         </div>
       </CustomModal>
-      {/* Modal Konfirmasi Hapus Rekening */}
       {reconcileId !== null && <ReconcileAccountModal key={reconcileId} accountId={reconcileId}
         onClose={() => setReconcileId(null)} onSuccess={() => onReconciled?.()} />}
       <ConfirmModal

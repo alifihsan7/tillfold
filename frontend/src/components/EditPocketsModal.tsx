@@ -10,8 +10,6 @@ import {
 } from "@/lib/api";
 
 export type JagoPocketItem = PocketItem;
-export type JagoPocketsSummaryResponse = PocketsSummaryResponse;
-export const updateJagoPockets = updatePockets;
 
 export interface EditPocketsModalProps {
   accountId?: number;
@@ -23,7 +21,6 @@ export interface EditPocketsModalProps {
   onUnlinked: (pocket: PocketItem, updated: PocketsSummaryResponse) => void;
 }
 
-export type EditJagoPocketsModalProps = EditPocketsModalProps;
 
 export function EditPocketsModal({
   accountId,
@@ -213,6 +210,4 @@ export function EditPocketsModal({
   );
 }
 
-export const EditJagoPocketsModal = EditPocketsModal;
-export const EditOperationalPocketsModal = EditPocketsModal;
 export default EditPocketsModal;

@@ -74,7 +74,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleTheme = () => {
-    // If currently dark (or resolved dark), toggle to light. Otherwise toggle to dark.
     const nextTheme: ThemeMode = resolvedTheme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
   };

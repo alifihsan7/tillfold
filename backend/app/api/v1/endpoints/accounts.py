@@ -316,7 +316,6 @@ def update_account(
     db.commit()
     db.refresh(acc)
 
-    # Hitung saldo riil
     bal = db.query(
         func.sum(
             case(

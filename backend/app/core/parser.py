@@ -177,18 +177,17 @@ def split_raw_into_items(text: str) -> list[str]:
     if not clean:
         return []
 
-    # Priority 1: Multi-line message
     lines = [line.strip() for line in clean.splitlines() if line.strip()]
     if len(lines) > 1:
         return lines
 
-    # Priority 2: Comma or semicolon separated (do not split commas flanked by digits)
+    # Comma or semicolon separated (do not split commas flanked by digits)
     if "," in clean or ";" in clean:
         parts = [p.strip() for p in re.split(r';+|(?:(?<!\d),|,(?!\d))+', clean) if p.strip()]
         if len(parts) > 1:
             return parts
 
-    # Priority 3: Multiple amounts in single line (e.g. 'nasgor 20k kopi 28k')
+    # Multiple amounts in single line (e.g. 'nasgor 20k kopi 28k')
     amt_pattern = (
         r'(?i)(?<!\w)(?:(?:rp|idr)\.?\s*)?(?:\d+(?:[.,]\d+)*|[.,]\d+)\s*(?:k|rb|ribu|jt|juta|m|mio)\b|'
         r'(?<!\w)(?:rp|idr)\.?\s*(?:\d+(?:[.,]\d+)*)\b'
@@ -218,7 +217,7 @@ def parse_transaction(text: str):
     if not raw:
         return {"success": False, "error": "Pesan kosong"}
 
-    # 1. Detect and extract explicit account first to protect account numbers (e.g. BRI 1, BRI 2)
+    # Detect and extract explicit account first to protect account numbers (e.g. BRI 1, BRI 2)
     selected_account = None
     remaining = raw
     for pattern, acc_name in ACCOUNT_PATTERNS:
@@ -252,7 +251,6 @@ def parse_transaction(text: str):
             remaining = remaining[:valid_match.start()] + " " + remaining[valid_match.end():]
             break
 
-    # 2. Extract transaction amount with unit priority
     amount, matched_num, span = parse_amount_with_span(remaining)
     if not amount or not matched_num or not span:
         return {
@@ -263,7 +261,6 @@ def parse_transaction(text: str):
     # Remove matched amount from remaining text via exact span
     remaining = remaining[:span[0]] + " " + remaining[span[1]:]
 
-    # 3. Check transaction type (income vs expense)
     is_income = False
     for ikw in INCOME_KEYWORDS:
         if re.search(rf'\b{re.escape(ikw)}\b', raw.lower()):
@@ -272,7 +269,6 @@ def parse_transaction(text: str):
 
     tx_type = "income" if is_income else "expense"
 
-    # 4. Determine category
     selected_category = "Pemasukan" if is_income else "Lainnya"
     if not is_income:
         for cat_name, cat_kws in CATEGORY_RULES:
@@ -294,7 +290,7 @@ def parse_transaction(text: str):
 
     account_explicit = selected_account is not None
 
-    # 5. Smart-infer fallback account if no explicit account was given
+    # Smart-infer fallback account if no explicit account was given
     if not selected_account:
         if selected_category in CATEGORY_DEFAULT_ACCOUNT:
             selected_account = CATEGORY_DEFAULT_ACCOUNT[selected_category]
@@ -303,7 +299,6 @@ def parse_transaction(text: str):
         else:
             selected_account = "Mandiri"  # Default daily operational pocket
 
-    # 6. Description cleanup
     desc_clean = re.sub(r'[^\w\s-]', '', remaining).strip()
     desc_clean = re.sub(r'\s+', ' ', desc_clean)
 

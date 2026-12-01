@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock
 
 import pytest
@@ -72,7 +72,7 @@ def test_link_expiry_regeneration_and_unlink_revoke_pending_token(shared_bot):
     old = create_link(db, users[0])
     token = create_link(db, users[0])
     assert not consume_link(db, old, 111)
-    db.get(TelegramLink, users[0].id).expires_at = datetime.utcnow() - timedelta(seconds=1)
+    db.get(TelegramLink, users[0].id).expires_at = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=1)
     db.commit()
     assert not consume_link(db, token, 111)
     token = create_link(db, users[0])

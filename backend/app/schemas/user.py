@@ -1,7 +1,7 @@
 import re
 from typing import Optional, List, Literal
 from datetime import datetime, date
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 
 class UserBase(BaseModel):
     username: str
@@ -91,8 +91,7 @@ class UserResponse(BaseModel):
     is_onboarded: bool
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class TokenResponse(BaseModel):
     access_token: str

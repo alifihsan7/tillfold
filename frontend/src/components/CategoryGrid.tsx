@@ -334,7 +334,6 @@ export function CategoryGrid({
 
   return (
     <section className="ai7-section bg-obsidian-panel border border-luma-smokeline rounded-3xl p-5 sm:p-7 space-y-5">
-      {/* Header Flex Row */}
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -361,7 +360,6 @@ export function CategoryGrid({
             ]}
           />
 
-          {/* + Tambah Kategori Button */}
           <button
             type="button"
             onClick={() => {
@@ -377,7 +375,6 @@ export function CategoryGrid({
         </div>
       </div>
 
-      {/* Loading Skeletons */}
       {loading ? (
         <div className="ai7-category-grid">
           {[...Array(8)].map((_, i) => (
@@ -462,7 +459,6 @@ export function CategoryGrid({
                     </div>
                   </div>
 
-                  {/* Transaction metadata or subtitle + Tactile In-Card Action Buttons */}
                   <div className="text-xs font-sans text-luma-smoke flex items-center justify-between pt-1">
                     <span className="truncate pr-2">
                       {c.count > 0
@@ -498,7 +494,6 @@ export function CategoryGrid({
                   </div>
                 </div>
 
-                {/* Progress Bar */}
                 <div className="pt-2">
                   <div className="fold-category-track h-1.5 rounded-full overflow-hidden">
                     <div
@@ -515,7 +510,6 @@ export function CategoryGrid({
         </div>
       )}
 
-      {/* MODAL TAMBAH KATEGORI */}
       <CustomModal
         isOpen={isAddModalOpen}
         onClose={() => {
@@ -529,7 +523,6 @@ export function CategoryGrid({
         maxWidth="form"
       >
         <form onSubmit={handleAddCategory} className="grid gap-4 md:grid-cols-2">
-          {/* Tipe Selector: Expense vs Income */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-luma-secondary">Tipe kategori</label>
             <SegmentedControl fill label="Tipe kategori" value={addType} onChange={setAddType} options={[
@@ -538,7 +531,6 @@ export function CategoryGrid({
             ]} />
           </div>
 
-          {/* Nama Kategori */}
           <div className="space-y-1.5">
             <label htmlFor={`${formId}-add-name`} className="text-xs font-semibold text-luma-secondary">Nama kategori</label>
             <input
@@ -552,7 +544,6 @@ export function CategoryGrid({
             />
           </div>
 
-          {/* Pilihan Warna */}
           <div className="md:col-span-2 space-y-1.5">
             <label className="text-xs font-semibold text-luma-secondary">Warna aksen</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -606,7 +597,6 @@ export function CategoryGrid({
         </form>
       </CustomModal>
 
-      {/* MODAL EDIT KATEGORI */}
       <CustomModal
         isOpen={!!editingCat}
         onClose={() => {
@@ -620,7 +610,6 @@ export function CategoryGrid({
         maxWidth="form"
       >
         <form onSubmit={handleUpdateCategory} className="grid gap-4 md:grid-cols-2">
-          {/* Tipe Selector */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-luma-secondary">Tipe kategori</label>
             <SegmentedControl fill label="Tipe kategori" value={editType} onChange={setEditType} options={[
@@ -629,7 +618,6 @@ export function CategoryGrid({
             ]} />
           </div>
 
-          {/* Nama Kategori */}
           <div className="space-y-1.5">
             <label htmlFor={`${formId}-edit-name`} className="text-xs font-semibold text-luma-secondary">Nama kategori</label>
             <input
@@ -642,7 +630,6 @@ export function CategoryGrid({
             />
           </div>
 
-          {/* Pilihan Warna */}
           <div className="md:col-span-2 space-y-1.5">
             <label className="text-xs font-semibold text-luma-secondary">Warna aksen</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -696,7 +683,6 @@ export function CategoryGrid({
         </form>
       </CustomModal>
 
-      {/* MODAL HAPUS KATEGORI */}
       <ConfirmModal
         isOpen={!!deletingCat}
         onClose={() => { if (!deleteLoading) setDeletingCat(null); }}

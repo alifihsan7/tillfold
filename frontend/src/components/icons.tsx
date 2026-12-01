@@ -27,7 +27,6 @@ export const ArrowLeft = icon("arrow-left", <path d="M20 12H4m6-6-6 6 6 6" />);
 export const ArrowDown = icon("arrow-down", <path d="M12 4v16m-6-6 6 6 6-6" />);
 export const ArrowUpRight = icon("outgoing", <path d="M6 18 18 6M7 6h11v11" />);
 export const ArrowDownLeft = icon("incoming", <path d="M18 6 6 18M6 7v11h11" />);
-export const ArrowDownRight = icon("arrow-down-right", <path d="m6 6 12 12M7 18h11V7" />);
 export const ArrowLeftRight = icon("transfer", <path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4" />);
 export const Search = icon("search", <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></>);
 export const Menu = icon("menu", <path d="M4 6h16M4 12h16M4 18h10" />);
@@ -51,7 +50,6 @@ export const AlertCircle = icon("notice", <><circle cx="12" cy="12" r="9" /><pat
 export const AlertTriangle = icon("warning", <><path d="m12 3 10 18H2L12 3ZM12 9v5M12 17v.1" /></>);
 export const CheckCircle2 = icon("confirmed", <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="m7 12 3 3 7-7" /></>);
 export const Ban = icon("blocked", <><circle cx="12" cy="12" r="9" /><path d="m6 6 12 12" /></>);
-export const PlusCircle = Plus;
 
 // Navigation and financial objects use distinct silhouettes, not repeated tiles.
 export const LayoutDashboard = icon("overview", <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 9v12M13 13h4M13 17h4" /></>);
@@ -64,7 +62,6 @@ export const Layers = icon("pockets", <><path d="M3 10h18v11H3zM3 10l9 6 9-6M6 7
 export const BarChart2 = icon("reports", <path d="M3 3v18h18M7 16v-4M12 16V8M17 16V4" />);
 export const Target = icon("goal", <><path d="M5 21V3h14l-3 5 3 5H5" /></>);
 export const TrendingUp = icon("investment", <path d="m3 17 6-6 4 4 8-10M15 5h6v6" />);
-export const Activity = icon("spending-pace", <path d="M3 16h4l3-10 4 14 3-9h4" />);
 export const Settings = icon("settings", <><path d="M4 6h4m4 0h8M4 18h8m4 0h4M10 3v6M14 15v6" /><path d="M4 12h12m4 0h1M18 9v6" /></>);
 export const Settings2 = Settings;
 export const Bell = icon("bill", <><path d="M6 8a6 6 0 0 1 12 0v6l3 3H3l3-3V8ZM10 21h4" /></>);
@@ -81,7 +78,6 @@ export const User = icon("profile", <><circle cx="12" cy="7" r="4" /><path d="M4
 export const UserPlus = icon("register", <><circle cx="9" cy="7" r="4" /><path d="M2 21v-3a7 6 0 0 1 11-5M18 12v8M14 16h8" /></>);
 export const LogIn = icon("sign-in", <path d="M14 3h7v18h-7M3 12h12m-5-5 5 5-5 5" />);
 export const LogOut = icon("sign-out", <path d="M10 3H3v18h7M9 12h12m-5-5 5 5-5 5" />);
-export const Shield = icon("security", <path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Z" />);
 export const ShieldCheck = icon("savings", <><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" /><path d="m8 12 3 3 5-6" /></>);
 export const KeyRound = icon("password", <><circle cx="8" cy="8" r="5" /><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3" /></>);
 export const AtSign = icon("email", <><circle cx="12" cy="12" r="4" /><path d="M16 8v7c0 3 5 2 5-3a9 9 0 1 0-4 7" /></>);

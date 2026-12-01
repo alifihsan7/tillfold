@@ -319,14 +319,12 @@ def compute_bucket_amounts(total_amount: int, buckets: List[PaycheckBucket], ove
 def generate_steps(config: PaycheckConfig, buckets: List[PaycheckBucket], amounts: Dict[str, int]) -> List[PaycheckStep]:
     steps: List[PaycheckStep] = []
 
-    # Identify categories
     gate_buckets = [b for b in buckets if b.via_gate and not b.via_secondary]
     secondary_buckets = [b for b in buckets if b.via_secondary]
     direct_buckets = [b for b in buckets if not b.via_gate and b.account != config.source_account]
     hub_bucket = next((b for b in buckets if b.account == config.source_account), None)
 
-    # ------------------ PHASE 1: SUMBER DANA (source_account) ------------------
-    # 1. Direct transfers
+    # Phase 1: sumber dana (source_account)
     for b in direct_buckets:
         amt = amounts.get(b.account, 0)
         if amt > 0:
@@ -345,7 +343,6 @@ def generate_steps(config: PaycheckConfig, buckets: List[PaycheckBucket], amount
                 creates_income=True,
             ))
 
-    # 2. Sisa di Rekening Hub
     if hub_bucket:
         hub_amt = amounts.get(hub_bucket.account, 0)
         if hub_amt > 0:
@@ -364,7 +361,7 @@ def generate_steps(config: PaycheckConfig, buckets: List[PaycheckBucket], amount
                 creates_income=True,
             ))
 
-    # 3. Gate Funding Step (if use_gate is active)
+    # Gate Funding Step (if use_gate is active)
     if config.use_gate and (gate_buckets or secondary_buckets):
         gate_total = sum(amounts.get(b.account, 0) for b in gate_buckets) + sum(amounts.get(b.account, 0) for b in secondary_buckets)
         if gate_total > 0:
@@ -383,7 +380,7 @@ def generate_steps(config: PaycheckConfig, buckets: List[PaycheckBucket], amount
                 creates_income=False, # Bridge funding, not final income
             ))
 
-    # ------------------ PHASE 2: DISTRIBUSI VIA GATE (Flip) ------------------
+    # Phase 2: distribusi lewat gate (Flip)
     if config.use_gate:
         # Accounts that also carry secondary funds (e.g. Jago carries Bibit)
         for b in gate_buckets:
@@ -427,7 +424,7 @@ def generate_steps(config: PaycheckConfig, buckets: List[PaycheckBucket], amount
                     creates_income=True,
                 ))
 
-    # ------------------ PHASE 3: ALOKASI LANJUTAN (Bank Jago -> Bibit) ------------------
+    # Phase 3: alokasi lanjutan (Bank Jago -> Bibit)
     for b in secondary_buckets:
         amt = amounts.get(b.account, 0)
         if amt > 0:
@@ -503,8 +500,8 @@ def get_paycheck_config_and_buckets(
     from app.services.internal_loans import get_internal_loans_summary
     loans_summary = get_internal_loans_summary(db, current_user.id)
     return {
-        "config": PaycheckConfigOut.from_orm(cfg),
-        "buckets": [PaycheckBucketOut.from_orm(b) for b in buckets if b.account in active_names],
+        "config": PaycheckConfigOut.model_validate(cfg),
+        "buckets": [PaycheckBucketOut.model_validate(b) for b in buckets if b.account in active_names],
         "total_active_loan_amount": loans_summary["total_active_loan_amount"],
         "active_internal_loans": [
             {
@@ -545,7 +542,7 @@ def update_paycheck_config(
     cfg.pocket_account = payload.pocket_account
     db.commit()
     db.refresh(cfg)
-    return PaycheckConfigOut.from_orm(cfg)
+    return PaycheckConfigOut.model_validate(cfg)
 
 @router.put("/buckets", response_model=List[PaycheckBucketOut])
 def update_paycheck_buckets(
@@ -562,7 +559,6 @@ def update_paycheck_buckets(
     if any(name not in owned for name in names):
         raise HTTPException(400, "Pilih rekening alokasi yang tersedia.")
     cfg = get_or_seed_config(db, current_user.id)
-    # Clear existing and replace
     db.query(PaycheckBucket).filter(PaycheckBucket.config_id == cfg.id).delete()
     new_buckets = []
     for idx, b in enumerate(payload):
@@ -579,7 +575,7 @@ def update_paycheck_buckets(
         db.add(bucket)
         new_buckets.append(bucket)
     db.commit()
-    return [PaycheckBucketOut.from_orm(b) for b in new_buckets]
+    return [PaycheckBucketOut.model_validate(b) for b in new_buckets]
 
 @router.get("/session/active", response_model=Optional[PaycheckSessionOut])
 def get_active_paycheck_session(
@@ -654,7 +650,7 @@ def start_paycheck_session(
             db.flush()
             s.transaction_id = tx.id
 
-    steps_dicts = [s.dict() for s in steps]
+    steps_dicts = [s.model_dump() for s in steps]
 
     session = PaycheckSession(
         user_id=current_user.id,
@@ -706,7 +702,6 @@ def toggle_paycheck_step(
     if not target_step["is_done"]:
         require_owned_accounts(db, current_user.id, *(step["target_account"] for step in steps_data if step.get("creates_income") and not step.get("transaction_id")))
 
-    # Toggle
     now_done = not target_step["is_done"]
     target_step["is_done"] = now_done
 
@@ -764,7 +759,6 @@ def toggle_paycheck_step(
                         s["transaction_id"] = None
                 break
 
-    # Check if all steps are completed
     all_done = all(s["is_done"] for s in steps_data)
     if all_done:
         session.status = "completed"

@@ -38,7 +38,6 @@ def record_receipt_mutation(
     # Serialize reference checks per owner, including requests for different accounts.
     db.query(User).filter(User.id == user_id).with_for_update().one()
 
-    # 1. Idempotency Check
     existing = db.query(Transaction).filter(
         Transaction.user_id == user_id,
         (
@@ -74,7 +73,6 @@ def record_receipt_mutation(
     if acc is None:
         return {"ok": False, "error": "Pilih rekening aktif yang terdaftar di akun Anda."}
 
-    # 3. Create Transaction
     desc_str = f"{merchant} - Ref: {clean_ref}"
     raw_text_str = f"[receipt_radar:ref_{clean_ref}] {raw_summary or merchant}"
 
@@ -95,7 +93,6 @@ def record_receipt_mutation(
 
     logger.info(f"Recorded receipt transaction ID {tx.id} for ref {clean_ref}: {amount} in {account_name}")
 
-    # 4. Compute updated Safe-to-Spend
     s2s_snippet = ""
     try:
         s2s_snippet = get_safe_to_spend_snippet(db, user_id=user_id)

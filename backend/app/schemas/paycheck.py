@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Dict, Literal
 from datetime import date as dt_date, datetime
 from uuid import UUID
@@ -15,8 +15,7 @@ class PaycheckConfigOut(BaseModel):
     pocket_account: str = "Mandiri"
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PaycheckConfigUpdate(BaseModel):
     source_account: str
@@ -40,8 +39,7 @@ class PaycheckBucketBase(BaseModel):
 class PaycheckBucketOut(PaycheckBucketBase):
     id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PaycheckStep(BaseModel):
     id: str
@@ -71,8 +69,7 @@ class PaycheckSessionOut(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PaycheckStartRequest(BaseModel):
     total_amount: int = 1500000

@@ -37,7 +37,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
 
   React.useEffect(() => { if (isOpen) setDate(todayWib()); }, [isOpen]);
 
-  // Auto-sync initial accounts if options change
   React.useEffect(() => {
     if (options.length > 0) {
       if (!fromAccount || !options.some((o) => o.value === fromAccount)) {
@@ -107,7 +106,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Rekening Asal & Tujuan */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-20">
           <div>
             <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
@@ -133,7 +131,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          {/* Nominal with CurrencyInput */}
           <div>
             <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
               Nominal
@@ -148,7 +145,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
             />
           </div>
 
-          {/* Catatan / Keterangan */}
           <div>
             <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
               Catatan (opsional)
@@ -162,7 +158,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
             />
           </div>
 
-          {/* Tanggal */}
           <div>
             <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
               Tanggal transaksi
@@ -174,7 +169,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
           </div>
         </div>
 
-        {/* Actions Footer */}
         <div className="ui-dialog-actions">
           <button
             type="button"

@@ -21,8 +21,6 @@ import {
 } from "@/lib/api";
 
 export type JagoPocketItem = PocketItem;
-export type JagoPocketsSummaryResponse = PocketsSummaryResponse;
-export const getJagoPockets = getPockets;
 import { EditPocketsModal } from "./EditPocketsModal";
 import { getPocketStatus, type PocketTone } from "@/lib/pocketStatus";
 import { AddPocketModal } from "./AddPocketModal";
@@ -42,7 +40,6 @@ export interface PocketsProps {
   showActions?: boolean;
 }
 
-export type JagoPocketsProps = PocketsProps;
 
 export interface AccountPocketsProps extends PocketsProps {
   accounts?: AccountItem[];
@@ -98,7 +95,6 @@ export function Pockets({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modals state
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isTransferOpen, setIsTransferOpen] = useState(false);
@@ -151,7 +147,6 @@ export function Pockets({
     accountName || data?.account_name || pockets[0]?.account_name || undefined;
   const title = parentName ? `Kantong ${parentName}` : "Kantong rekening";
 
-  // Balance breakdown
   const totalAccountBalance =
     data?.total_balance ?? data?.total_pocket_balance ?? data?.total_jago_balance ?? 0;
 
@@ -210,14 +205,12 @@ export function Pockets({
 
   return (
     <section aria-label={title} className="luma-glass p-6 sm:p-7 space-y-5">
-      {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="ai7-type-section text-luma-ivory tracking-tight flex items-center gap-2">
             <Landmark className="w-5 h-5 text-luma-secondary shrink-0" aria-hidden="true" />
             <span>{title}</span>
           </h2>
-          {/* Real Cash Metric Grid */}
           <dl className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
             <div className="tf-pocket-cash-primary min-w-0">
               <dt className="text-xs text-luma-smoke">Total saldo</dt>
@@ -240,7 +233,6 @@ export function Pockets({
           </dl>
         </div>
 
-        {/* Action Controls */}
         {showActions && (
           <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
             <Button variant={pockets.length < 2 ? "secondary" : "primary"} onClick={() => openTransferModal()} disabled={!!error || pockets.length < 2}
@@ -284,7 +276,6 @@ export function Pockets({
         </p>
       )}
 
-      {/* Error Banner */}
       {error && (
         <div className="p-4 rounded-2xl bg-luma-coral/10 border border-luma-coral/30 text-sm text-luma-coral flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span>{error}</span>
@@ -298,7 +289,6 @@ export function Pockets({
         </div>
       )}
 
-      {/* Pocket Cards Grid */}
       {pockets.length === 0 && !error ? (
         <div className="p-6 rounded-2xl luma-inset text-center text-sm text-luma-smoke">
           Belum ada kantong aktif. Tambahkan kantong untuk mempartisi alokasi saldo kas rekening ini.
@@ -430,7 +420,6 @@ export function Pockets({
         </div>
       )}
 
-      {/* Target Edit Modal */}
       <EditPocketsModal
         accountId={accountId}
         isOpen={isEditOpen}
@@ -456,7 +445,6 @@ export function Pockets({
         }}
       />
 
-      {/* Transfer / Allocation Modal */}
       <TransferPocketModal
         accountId={accountId}
         accountName={parentName}
@@ -469,7 +457,6 @@ export function Pockets({
         onSuccess={handleTransferSuccess}
       />
 
-      {/* Add Pocket Modal */}
       {isAddOpen && accountId !== undefined && (
         <AddPocketModal
           accountId={accountId}
@@ -482,7 +469,6 @@ export function Pockets({
         />
       )}
 
-      {/* Link Bill Modal */}
       {linkPocketId !== null && parentName && (
         <LinkPocketBillModal
           pockets={pockets}
@@ -506,7 +492,6 @@ export function AccountPockets({
   accountName,
   ...props
 }: AccountPocketsProps) {
-  // If accounts array is provided with items, render account selector tabs
   const available = useMemo(
     () => (accounts ? accounts.filter((account) => typeof account.id === "number") : []),
     [accounts]
@@ -560,7 +545,6 @@ export function AccountPockets({
     );
   }
 
-  // Single account mode
   return (
     <Pockets
       {...props}
@@ -570,7 +554,4 @@ export function AccountPockets({
   );
 }
 
-// Aliases for backward compatibility
-export const JagoPockets = AccountPockets;
-export const OperationalPockets = AccountPockets;
 export default AccountPockets;

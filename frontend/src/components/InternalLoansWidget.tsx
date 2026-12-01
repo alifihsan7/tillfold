@@ -83,7 +83,6 @@ export function InternalLoansWidget({
     }
   }, [pockets, refreshSignal]);
 
-  // Modal states
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
   const [settleLoanTarget, setSettleLoanTarget] = useState<InternalLoan | null>(null);
   const [cancelLoanTarget, setCancelLoanTarget] = useState<InternalLoan | null>(null);
@@ -184,7 +183,6 @@ export function InternalLoansWidget({
       aria-labelledby="internal-loans-title"
       className="luma-glass p-5 sm:p-6 lg:p-7 space-y-5 rounded-3xl border border-luma-smokeline relative overflow-hidden"
     >
-      {/* Header bar */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-luma-coal border border-luma-smokeline flex items-center justify-center text-luma-smoke shrink-0">
@@ -221,7 +219,6 @@ export function InternalLoansWidget({
         { value: "all", label: "Semua" },
       ]} />
 
-      {/* Main Content Area */}
       {loading ? (
         <div className="space-y-3 pt-1">
           {[1, 2].map((i) => (
@@ -289,7 +286,6 @@ export function InternalLoansWidget({
                 className="p-4 sm:p-5 rounded-2xl luma-inset transition-all space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
-                  {/* Top line: Flow direction & Status badge */}
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-xs font-semibold text-luma-smoke font-mono">
@@ -321,9 +317,7 @@ export function InternalLoansWidget({
                     </div>
                   </div>
 
-                  {/* Flow description: Akun Asal (kreditor) -> Akun Tujuan (debitur) */}
                   <div className="p-3 rounded-xl bg-black/20 border border-luma-smokeline/40 flex items-center justify-between gap-2">
-                    {/* Sumber / Kreditor */}
                     <div className="min-w-0 flex-1">
                       <span className="text-xs font-semibold text-luma-smoke block">
                         Asal (kreditor)
@@ -342,7 +336,6 @@ export function InternalLoansWidget({
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>
 
-                    {/* Peminjam / Debitur */}
                     <div className="min-w-0 flex-1 text-right">
                       <span className="text-xs font-semibold text-luma-smoke block">
                         Tujuan (debitur)
@@ -358,7 +351,6 @@ export function InternalLoansWidget({
                     </div>
                   </div>
 
-                  {/* Remaining Amount & Progress */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between items-baseline gap-2">
                       <span className="text-xs text-luma-smoke">Sisa pinjaman</span>
@@ -372,7 +364,6 @@ export function InternalLoansWidget({
                       {settledPct > 0 && <span>{settledPct}% Terlunasi</span>}
                     </div>
 
-                    {/* Progress bar */}
                     <div
                       className="h-1.5 w-full bg-black/30 rounded-full overflow-hidden"
                       role="progressbar"
@@ -394,7 +385,6 @@ export function InternalLoansWidget({
                     </div>
                   </div>
 
-                  {/* Note */}
                   {loan.note && (
                     <p className="text-xs text-luma-smoke/90 italic truncate">
                       Catatan: &ldquo;{loan.note}&rdquo;
@@ -402,7 +392,6 @@ export function InternalLoansWidget({
                   )}
                 </div>
 
-                {/* Actions row */}
                 <div className="pt-3 border-t border-luma-smokeline/60 flex items-center justify-between gap-2 mt-2">
                   <div className="text-xs text-luma-smoke">
                     {loan.settled_at && (
@@ -453,7 +442,6 @@ export function InternalLoansWidget({
         </div>
       )}
 
-      {/* Modals */}
       <CreateInternalLoanModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}

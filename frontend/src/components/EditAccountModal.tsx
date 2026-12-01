@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Wallet, Check, AlertTriangle } from "@/components/icons";
+import { AlertTriangle } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { authFetch } from "@/lib/api";
@@ -96,9 +96,7 @@ export function EditAccountModal({ account, isOpen, onClose, onSuccess }: EditAc
       maxWidth="form"
       onClose={onClose}
       title="Ubah rekening"
-      subtitle={`Perbarui parameter rekening ${account.name}`}
-      icon={<Wallet className="w-5 h-5 text-luma-smoke" />}
-      accent="amber"
+      subtitle={`Ubah nama, tipe, warna, atau label ${account.name}.`}
     >
       <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
         {error && (
@@ -163,7 +161,7 @@ export function EditAccountModal({ account, isOpen, onClose, onSuccess }: EditAc
           />
         </div>
 
-        <div className="md:col-span-2 pt-3 flex justify-end gap-3 border-t border-luma-smokeline mt-5">
+        <div className="md:col-span-2 ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
@@ -180,7 +178,6 @@ export function EditAccountModal({ account, isOpen, onClose, onSuccess }: EditAc
               <span>Menyimpan...</span>
             ) : (
               <>
-                <Check className="w-4 h-4" />
                 <span>Simpan perubahan</span>
               </>
             )}

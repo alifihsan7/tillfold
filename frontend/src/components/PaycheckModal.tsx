@@ -5,8 +5,6 @@ import { DateField } from "@/components/ui/DateField";
 import { useLatest } from "@/lib/useLatest";
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  ArrowDownLeft,
-  ArrowRight,
   Settings2,
   Plus,
   Trash2,
@@ -443,8 +441,6 @@ export default function PaycheckModal({
           ? (settingsOnly ? "Pilih rekening penerima gaji dan rekening belanja harian." : "Pilih rekening penerima dan atur pembagiannya.")
           : "Atur siklus dan cek pembagian gaji."
       }
-      icon={<ArrowDownLeft className="w-5 h-5 text-mintRise" />}
-      accent="mint"
       maxWidth="form"
     >
       {errorMsg && (
@@ -659,7 +655,6 @@ export default function PaycheckModal({
                 className="luma-action-primary"
               >
                 <span>{loading ? "Menyiapkan..." : "Mulai checklist transfer"}</span>
-                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -1046,7 +1041,7 @@ export default function PaycheckModal({
 
           </>}
 
-          <div className="pt-3 flex justify-end gap-3 border-t border-luma-smokeline">
+          <div className="ui-dialog-actions">
             <button
               type="button"
               onClick={() => settingsOnly ? onClose() : setView("setup")}

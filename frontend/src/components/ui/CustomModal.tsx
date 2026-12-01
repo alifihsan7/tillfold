@@ -8,7 +8,6 @@ interface CustomModalProps {
   title: string;
   subtitle?: string;
   icon?: React.ReactNode;
-  accent?: "amber" | "cyan" | "mint" | "coral" | "ember" | "sage" | "gold";
   children: React.ReactNode;
   footer?: React.ReactNode;
   maxWidth?: "sm" | "md" | "lg" | "xl" | "form";
@@ -58,6 +57,9 @@ export function CustomModal({
     if (!isOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Only the topmost dialog reacts when one dialog opens over another.
+      const stack = document.querySelectorAll(".luma-dialog-backdrop");
+      if (stack[stack.length - 1] !== backdropRef.current) return;
       if (e.key === "Escape" && !e.defaultPrevented) {
         dismiss();
       }

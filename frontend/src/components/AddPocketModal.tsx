@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Wallet } from "@/components/icons";
+
 import { CustomModal } from "./ui/CustomModal";
 import { CustomSelect } from "./ui/CustomSelect";
 import { CurrencyInput } from "./ui/CurrencyInput";
@@ -51,8 +51,6 @@ export function AddPocketModal({ accountId, accountName, onClose, onCreated }: A
       }}
       title="Tambah kantong"
       subtitle={`Rekening induk: ${accountName}`}
-      icon={<Wallet className="w-5 h-5 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <form onSubmit={submit} className="space-y-4">
@@ -104,7 +102,7 @@ export function AddPocketModal({ accountId, accountName, onClose, onCreated }: A
             <CurrencyInput id="pocket-target" value={targetAmount} onChange={setTargetAmount} placeholder="0" accent="amber" />
           </div>
         </fieldset>
-        <div className="flex justify-end gap-2.5 pt-4 border-t border-luma-smokeline">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             disabled={saving}

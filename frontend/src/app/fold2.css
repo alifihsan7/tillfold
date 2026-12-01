@@ -1012,3 +1012,16 @@ html:not(.light) .fold-hero {
     margin-block-start: var(--payroll-field-gap);
   }
 }
+
+/* Dialog actions stay in view while a long form scrolls, so the primary button is never below the fold on phones. */
+.luma-dialog-panel .ui-dialog-actions {
+  position: sticky;
+  bottom: -1.25rem;
+  z-index: 2;
+  margin: 8px -1.25rem -1.25rem;
+  padding: 12px 1.25rem 1.25rem;
+  background: var(--fold-surface);
+}
+@media (min-width: 640px) {
+  .luma-dialog-panel .ui-dialog-actions { bottom: -1.5rem; margin: 8px -1.5rem -1.5rem; padding: 12px 1.5rem 1.5rem; }
+}

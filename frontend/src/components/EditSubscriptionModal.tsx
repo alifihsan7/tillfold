@@ -126,8 +126,7 @@ export function EditSubscriptionModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Ubah tagihan"
-      subtitle={`Perbarui parameter siklus dan tanggal jatuh tempo untuk ${subscription.name}`}
-      accent="amber"
+      subtitle={`Ubah nominal, jadwal jatuh tempo, atau rekening ${subscription.name}.`}
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
@@ -225,7 +224,9 @@ export function EditSubscriptionModal({
             <CustomSelect
               value={category}
               onChange={setCategory}
-              options={categoryOptions}
+              options={category && !categoryOptions.some((option) => option.value === category)
+                ? [...categoryOptions, { value: category, label: category }]
+                : categoryOptions}
             />
           </div>
           <div>
@@ -255,18 +256,18 @@ export function EditSubscriptionModal({
           />
         </div>
 
-        <div className="pt-3 flex gap-3 border-t border-luma-smokeline">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
-            className="luma-action-secondary flex-1"
+            className="luma-action-secondary"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="luma-action-primary flex-1"
+            className="luma-action-primary"
           >
             {loading ? "Menyimpan..." : "Simpan perubahan"}
           </button>

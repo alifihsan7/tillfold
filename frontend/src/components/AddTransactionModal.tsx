@@ -4,7 +4,7 @@ import { DateField } from "@/components/ui/DateField";
 import { SegmentedControl } from "./ui/controls";
 import { todayWib } from "@/lib/transactionCalendar";
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Plus, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { CustomModal } from "./ui/CustomModal";
 import { CurrencyInput } from "./ui/CurrencyInput";
 import { CustomSelect, SelectOption } from "./ui/CustomSelect";
@@ -176,8 +176,6 @@ export function AddTransactionModal({
       onClose={onClose}
       title="Catat transaksi baru"
       subtitle="Saldo rekening dan kantong ikut diperbarui."
-      icon={<Plus className="w-5 h-5" />}
-      accent={formType === "expense" ? "coral" : "mint"}
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
@@ -266,7 +264,7 @@ export function AddTransactionModal({
         )}
 
         {/* Actions */}
-        <div className="md:col-span-2 ui-dialog-actions mt-5">
+        <div className="md:col-span-2 ui-dialog-actions">
           <button type="button" onClick={onClose} disabled={loading} className="luma-action-secondary">
             Batal
           </button>

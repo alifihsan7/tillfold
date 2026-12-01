@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link2, Unlink } from "@/components/icons";
+
 import { getPocketBills, linkPocketBill, PocketItem, PocketsSummaryResponse, PocketBill } from "@/lib/api";
 import { CustomModal } from "./ui/CustomModal";
 import { CustomSelect } from "./ui/CustomSelect";
@@ -58,7 +58,7 @@ export function LinkPocketBillModal({ pockets, initialPocketId, accountName, for
     }
   };
 
-  return <CustomModal isOpen onClose={() => { if (!saving) onClose(); }} title={pocket?.subscription_id ? "Atur tagihan" : "Hubungkan tagihan"} subtitle={`Rekening induk: ${accountName}`} icon={<Link2 className="w-5 h-5 text-luma-smoke" />} maxWidth="form">
+  return <CustomModal isOpen onClose={() => { if (!saving) onClose(); }} title={pocket?.subscription_id ? "Atur tagihan" : "Hubungkan tagihan"} subtitle={`Rekening induk: ${accountName}`} maxWidth="form">
     <form onSubmit={event => {
       event.preventDefault();
       if (!loading && !loadError && selectedBill && selectedBill.id !== pocket?.subscription_id) {
@@ -84,14 +84,13 @@ export function LinkPocketBillModal({ pockets, initialPocketId, accountName, for
       </fieldset>}
       <p className="text-sm text-luma-smoke">Hanya tagihan aktif dari rekening yang sama yang bisa dihubungkan. Satu tagihan untuk satu kantong. Target komitmen otomatis mengikuti nominal per tagihan.</p>
       {pocket?.subscription_id && <p className="text-xs text-luma-smoke">Setelah tautan dilepas, target bisa diatur manual. Alokasi kantong tetap sama.</p>}
-      <div className="flex flex-wrap items-center justify-end gap-2 pt-4">
+      <div className="ui-dialog-actions">
         {pocket?.subscription_id && (
           <button type="button" disabled={saving} onClick={() => void save(null)} className="luma-action-secondary mr-auto">
-            <Unlink className="size-4" aria-hidden="true" />
             {savingAction === "unlink" ? "Melepas…" : "Lepas tautan"}
           </button>
         )}
-        <button type="button" disabled={saving} onClick={onClose} className="luma-action-secondary">Tutup</button>
+        <button type="button" disabled={saving} onClick={onClose} className="luma-action-secondary">Batal</button>
         <button type="submit" disabled={saving || loading || !!loadError || !selectedBill || selectedBill.id === pocket?.subscription_id} className="luma-action-primary">
           {savingAction === "link" ? "Menyimpan…" : "Simpan hubungan"}
         </button>

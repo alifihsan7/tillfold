@@ -106,12 +106,15 @@ export function BillPaymentModal({ subscriptionId, onClose, onChanged }: {
               <label htmlFor="bill-paid-date">Tanggal pembayaran</label>
               <DateField id="bill-paid-date" label="Tanggal pembayaran" value={paidDate} onChange={setPaidDate} max={today} required />
             </div>}
-            <button type="submit" disabled={source === "new" && !paidDate} className="luma-action-primary">Periksa pembayaran</button>
+            <div className="ui-dialog-actions">
+              <button type="button" onClick={close} className="luma-action-secondary">Batal</button>
+              <button type="submit" disabled={source === "new" && !paidDate} className="luma-action-primary">Periksa pembayaran</button>
+            </div>
           </form> : <div className="space-y-4">
             <p>{source === "new" ? "Catat pengeluaran " + rupiah(data.amount) + " dari " + data.account + " pada " + paidDate + "."
               : "Hubungkan transaksi yang dipilih sebagai pembayaran periode ini. Saldo tidak dipotong ulang."}</p>
             {source !== "new" && <p className="text-luma-smoke">{data.candidates.find(tx => String(tx.id) === source)?.description}</p>}
-            <div className="flex flex-wrap gap-2">
+            <div className="ui-dialog-actions">
               <button type="button" onClick={() => { setReview(false); setError(""); }} disabled={busy} className="luma-action-secondary">Ubah</button>
               <button type="button" onClick={save} disabled={busy} className="luma-action-primary">{busy ? "Menyimpan…" : "Simpan pembayaran"}</button>
             </div>

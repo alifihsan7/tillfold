@@ -1,7 +1,7 @@
 import { todayWib } from "@/lib/transactionCalendar";
 import { DateField } from "@/components/ui/DateField";
 import React, { useState } from "react";
-import { ArrowLeftRight, CheckCircle2 } from "@/components/icons";
+
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
@@ -98,8 +98,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
       onClose={onClose}
       title="Transfer antar rekening"
       subtitle="Pindahkan saldo antar-rekening Anda sendiri."
-      icon={<ArrowLeftRight className="w-5 h-5" />}
-      accent="cyan"
       maxWidth="form"
     >
       {error && (
@@ -177,7 +175,7 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
         </div>
 
         {/* Actions Footer */}
-        <div className="pt-3 flex justify-end gap-3 border-t border-luma-smokeline mt-5">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
@@ -190,7 +188,6 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
             disabled={loading}
             className="luma-action-primary"
           >
-            <CheckCircle2 className="w-4 h-4" />
             <span>{loading ? "Memproses..." : "Transfer"}</span>
           </button>
         </div>

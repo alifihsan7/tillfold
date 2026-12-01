@@ -13,7 +13,6 @@ import {
   Coins,
   GraduationCap,
   Heart,
-  CheckCircle2,
   Check,
 } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
@@ -180,8 +179,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
       onClose={onClose}
       title="Ubah target tabungan"
       subtitle="Ubah nominal, rekening tertaut, atau tanggal target."
-      icon={<Target className="w-5 h-5 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -354,7 +351,7 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-3 border-t border-luma-smokeline md:mt-0">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
@@ -369,7 +366,6 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
           >
             {loading ? "Menyimpan..." : (
               <>
-                <CheckCircle2 className="w-4 h-4" />
                 Simpan perubahan
               </>
             )}

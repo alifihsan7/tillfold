@@ -13,7 +13,6 @@ import {
   Coins,
   GraduationCap,
   Heart,
-  PlusCircle,
   Check,
 } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
@@ -145,8 +144,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
       onClose={onClose}
       title="Tambah target"
       subtitle="Target tabungan atau investasi yang dipantau tiap siklus."
-      icon={<Target className="w-5 h-5 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -320,7 +317,7 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-3 border-t border-luma-smokeline md:mt-0">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
@@ -335,7 +332,6 @@ export function AddGoalModal({ isOpen, onClose, onSuccess, availableAccounts }: 
           >
             {loading ? "Menyimpan..." : (
               <>
-                <PlusCircle className="w-4 h-4" />
                 Simpan target
               </>
             )}

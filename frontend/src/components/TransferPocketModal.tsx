@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeftRight, CheckCircle2, ArrowDown } from "@/components/icons";
+import { ArrowDown } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect, SelectOption } from "@/components/ui/CustomSelect";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
@@ -175,8 +175,6 @@ export function TransferPocketModal({
           ? `Alokasikan saldo kas fisik antar-kantong di ${accountName}`
           : "Pindah dana kas riil antar sub-kantong"
       }
-      icon={<ArrowLeftRight className="w-5 h-5 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -358,7 +356,6 @@ export function TransferPocketModal({
               <span>Memproses...</span>
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 <span>Pindah saldo</span>
               </>
             )}

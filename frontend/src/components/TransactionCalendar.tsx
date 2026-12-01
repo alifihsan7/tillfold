@@ -21,7 +21,7 @@ interface Props {
   onEdit: (transaction: Transaction) => void; onDelete: (transaction: Transaction) => void;
 }
 const months = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat("id-ID", { month: "long", timeZone: "UTC" }).format(calendarDate(2000, index + 1, 1)));
-const longDate = (date: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+const longDate = (date: string) => new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
 export function TransactionCalendar({ accounts, account, onAccountChange, refreshSignal, formatRupiah, onEdit, onDelete }: Props) {
   const today = todayWib();

@@ -7,7 +7,10 @@ interface ConfirmModalProps {
   onClose: () => void;
   onConfirm: () => void;
   title?: string;
-  message?: string;
+  message?: React.ReactNode;
+  /** Extra content between the message and the buttons, such as a reassignment picker. */
+  children?: React.ReactNode;
+  error?: string | null;
   confirmText?: string;
   cancelText?: string;
   danger?: boolean;
@@ -18,12 +21,14 @@ export function ConfirmModal({
   isOpen,
   onClose,
   onConfirm,
-  title = "Konfirmasi Tindakan",
-  message = "Apakah kamu yakin ingin melanjutkan tindakan ini?",
+  title = "Konfirmasi tindakan",
+  message = "Apakah Anda yakin ingin melanjutkan tindakan ini?",
   confirmText = "Konfirmasi",
   cancelText = "Batal",
   danger = true,
   loading = false,
+  children,
+  error,
 }: ConfirmModalProps) {
   return (
     <CustomModal
@@ -31,13 +36,14 @@ export function ConfirmModal({
       onClose={onClose}
       title={title}
       icon={danger ? <Trash2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
-      accent={danger ? "coral" : "amber"}
       maxWidth="sm"
     >
       <div className="space-y-5">
         <p className="text-xs sm:text-sm text-luma-secondary leading-relaxed">
           {message}
         </p>
+        {children}
+        {error && <p role="alert" className="text-xs text-luma-coral">{error}</p>}
 
         <div className="ui-dialog-actions">
           <button

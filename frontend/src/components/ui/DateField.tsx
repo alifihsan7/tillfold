@@ -39,7 +39,7 @@ export function DateField({ id, label, value, onChange, min, max, required }: Pr
 
   const inRange = (date: string) => (!min || date >= min) && (!max || date <= max);
   const error = draft && (!validDate(draft) || !inRange(draft))
-    ? "Isi tanggal yang valid dalam format YYYY-MM-DD dan rentang yang tersedia."
+    ? "Isi tanggal yang valid dalam format tttt-bb-hh dan rentang yang tersedia."
     : "";
   useEffect(() => { setDraft(value); }, [value]);
   useEffect(() => { input.current?.setCustomValidity(error); }, [error]);
@@ -107,7 +107,7 @@ export function DateField({ id, label, value, onChange, min, max, required }: Pr
     }}>
       <div className="tillfold-date-field">
         <input ref={input} id={id} aria-label={label} type="text" value={draft}
-          placeholder="YYYY-MM-DD" autoComplete="off" maxLength={10} required={required}
+          placeholder="tttt-bb-hh" autoComplete="off" maxLength={10} required={required}
           aria-invalid={Boolean(touched && error)} aria-describedby={touched && error ? `${uid}-error` : undefined}
           onBlur={() => setTouched(true)}
           onChange={(event) => {

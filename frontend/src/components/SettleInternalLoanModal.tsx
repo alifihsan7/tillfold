@@ -96,8 +96,6 @@ export function SettleInternalLoanModal({
       onClose={onClose}
       title="Lunasi dana talangan"
       subtitle={`Pelunasan kewajiban dari ${loan.target_account_name} kembali ke ${loan.source_account_name}.`}
-      icon={<Coins className="w-5 h-5 text-luma-sage" />}
-      accent="sage"
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -299,7 +297,6 @@ export function SettleInternalLoanModal({
               <span>Memproses...</span>
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4" />
                 <span>Kembalikan dana</span>
               </>
             )}

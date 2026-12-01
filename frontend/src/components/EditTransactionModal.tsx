@@ -103,8 +103,7 @@ export function EditTransactionModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Ubah transaksi"
-      subtitle={`Ubah data transaksi #${transaction.id}`}
-      accent={type === "income" ? "mint" : "coral"}
+      subtitle={transaction.description}
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2 text-left">

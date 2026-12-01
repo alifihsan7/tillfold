@@ -10,12 +10,12 @@ import {
   Trash2,
   Loader2,
   AlertCircle,
-  AlertTriangle,
 } from "@/components/icons";
 import { CategoryItem } from "./ManageCategoriesModal";
 import { CATEGORY_COLORS, getCategoryColorDef } from "@/lib/categoryColors";
 import { Skeleton } from "./ui/Skeleton";
 import { CustomModal } from "./ui/CustomModal";
+import { ConfirmModal } from "./ui/ConfirmModal";
 import { CustomSelect, SelectOption } from "./ui/CustomSelect";
 import { authFetch } from "@/lib/api";
 import { formatPercent } from "@/lib/format";
@@ -477,8 +477,8 @@ export function CategoryGrid({
                           e.stopPropagation();
                           handleOpenEdit(c);
                         }}
-                        title={`Edit kategori ${c.name}`}
-                        aria-label={`Edit kategori ${c.name}`}
+                        title={`Ubah kategori ${c.name}`}
+                        aria-label={`Ubah kategori ${c.name}`}
                         className="p-1.5 text-luma-smoke hover:text-luma-ivory hover:bg-luma-coal transition-colors cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -527,8 +527,6 @@ export function CategoryGrid({
         }}
         title="Tambah kategori baru"
         subtitle="Buat pos alokasi transaksi baru untuk pengeluaran atau pemasukan."
-        icon={<Plus className="w-5 h-5 text-luma-secondary" />}
-        accent="amber"
         maxWidth="form"
       >
         <form onSubmit={handleAddCategory} className="grid gap-4 md:grid-cols-2">
@@ -558,7 +556,7 @@ export function CategoryGrid({
           {/* Pilihan Warna */}
           <div className="md:col-span-2 space-y-1.5">
             <label className="text-xs font-semibold text-luma-secondary">Warna aksen</label>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CATEGORY_COLORS.map((col) => {
                 const isSelected = addColor === col.id;
                 return (
@@ -618,10 +616,8 @@ export function CategoryGrid({
             setEditError(null);
           }
         }}
-        title="Edit kategori"
+        title="Ubah kategori"
         subtitle="Perubahan nama otomatis diperbarui ke seluruh riwayat transaksi terkait."
-        icon={<Edit2 className="w-5 h-5 text-luma-secondary" />}
-        accent="amber"
         maxWidth="form"
       >
         <form onSubmit={handleUpdateCategory} className="grid gap-4 md:grid-cols-2">
@@ -650,7 +646,7 @@ export function CategoryGrid({
           {/* Pilihan Warna */}
           <div className="md:col-span-2 space-y-1.5">
             <label className="text-xs font-semibold text-luma-secondary">Warna aksen</label>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CATEGORY_COLORS.map((col) => {
                 const isSelected = editColor === col.id;
                 return (
@@ -702,82 +698,24 @@ export function CategoryGrid({
       </CustomModal>
 
       {/* MODAL HAPUS KATEGORI */}
-      <CustomModal
+      <ConfirmModal
         isOpen={!!deletingCat}
-        onClose={() => {
-          if (!deleteLoading) {
-            setDeletingCat(null);
-            setDeleteError(null);
-          }
-        }}
-        title="Hapus kategori"
-        subtitle="Konfirmasi penghapusan pos alokasi kategori transaksi."
-        icon={<Trash2 className="w-5 h-5 text-coralFall" />}
-        accent="coral"
-        maxWidth="md"
+        onClose={() => { if (!deleteLoading) setDeletingCat(null); }}
+        onConfirm={handleConfirmDelete}
+        title={deletingCat ? `Hapus kategori "${deletingCat.name}"?` : "Hapus kategori?"}
+        message={<>{activeDeleteTxCount > 0 && <>{activeDeleteTxCount} transaksi terlihat pada periode ini. </>}Riwayat transaksi, tagihan, dan target yang masih memakai kategori {deletingCat?.type === "expense" ? "pengeluaran" : "pemasukan"} ini akan dipindahkan ke kategori yang Anda pilih.</>}
+        confirmText={deleteLoading ? "Menghapus…" : "Hapus kategori"}
+        loading={deleteLoading}
+        error={deleteError}
       >
-        <div className="space-y-4">
-          <div className="p-3.5 rounded-2xl bg-obsidian-card border border-luma-smokeline flex items-center justify-between">
-            <div>
-              <div className="text-xs text-luma-smoke">Kategori tujuan</div>
-              <div className="text-sm font-semibold text-white mt-0.5">{deletingCat?.name}</div>
-            </div>
-            <span
-              className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
-                deletingCat?.type === "expense"
-                  ? "bg-rose-500/15 text-rose-300"
-                  : "bg-emerald-500/15 text-emerald-300"
-              }`}
-            >
-              {deletingCat?.type === "expense" ? "Pengeluaran" : "Pemasukan"}
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amberGold/10 text-amberGold text-xs leading-relaxed">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                {activeDeleteTxCount > 0 && <>{activeDeleteTxCount} transaksi terlihat pada periode ini. </>}
-                Riwayat transaksi, tagihan, dan target yang masih memakai kategori ini akan dipindahkan ke kategori tujuan dengan tipe yang sama.
-              </span>
-            </div>
-            <CustomSelect
-              label="Kategori tujuan"
-              value={fallbackCategory}
-              onChange={setFallbackCategory}
-              options={fallbackSelectOptions}
-              placeholder="Pilih kategori tujuan"
-            />
-          </div>
-
-          {deleteError && (
-            <div className="flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{deleteError}</span>
-            </div>
-          )}
-
-          <div className="ui-dialog-actions">
-            <button
-              type="button"
-              onClick={() => setDeletingCat(null)}
-              disabled={deleteLoading}
-              className="luma-action-secondary"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmDelete}
-              disabled={deleteLoading}
-              className="ui-btn ui-btn--danger"
-            >
-              {deleteLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>Hapus kategori</span>
-            </button>
-          </div>
-        </div>
-      </CustomModal>
+        <CustomSelect
+          label="Pindahkan ke kategori"
+          value={fallbackCategory}
+          onChange={setFallbackCategory}
+          options={fallbackSelectOptions}
+          placeholder="Pilih kategori tujuan"
+        />
+      </ConfirmModal>
     </section>
   );
 }

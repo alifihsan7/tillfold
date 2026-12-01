@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { PlusCircle, Wallet, AlertTriangle } from "@/components/icons";
+import { AlertTriangle } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
@@ -90,7 +90,6 @@ export function AddAccountModal({ isOpen, onClose, onSuccess }: AddAccountModalP
       onClose={onClose}
       title="Tambah rekening"
       subtitle="Tambahkan rekening bank, dompet digital, atau rekening investasi."
-      icon={<Wallet className="w-5 h-5" />}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -166,7 +165,7 @@ export function AddAccountModal({ isOpen, onClose, onSuccess }: AddAccountModalP
           </div>
         </div>
 
-        <div className="pt-3 flex justify-end gap-3 border-t border-luma-smokeline mt-5">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
@@ -183,7 +182,6 @@ export function AddAccountModal({ isOpen, onClose, onSuccess }: AddAccountModalP
               <span>Menyimpan...</span>
             ) : (
               <>
-                <PlusCircle className="w-4 h-4" />
                 <span>Simpan rekening</span>
               </>
             )}

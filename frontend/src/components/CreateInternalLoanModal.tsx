@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { HandCoins, ArrowLeftRight, AlertCircle, CheckCircle2 } from "@/components/icons";
+import { ArrowLeftRight, AlertCircle } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect, SelectOption } from "@/components/ui/CustomSelect";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
@@ -244,8 +244,6 @@ export function CreateInternalLoanModal({
       onClose={onClose}
       title="Pinjam dana talangan"
       subtitle="Pinjam saldo antar-rekening atau antar-kantong sendiri tanpa mengubah kekayaan bersih."
-      icon={<HandCoins className="w-5 h-5 text-luma-smoke" />}
-      accent="gold"
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -401,7 +399,7 @@ export function CreateInternalLoanModal({
                 setError(null);
               }}
               placeholder="0"
-              quickAmounts={[50000, 100000, 250000, 500000, 1000000]}
+              quickAmounts={[50000, 100000, 500000, 1000000]}
               autoFocus
             />
           </div>
@@ -424,8 +422,7 @@ export function CreateInternalLoanModal({
         </div>
 
         {/* Informational invariant disclaimer */}
-        <div className="p-3 rounded-xl luma-inset text-xs text-luma-smoke flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-luma-sage shrink-0" />
+        <div className="p-3 rounded-xl luma-inset text-xs text-luma-smoke">
           <span>
             Dicatat sebagai transfer antar-rekening, jadi total kekayaan Anda tidak berubah.
           </span>
@@ -450,7 +447,6 @@ export function CreateInternalLoanModal({
               <span>Memproses...</span>
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 <span>Buat pinjaman</span>
               </>
             )}

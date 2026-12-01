@@ -90,6 +90,8 @@ Use sentence case for headings, labels, buttons and badges ("Total pemasukan", "
 - Status and category badges use the badge radius (pill) and weight 650. Hand-built icon and color pickers use the same silver selected fill as neutral tabs; selection never adds a persistent outline.
 - Checkboxes: field fill unchecked, primary fill checked.
 - Destructive row and card controls (delete icons, "Hapus") rest in `--luma-smoke` and turn coral only on hover or focus. Coral at rest is reserved for confirm buttons inside a delete dialog.
+- Quick-amount chips under a currency field come in sets of four so they sit on one row.
+- Date fields show the placeholder "tttt-bb-hh"; long dates read "Selasa, 1 Desember 2026" (no leading zero).
 - Percentages use the Indonesian format through `formatPercent` in `lib/format.ts`: comma decimal, at most one digit ("22,5%", "30%").
 - Labels, badges and field captions are sentence case. No `uppercase` or wide letter-spacing on interface text.
 - Sign-in and sign-up: the Google button is rendered by Google Identity Services as a pill (`filled_black`, `locale: "id"`), sized to the form width at render time within GIS's 200–400 px range so it never clips in a bottom sheet. Every auth field has a leading glyph: `User` for name, `AtSign` for username, `Mail` for email, `KeyRound` for passwords. Fields pair in two columns from 768 px; email spans both. The dialog subtitle follows the active tab. Sign-up ends with one line linking `/syarat` and `/privasi`.
@@ -140,7 +142,9 @@ Tokens: `--luma-motion-quick` 140 ms, `--luma-motion-panel` 220 ms, `--luma-moti
 - **Progress banners** (for example the paycheck checklist): a `luma-glass` panel, a neutral glyph without a tile, the title, a pill `ui-badge` such as "3 dari 5 selesai", and one primary action.
 - **Missing-type summaries** (Investasi, Tabungan, Dana darurat on Anggaran): when no account has that type, the card shows its title and how to set one up, with no amount. "Rp 0" appears only when such accounts exist and really hold zero.
 - **Report sections**: every section title sits inside its panel. The spending-pace section keeps its title in the status panel; the cumulative chart below it has its own `h3` and no icon. The share-of-income line under the period result is hidden when it falls outside ±100 %.
-- **Confirmation dialogs**: hand-built confirms use `luma-dialog-backdrop` and `luma-dialog-panel`, so they share the Fold surface, scrim and shadow. The warning glyph sits bare in `--luma-coral` / `coralFall`, without a tinted tile. No backdrop blur anywhere.
+- **Dialogs** (`CustomModal`): title, optional one-line subtitle in plain words (no record IDs, no "parameter"), no header icon. Titles use "Tambah …" / "Ubah …"; "Edit" is not used. Below 768 px every dialog is a bottom sheet.
+- **Dialog actions**: one row, `ui-dialog-actions`, right-aligned: "Batal" (`luma-action-secondary`) then the primary (`luma-action-primary`). Buttons carry text only, no icons. The row is sticky at the bottom of the scroll area, so the primary button stays visible on long forms. Two-step dialogs (check, then save) use the same row on both steps ("Batal" or "Ubah", then the primary).
+- **Confirmation dialogs**: always `ConfirmModal` — the only dialog with a header glyph (trash for destructive, warning otherwise). The message may hold the item name in bold `--luma-ivory`; extra inputs such as a reassignment picker go in as children; errors show as one coral line above the buttons. The destructive button reads "Hapus <benda>", never "Ya, …". When a dialog opens over another, only the topmost one handles Escape and Tab.
 
 ## Public pages
 
@@ -153,7 +157,11 @@ The landing page (`frontend/src/app/landing/`) and the legal pages `/privasi` an
 
 ## Scope and known deviations
 
-This document describes the target. Resolved on 2026-12-01 (signed-in audit): the mobile add button no longer covers the last row; missing account types no longer show "Rp 0"; delete controls rest neutral; the Anggaran commitment cards use `luma-inset` / `luma-matte`, a pill "Autodebet" badge and a section-level heading; goal names sit above their badges; account cards drop the redundant "Status: Aktif" row; the cycle badge reads "30 hari"; new onboarding opening balances are described as "Saldo awal <rekening>" (existing rows keep their old text).
+This document describes the target. Resolved on 2026-12-01 (dialog audit): one header and action pattern across all dialogs; sticky actions on long forms; the account and category delete dialogs moved to `ConfirmModal`; the bill editor shows a saved category that is not in the current list; the unused `accent` prop on `CustomModal` was removed; menu items and the loan note lost their decorative green; profile badges are sentence case and neutral.
+
+Known gap: `ManageCategoriesModal` has no opener in the UI (`CategoryGrid` accepts `onOpenManageCategories` but never renders a trigger).
+
+Resolved on 2026-12-01 (signed-in audit): the mobile add button no longer covers the last row; missing account types no longer show "Rp 0"; delete controls rest neutral; the Anggaran commitment cards use `luma-inset` / `luma-matte`, a pill "Autodebet" badge and a section-level heading; goal names sit above their badges; account cards drop the redundant "Status: Aktif" row; the cycle badge reads "30 hari"; new onboarding opening balances are described as "Saldo awal <rekening>" (existing rows keep their old text).
 
 Resolved on 2026-12-01 (UI audit):
 

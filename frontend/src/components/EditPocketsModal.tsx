@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Landmark, Unlink } from "@/components/icons";
+import { Unlink } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import {
@@ -114,8 +114,6 @@ export function EditPocketsModal({
       onClose={() => { if (!busy) onClose(); }}
       title="Atur target kantong"
       subtitle="Target adalah patokan. Dana yang sudah dialokasikan tetap sama."
-      icon={<Landmark className="w-5 h-5 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -187,7 +185,7 @@ export function EditPocketsModal({
           </span>
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 mt-5">
+        <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
@@ -205,7 +203,6 @@ export function EditPocketsModal({
               "Menyimpan..."
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 Simpan target
               </>
             )}

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { CreditCard, Trash2, AlertTriangle, X, Edit2 } from "@/components/icons";
+import { CreditCard, Trash2, Edit2 } from "@/components/icons";
 import { Skeleton } from "./ui/Skeleton";
 import { SegmentedControl } from "./ui/controls";
 import { authFetch } from "@/lib/api";
 import { CustomModal } from "./ui/CustomModal";
+import { ConfirmModal } from "./ui/ConfirmModal";
 import { ReconcileAccountModal } from "./ReconcileAccountModal";
 
 export interface AccountItem {
@@ -434,7 +435,7 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
           <p className="text-sm text-luma-smoke">{archiveTarget?.is_archived ? "Rekening akan tersedia lagi untuk transaksi baru." : "Rekening disembunyikan dari pilihan transaksi baru. Saldo dan riwayat tetap tersimpan."}</p>
           {!archiveTarget?.is_archived && <p className="text-sm text-luma-smoke">Jika dipakai sebagai default gaji atau belanja, rekening aktif lain akan menggantikannya.</p>}
           {archiveError && <p role="alert" className="text-sm text-luma-coral">{archiveError}</p>}
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="ui-dialog-actions">
             <button type="button" disabled={archivePending} className="luma-action-secondary" onClick={() => setArchiveTarget(null)}>Batal</button>
             <button type="button" disabled={archivePending} className="luma-action-primary" onClick={() => void archiveAccount()}>{archivePending ? "Menyimpan…" : archiveTarget?.is_archived ? "Aktifkan kembali" : "Arsipkan"}</button>
           </div>
@@ -443,56 +444,16 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
       {/* Modal Konfirmasi Hapus Rekening */}
       {reconcileId !== null && <ReconcileAccountModal key={reconcileId} accountId={reconcileId}
         onClose={() => setReconcileId(null)} onSuccess={() => onReconciled?.()} />}
-      {confirmDelete && (
-        <div className="luma-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Hapus rekening">
-          <div className="luma-dialog-panel max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-luma-coral">
-                <AlertTriangle className="w-5 h-5" />
-                <h3 className="ai7-type-card text-luma-ivory">Hapus rekening?</h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Tutup dialog"
-                onClick={() => { setConfirmDelete(null); setDeleteError(null); }}
-                className="luma-touch min-w-[44px] inline-flex items-center justify-center rounded-full text-luma-smoke hover:text-luma-ivory transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-luma-smoke leading-relaxed">
-              Apakah Anda yakin ingin menghapus rekening <strong className="text-luma-gold font-sans">{confirmDelete.name}</strong>?
-              Seluruh riwayat transaksi yang tercatat pada rekening ini akan ikut dihapus. Minimal Anda harus menyisakan 1 rekening aktif.
-            </p>
-
-            {deleteError && (
-              <div className="p-3 rounded-2xl bg-luma-coral/10 border border-luma-coral/30 text-luma-coral text-xs">
-                {deleteError}
-              </div>
-            )}
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={() => { setConfirmDelete(null); setDeleteError(null); }}
-                className="luma-touch px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.1] text-luma-smoke hover:text-luma-ivory text-xs font-semibold border border-luma-smokeline transition"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={handleDeleteAccount}
-                className="luma-touch px-4 py-2 rounded-full bg-luma-coral hover:brightness-110 text-luma-charcoal text-xs font-semibold transition inline-flex items-center gap-1.5 disabled:opacity-50"
-              >
-                {isDeleting ? "Menghapus..." : "Ya, hapus rekening"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={!!confirmDelete}
+        onClose={() => { if (!isDeleting) { setConfirmDelete(null); setDeleteError(null); } }}
+        onConfirm={handleDeleteAccount}
+        title="Hapus rekening?"
+        message={<>Rekening <strong className="text-luma-ivory">{confirmDelete?.name}</strong> dan seluruh riwayat transaksinya akan dihapus permanen. Minimal satu rekening aktif harus tersisa.</>}
+        confirmText={isDeleting ? "Menghapus…" : "Hapus rekening"}
+        loading={isDeleting}
+        error={deleteError}
+      />
     </div>
   );
 }

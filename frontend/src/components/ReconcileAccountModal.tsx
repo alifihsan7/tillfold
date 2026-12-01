@@ -98,11 +98,14 @@ export function ReconcileAccountModal({ accountId, onClose, onSuccess }: {
                 </label>
               </div>
               <div className="space-y-2"><label htmlFor="reconcile-note">Catatan penyesuaian</label>
-                <textarea id="reconcile-note" value={note} onChange={event => setNote(event.target.value)} maxLength={120} required
+                <textarea id="reconcile-note" rows={2} value={note} onChange={event => setNote(event.target.value)} maxLength={120} required
                   className="w-full rounded-xl border border-luma-smokeline bg-luma-coal p-3 text-base" /></div>
             </div>
             <p className="text-xs text-luma-smoke">Penyesuaian disimpan di riwayat. Koreksi berikutnya dilakukan lewat rekonsiliasi baru.</p>
-            <button type="submit" disabled={!valid || !note.trim()} className="luma-action-primary">Periksa selisih</button>
+            <div className="ui-dialog-actions">
+              <button type="button" onClick={close} className="luma-action-secondary">Batal</button>
+              <button type="submit" disabled={!valid || !note.trim()} className="luma-action-primary">Periksa selisih</button>
+            </div>
           </form> : <div className="space-y-4">
             <dl className="space-y-3 rounded-3xl border border-luma-smokeline bg-luma-coal p-4">
               <div className="flex flex-wrap justify-between gap-2"><dt>Saldo aktual</dt><dd className="font-medium tabular-nums">{rupiah(actual)}</dd></div>
@@ -111,7 +114,7 @@ export function ReconcileAccountModal({ accountId, onClose, onSuccess }: {
             <p className="break-words">{note}</p>
             {difference === 0 ? <p role="status">Saldo sudah cocok. Tidak perlu penyesuaian.</p>
               : <p className="text-luma-smoke">Saldo akan {difference > 0 ? "bertambah" : "berkurang"} sebesar {rupiah(Math.abs(difference))}. Pemasukan dan pengeluaran di laporan tetap dihitung terpisah.</p>}
-            <div className="flex flex-wrap gap-2">
+            <div className="ui-dialog-actions">
               <button type="button" onClick={() => setReview(false)} disabled={busy} className="luma-action-secondary">Ubah</button>
               {difference !== 0 && <button type="button" onClick={save} disabled={busy} className="luma-action-primary">{busy ? "Menyimpan…" : "Simpan penyesuaian"}</button>}
             </div>

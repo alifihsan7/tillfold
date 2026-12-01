@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useLatest } from "@/lib/useLatest";
-import { LogIn, UserPlus, Shield, AlertCircle, KeyRound, AtSign, User, Info, Mail } from "@/components/icons";
+import { LogIn, UserPlus, AlertCircle, KeyRound, AtSign, User, Info, Mail } from "@/components/icons";
 import { SegmentedControl } from "./ui/controls";
 import { CustomModal } from "./ui/CustomModal";
 import { apiErrorMessage, getAuthToken, setAuthToken, setStoredUser, UserProfile } from "@/lib/api";
@@ -263,8 +263,6 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
       onClose={onClose}
       title={mode === "login" ? "Masuk ke Tillfold" : "Daftar akun Tillfold"}
       subtitle={mode === "login" ? "Masuk untuk membuka catatan keuangan Anda." : "Buat akun untuk mulai mencatat keuangan Anda."}
-      icon={<Shield className="w-4 h-4 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <div className="space-y-4">

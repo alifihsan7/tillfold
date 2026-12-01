@@ -2,7 +2,7 @@
 import { SelectionRail } from "./ui/SelectionRail";
 
 import React, { useEffect, useRef, useState } from "react";
-import { User, Send, LogOut, Unlink, Trash2, ExternalLink, FileSpreadsheet, Copy, Check, RefreshCw } from "@/components/icons";
+import { Send, LogOut, Unlink, Trash2, ExternalLink, FileSpreadsheet, Copy, Check, RefreshCw } from "@/components/icons";
 import { CustomModal } from "./ui/CustomModal";
 import { apiErrorMessage, authFetch, getAuthToken, hasRecentFederatedSignIn, setStoredUser, UserProfile, syncGoogleSheets, sheetsSyncMessage } from "@/lib/api";
 
@@ -288,9 +288,8 @@ export function UserProfileModal({
     <CustomModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Profil & pengaturan akun"
+      title="Profil dan pengaturan akun"
       subtitle={"Kelola akun @" + user.username}
-      icon={<User className="h-4 w-4" />}
       maxWidth="form"
     >
       <div className="space-y-5 text-sm text-luma-ivory">

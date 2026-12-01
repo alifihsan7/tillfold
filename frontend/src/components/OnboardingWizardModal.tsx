@@ -292,8 +292,6 @@ export function OnboardingWizardModal({ isOpen, user, onClose, onComplete }: Onb
       onClose={onClose || (() => {})}
       title="Pengaturan awal keuangan"
       subtitle={`Selamat datang ${user?.full_name || ""}! Mari konfigurasi fondasi keuangan Anda`}
-      icon={<Layers className="w-4 h-4 text-luma-smoke" />}
-      accent="amber"
       maxWidth="form"
     >
       <div className="space-y-5">

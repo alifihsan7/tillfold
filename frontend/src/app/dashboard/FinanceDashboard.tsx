@@ -1671,7 +1671,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                         setIsUtilitiesMenuOpen(false);
                       }}
                       role="menuitem"
-                      className="luma-touch w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-luma-sage hover:bg-luma-sage/10 transition text-left cursor-pointer"
+                      className="luma-touch w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-luma-ivory hover:bg-white/[0.06] transition text-left cursor-pointer"
                     >
                       <ArrowDownLeft className="w-4 h-4 shrink-0" />
                       <div className="text-left">
@@ -2411,23 +2411,13 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                           {currentUser ? `@${currentUser.username} • ${currentUser.email || "Email belum disetel"}` : "Mode tamu (sesi lokal)"}
                         </p>
                         <div className="flex items-center gap-2 mt-2 flex-wrap">
-                          {currentUser ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-luma-sage font-medium px-2.5 py-0.5 rounded-full bg-luma-sage/10 border border-luma-sage/25">
-                              <span className="w-1.5 h-1.5 rounded-full bg-luma-sage"></span>
-                              Akun aktif
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-luma-smoke font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-luma-smokeline">
-                              <span className="w-1.5 h-1.5 rounded-full bg-luma-smoke"></span>
-                              Tamu
-                            </span>
-                          )}
+                          {!currentUser && <span className="ui-badge ui-badge--neutral">Tamu</span>}
                           {currentUser?.telegram_chat_id ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-luma-ember font-medium px-2.5 py-0.5 rounded-full bg-luma-ember/10 border border-luma-ember/25">
-                              Telegram Terhubung ({currentUser.telegram_chat_id})
+                            <span className="ui-badge ui-badge--neutral">
+                              Telegram terhubung ({currentUser.telegram_chat_id})
                             </span>
                           ) : currentUser ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-luma-smoke font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-luma-smokeline">
+                            <span className="ui-badge ui-badge--neutral">
                               Telegram belum terhubung
                             </span>
                           ) : null}
@@ -2445,7 +2435,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                           }}
                           className="luma-action-primary text-xs"
                         >
-                          Ubah Profil &amp; Telegram
+                          Ubah profil dan Telegram
                         </button>
                       ) : (
                         <button
@@ -2498,9 +2488,8 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                           Terhubung
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-luma-smoke font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-luma-smokeline">
-                          <span className="w-1.5 h-1.5 rounded-full bg-luma-smoke"></span>
-                          Belum Terhubung
+                        <span className="ui-badge ui-badge--neutral">
+                          Belum terhubung
                         </span>
                       )}
                     </div>
@@ -2644,8 +2633,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         onClose={() => setIsSubModalOpen(false)}
         title="Tambah tagihan rutin"
         subtitle="Pilih akun autodebet dan tanggal jatuh tempo untuk tagihan ini."
-        icon={<Bell className="w-5 h-5" />}
-        accent="amber"
         maxWidth="form"
       >
         <form onSubmit={handleCreateSubscription} className="space-y-4">
@@ -2756,11 +2743,11 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             />
           </div>
 
-          <div className="pt-3 flex justify-end gap-3 border-t border-luma-smokeline mt-5">
+          <div className="ui-dialog-actions">
             <button
               type="button"
               onClick={() => setIsSubModalOpen(false)}
-              className="px-4 py-2.5 text-xs sm:text-sm font-medium text-luma-smoke hover:text-white border border-luma-smokeline hover:border-white/[0.16] rounded-2xl transition cursor-pointer"
+              className="luma-action-secondary"
             >
               Batal
             </button>

@@ -2,19 +2,17 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
-  Tag,
   Plus,
   Edit2,
   Trash2,
   Check,
   AlertCircle,
   Loader2,
-  AlertTriangle,
-  ArrowRight,
   Layers,
 } from "@/components/icons";
 import { SegmentedControl } from "./ui/controls";
 import { CustomModal } from "./ui/CustomModal";
+import { ConfirmModal } from "./ui/ConfirmModal";
 import { CustomSelect } from "./ui/CustomSelect";
 import { authFetch } from "@/lib/api";
 import { CATEGORY_COLORS, getCategoryColorDef } from "@/lib/categoryColors";
@@ -308,8 +306,6 @@ export function ManageCategoriesModal({
       onClose={onClose}
       title="Kelola kategori transaksi"
       subtitle="Atur kategori pengeluaran dan pemasukan. Nama kategori yang diubah ikut diperbarui di semua transaksinya."
-      icon={<Tag className="w-5 h-5" />}
-      accent={activeTab === "expense" ? "coral" : "mint"}
       maxWidth="form"
     >
       <div className="space-y-5">
@@ -460,7 +456,7 @@ export function ManageCategoriesModal({
                       className="p-3 luma-inset rounded-2xl space-y-3 animate-fadeIn"
                     >
                       <div className="text-xs font-semibold text-luma-ivory flex items-center gap-1">
-                        <Edit2 className="w-3 h-3" /> Edit kategori
+                        <Edit2 className="w-3 h-3" /> Ubah kategori
                       </div>
 
                       {/* Edit Name input */}
@@ -555,7 +551,7 @@ export function ManageCategoriesModal({
                       <button
                         type="button"
                         onClick={() => startEdit(cat)}
-                        title="Edit kategori"
+                        title="Ubah kategori"
                         className="p-1.5 rounded-xl text-luma-smoke hover:text-luma-ivory hover:bg-luma-coal border border-transparent transition cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -589,95 +585,33 @@ export function ManageCategoriesModal({
         </div>
       </div>
 
-      {/* CONFIRMATION & FALLBACK REASSIGNMENT SUB-MODAL */}
-      {deletingCat && (
-        <div className="luma-dialog-backdrop fixed inset-0 z-60 flex items-center justify-center p-4">
-          <div className="luma-dialog-panel rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0 text-coralFall" aria-hidden="true" />
-              <div>
-                <h3 className="ai7-type-card text-white">
-                  Hapus kategori &quot;{deletingCat.name}&quot;?
-                </h3>
-                <p className="text-xs text-luma-smoke mt-0.5">
-                  {getTxCount(deletingCat.name) > 0 ? (
-                    <span>
-                      Kategori ini digunakan oleh{" "}
-                      <strong className="text-luma-ivory font-sans">
-                        {getTxCount(deletingCat.name)} transaksi
-                      </strong>
-                      . Tentukan kategori tujuan untuk memindahkan transaksi terkait.
-                    </span>
-                  ) : (
-                    <span>Kategori ini belum memiliki transaksi terkait dan aman untuk dihapus.</span>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* If transactions exist, show fallback target selector */}
-            {getTxCount(deletingCat.name) > 0 && (
-              <div className="space-y-2 bg-obsidian-panel p-3.5 rounded-2xl border border-luma-smokeline">
-                <label className="block text-xs font-semibold text-luma-secondary flex items-center gap-1.5">
-                  <ArrowRight className="w-3.5 h-3.5 text-luma-smoke" aria-hidden="true" />
-                  Pindahkan transaksi ke kategori
-                </label>
-                <CustomSelect
-                  value={fallbackCategory}
-                  onChange={(val) => setFallbackCategory(val)}
-                  options={fallbackOptions.map((opt) => ({
-                    value: opt,
-                    label: opt,
-                  }))}
-                  accent="amber"
-                  placeholder="Pilih kategori tujuan..."
-                />
-                <p className="text-xs text-luma-smoke">
-                  Transaksi, tagihan rutin, atau target tabungan yang memakai &quot;{deletingCat.name}&quot; akan dialihkan ke &quot;{fallbackCategory}&quot;.
-                </p>
-              </div>
-            )}
-
-            {deleteError && (
-              <div className="p-3 rounded-2xl bg-coralFall/10 border border-coralFall/20 text-coralFall text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{deleteError}</span>
-              </div>
-            )}
-
-            <div className="flex justify-end gap-2.5 pt-2 border-t border-luma-smokeline">
-              <button
-                type="button"
-                onClick={() => setDeletingCat(null)}
-                disabled={isDeleting}
-                className="luma-action-secondary"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-                className="ui-btn ui-btn--danger"
-              >
-                {isDeleting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Menghapus...</span>
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>
-                      {getTxCount(deletingCat.name) > 0 ? "Pindahkan & hapus" : "Hapus kategori"}
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
+      <ConfirmModal
+        isOpen={!!deletingCat}
+        onClose={() => { if (!isDeleting) setDeletingCat(null); }}
+        onConfirm={handleConfirmDelete}
+        title={deletingCat ? `Hapus kategori "${deletingCat.name}"?` : "Hapus kategori?"}
+        message={deletingCat && getTxCount(deletingCat.name) > 0
+          ? <>Kategori ini dipakai oleh <strong className="text-luma-ivory">{getTxCount(deletingCat.name)} transaksi</strong>. Pilih kategori tujuan untuk memindahkannya.</>
+          : "Kategori ini belum dipakai transaksi dan aman dihapus."}
+        confirmText={isDeleting ? "Menghapus…" : deletingCat && getTxCount(deletingCat.name) > 0 ? "Pindahkan dan hapus" : "Hapus kategori"}
+        loading={isDeleting}
+        error={deleteError}
+      >
+        {deletingCat && getTxCount(deletingCat.name) > 0 && (
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-luma-secondary">Pindahkan transaksi ke kategori</label>
+            <CustomSelect
+              value={fallbackCategory}
+              onChange={(val) => setFallbackCategory(val)}
+              options={fallbackOptions.map((opt) => ({ value: opt, label: opt }))}
+              placeholder="Pilih kategori tujuan…"
+            />
+            <p className="text-xs text-luma-smoke">
+              Transaksi, tagihan rutin, atau target tabungan yang memakai &quot;{deletingCat.name}&quot; akan dialihkan ke &quot;{fallbackCategory}&quot;.
+            </p>
           </div>
-        </div>
-      )}
+        )}
+      </ConfirmModal>
     </CustomModal>
   );
 }

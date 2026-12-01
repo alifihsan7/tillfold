@@ -1021,7 +1021,13 @@ html:not(.light) .fold-hero {
   margin: 8px -1.25rem -1.25rem;
   padding: 12px 1.25rem 1.25rem;
   background: var(--fold-surface);
+  /* The row reaches the panel's bottom edge; match its corners so the panel keeps its rounded bottom. */
+  border-radius: 0 0 32px 32px;
 }
 @media (min-width: 640px) {
   .luma-dialog-panel .ui-dialog-actions { bottom: -1.5rem; margin: 8px -1.5rem -1.5rem; padding: 12px 1.5rem 1.5rem; }
+}
+@media (max-width: 767px) {
+  /* Bottom sheets round only their top corners. */
+  .luma-dialog-panel.fold-sheet-panel .ui-dialog-actions { border-radius: 0; }
 }

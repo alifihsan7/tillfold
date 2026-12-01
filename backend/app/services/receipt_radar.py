@@ -79,6 +79,26 @@ def has_receipt_sender(message: EmailMessage, senders: tuple[str, ...]) -> bool:
     return any(re.search(rf"(?<![\w.+-]){re.escape(sender)}(?![\w.-])", inline) for sender in senders)
 
 
+def _parser_for(text: str):
+    if "bri.co.id" in text:
+        return parse_brimo_receipt
+    if "bankmandiri.co.id" in text:
+        return parse_mandiri_receipt
+    if "googleplay-noreply@google.com" in text:
+        return parse_google_play_receipt
+    return None
+
+
+def _parser_for_names(text: str):
+    if "brimo" in text:
+        return parse_brimo_receipt
+    if "bank mandiri" in text or re.search(r"\blivin\b", text):
+        return parse_mandiri_receipt
+    if "google play" in text:
+        return parse_google_play_receipt
+    return None
+
+
 def parse_forwarded_receipt(message: EmailMessage) -> dict | None:
     # Structured forwards may carry the original as a message/rfc822 attachment.
     candidates = [message]
@@ -90,14 +110,13 @@ def parse_forwarded_receipt(message: EmailMessage) -> dict | None:
             continue
         subject = str(candidate.get("Subject") or message.get("Subject") or "")
         content = _body(candidate)
-        descriptor = f"{candidate.get('From', '')} {subject} {content}".lower()
-        if "bankmandiri.co.id" in descriptor or "bank mandiri" in descriptor or re.search(r"\blivin\b", descriptor):
-            parser = parse_mandiri_receipt
-        elif "bri.co.id" in descriptor or "brimo" in descriptor:
-            parser = parse_brimo_receipt
-        elif "googleplay-noreply@google.com" in descriptor or "google play" in descriptor:
-            parser = parse_google_play_receipt
-        else:
+        sender = str(candidate.get("From", "")).lower()
+        descriptor = f"{sender} {subject} {content}".lower()
+        # The issuing bank decides the parser. A BRI transfer to Mandiri mentions "BANK MANDIRI" in its
+        # body, so check the sender address first, then sender addresses quoted in a forward, and only
+        # then bank names anywhere in the text.
+        parser = _parser_for(sender) or _parser_for(descriptor) or _parser_for_names(descriptor)
+        if parser is None:
             continue
         receipt = parser(content, subject)
         if receipt:

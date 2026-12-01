@@ -1484,3 +1484,62 @@ def test_personal_radar_checkpoint_stops_at_unsent_receipt(monkeypatch, tmp_path
     assert client.uid.call_count == 3
     assert 'FROM "noreply@jago.com"' in client.uid.call_args_list[0].args[-1]
     assert client.select.call_args.kwargs["readonly"] is True
+
+
+BRIMO_BIFAST_TO_MANDIRI_HTML = """
+<html><body><table>
+<tr><td>Halo, ALIF IHSAN</td></tr>
+<tr><td>Berikut ini adalah informasi transaksi yang telah Anda lakukan di Aplikasi BRImo.</td></tr>
+<tr><td>Transaksi Berhasil</td></tr>
+<tr><td>Tanggal</td></tr><tr><td>01 Desember 2026 , 14:43:34 WIB</td></tr>
+<tr><td>Nomor Referensi</td></tr><tr><td>262600000001</td></tr>
+<tr><td>Sumber Dana</td></tr><tr><td>ALIF IHSAN</td></tr><tr><td>5722 **** **** 532</td></tr>
+<tr><td>Jenis Transaksi</td></tr><tr><td>Transfer BI-FAST</td></tr>
+<tr><td>Bank Tujuan</td></tr><tr><td>BANK MANDIRI</td></tr>
+<tr><td>Nomor Tujuan</td></tr><tr><td>1310 0000 0000 0</td></tr>
+<tr><td>Nama Tujuan</td></tr><tr><td>ALIF IHSAN</td></tr>
+<tr><td>Nominal</td></tr><tr><td>Rp100.000</td></tr>
+<tr><td>Biaya Admin</td></tr><tr><td>Rp2.500</td></tr>
+<tr><td>Total</td></tr><tr><td>Rp102.500</td></tr>
+<tr><td>Hormat Kami, Bank BRI</td></tr>
+</table></body></html>
+"""
+
+
+def test_bri_transfer_to_mandiri_uses_bri_parser_not_mandiri():
+    """Regression: a BRImo email whose body names "BANK MANDIRI" as the destination went to the
+    Mandiri parser, which read Mandiri as the source and missed the own-account transfer."""
+    from email.message import EmailMessage
+    from app.services.receipt_radar import parse_forwarded_receipt
+
+    mail = EmailMessage()
+    mail["From"] = "BANK BRI <BANKBRI@bri.co.id>"
+    mail["Subject"] = "Pemindahan Dana Bank Lain Dalam Negeri"
+    mail.set_content(BRIMO_BIFAST_TO_MANDIRI_HTML, subtype="html")
+
+    receipt = parse_forwarded_receipt(mail)
+    assert receipt["bank"] == "bri"
+    assert receipt["default_account"] == "BRI 1"
+    assert receipt["nominal"] == 100_000
+    assert receipt["admin_fee"] == 2_500
+    assert receipt["is_internal_transfer"] is True
+    assert receipt["destination_name"] == "ALIF IHSAN"
+    assert receipt["destination_account_candidate"] == "Mandiri"
+
+
+def test_mandiri_email_still_uses_mandiri_parser_when_it_mentions_bri():
+    from email.message import EmailMessage
+    from app.services import receipt_radar
+
+    seen = []
+    original = receipt_radar.parse_mandiri_receipt
+    receipt_radar.parse_mandiri_receipt = lambda content, subject: seen.append("mandiri") or None
+    try:
+        mail = EmailMessage()
+        mail["From"] = "noreply.livin@bankmandiri.co.id"
+        mail["Subject"] = "Transfer ke BANK BRI berhasil"
+        mail.set_content("Tujuan: BANK BRI (brimo)")
+        receipt_radar.parse_forwarded_receipt(mail)
+    finally:
+        receipt_radar.parse_mandiri_receipt = original
+    assert seen == ["mandiri"]

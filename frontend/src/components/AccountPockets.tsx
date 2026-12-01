@@ -348,7 +348,7 @@ export function Pockets({
                       {formatRupiah(balance)}
                     </dd>
                   </dl>
-                  {!isUtama && spent > 0 && (
+                  {(showTarget || (!isUtama && spent > 0)) && (
                     <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
                       {pocket.allocation_amount != null && (
                         <div className="min-w-0">
@@ -378,11 +378,10 @@ export function Pockets({
                       >
                         <div style={{ width: `${fill}%` }} className={`h-full rounded-full transition-[width] duration-500 ${TARGET_BAR[tone]}`} />
                       </div>
-                      {balance !== 0 && (
-                        <p className={shortfall === 0 ? "text-luma-sage" : "text-luma-smoke"}>
-                          {shortfall === 0 ? "Saldo cukup untuk target" : `Kurang ${formatRupiah(shortfall)}`}
-                        </p>
-                      )}
+                      <p className={shortfall === 0 ? "text-luma-sage" : "text-luma-smoke"}>
+                        {shortfall === 0 ? "Saldo cukup untuk target" :
+                          balance === 0 ? "Saldo belum cukup untuk target" : `Kurang ${formatRupiah(shortfall)}`}
+                      </p>
                     </div>
                   )}
                 </div>

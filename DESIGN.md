@@ -2,6 +2,8 @@
 
 Tillfold is a personal-finance dashboard for daily spending decisions. Fold 2 is the live design language. It replaced the earlier Ink & Silver direction (glass inset, 20 px panels, no entrance motion). The legacy tokens in `globals.css` still exist as a compatibility layer, but Fold 2 values win inside `.tillfold-fold`.
 
+Dashboard code lives in `frontend/src/app/dashboard/`: `useFinanceDashboard.ts` holds state, data loading and handlers; `FinanceDashboard.tsx` is the shell; each page (`OverviewView`, `TransactionsView`, `BudgetView`, `PlanView`, `ReportsView`, `SettingsView`) and the chrome (`DashboardSidebar`, `DashboardMobileChrome`, `DashboardTopbar`, `DashboardModals`) read what they need from the hook result.
+
 Source of truth: `frontend/src/app/fold2.css` for tokens and Fold components, `frontend/src/app/globals.css` for legacy tokens, type roles and motion tokens. If this document and the CSS disagree, fix the CSS or this document in the same change.
 
 ## Principles

@@ -481,7 +481,7 @@ export function Pockets({
                     </button>
                   )}
 
-                  {!isUtama && parentName && (
+                  {(!isUtama || pocket.subscription_id) && parentName && (
                     <button
                       type="button"
                       onClick={() => setLinkPocketId(pocket.id)}
@@ -542,9 +542,9 @@ export function Pockets({
           accountName={parentName}
           formatRupiah={formatRupiah}
           onClose={() => setLinkPocketId(null)}
-          onSuccess={() => {
+          onSuccess={(_, subscriptionId) => {
             void fetchPockets();
-            onToast?.("Hubungan tagihan berhasil disimpan");
+            onToast?.(subscriptionId === null ? "Tautan tagihan dilepas" : "Hubungan tagihan berhasil disimpan");
           }}
         />
       )}

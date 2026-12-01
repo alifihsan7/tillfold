@@ -26,6 +26,8 @@ def bills(monkeypatch):
         def now(cls, tz=None):
             return cls(2026, 11, 7, 12, tzinfo=tz)
     monkeypatch.setattr(subscriptions, "datetime", FixedDatetime)
+    # The Telegram handlers read their own clock; freeze it too so "this period" matches the API.
+    monkeypatch.setattr("app.bot.bot.datetime", FixedDatetime)
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     @event.listens_for(engine, "connect")
     def enable_foreign_keys(connection, _):

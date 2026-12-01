@@ -24,7 +24,7 @@ export type JagoPocketItem = PocketItem;
 export type JagoPocketsSummaryResponse = PocketsSummaryResponse;
 export const getJagoPockets = getPockets;
 import { EditPocketsModal } from "./EditPocketsModal";
-import { getPocketStatus } from "@/lib/pocketStatus";
+import { getPocketStatus, type PocketTone } from "@/lib/pocketStatus";
 import { AddPocketModal } from "./AddPocketModal";
 import { LinkPocketBillModal } from "./LinkPocketBillModal";
 import { TransferPocketModal } from "./TransferPocketModal";
@@ -71,33 +71,12 @@ function sortPockets(pockets: PocketItem[]): PocketItem[] {
   });
 }
 
-function statusFor(tone: ReturnType<typeof getPocketStatus>["tone"]): {
-  bar: string;
-  badge: string;
-} {
-  if (tone === "danger") {
-    return {
-      bar: "bg-luma-coral",
-      badge: "bg-luma-coral/10 border-luma-coral/30 text-luma-coral",
-    };
-  }
-  if (tone === "warning") {
-    return {
-      bar: "bg-luma-gold",
-      badge: "bg-luma-gold/10 border-luma-gold/30 text-luma-gold",
-    };
-  }
-  if (tone === "neutral") {
-    return {
-      bar: "bg-luma-smoke",
-      badge: "bg-white/[0.06] border-luma-smokeline text-luma-smoke",
-    };
-  }
-  return {
-    bar: "bg-luma-sage",
-    badge: "bg-luma-sage/10 border-luma-sage/30 text-luma-sage",
-  };
-}
+const TARGET_BAR: Record<PocketTone, string> = {
+  danger: "bg-luma-coral",
+  warning: "bg-luma-gold",
+  neutral: "bg-luma-smoke",
+  safe: "bg-luma-sage",
+};
 
 export function Pockets({
   accountId,
@@ -176,7 +155,7 @@ export function Pockets({
   const totalAccountBalance =
     data?.total_balance ?? data?.total_pocket_balance ?? data?.total_jago_balance ?? 0;
 
-  const { freePocket: utamaPocket, freeBalance: utamaBalance, allocatedPockets: subPockets, allocatedBalance: subPocketsBalance } = useMemo(() => summarizePocketCash(pockets), [pockets]);
+  const { freePocket: utamaPocket, freeBalance: utamaBalance, allocatedBalance: subPocketsBalance } = useMemo(() => summarizePocketCash(pockets), [pockets]);
 
   const openTransferModal = (fromId?: number, toId?: number) => {
     setTransferSourceId(fromId);
@@ -238,10 +217,6 @@ export function Pockets({
             <Landmark className="w-5 h-5 text-luma-secondary shrink-0" aria-hidden="true" />
             <span>{title}</span>
           </h2>
-          <p className="text-xs text-luma-smoke mt-1">
-            Partisi saldo kas riil per sub-akun. Total saldo kantong selalu setara dengan saldo rekening di ledger.
-          </p>
-
           {/* Real Cash Metric Grid */}
           <dl className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
             <div className="tf-pocket-cash-primary min-w-0">
@@ -249,23 +224,18 @@ export function Pockets({
               <dd className="text-sm font-semibold text-luma-ivory tabular-nums [overflow-wrap:anywhere]">
                 {formatRupiah(totalAccountBalance)}
               </dd>
-              <span className="text-xs text-luma-smoke block">Saldo kas rekening</span>
             </div>
             <div className="min-w-0">
               <dt className="text-xs text-luma-smoke">Kas bebas</dt>
               <dd className="text-sm font-semibold text-luma-ivory tabular-nums [overflow-wrap:anywhere]">
                 {formatRupiah(utamaBalance)}
               </dd>
-              <span className="text-xs text-luma-smoke block">Belum dialokasikan ke kantong</span>
             </div>
             <div className="min-w-0">
               <dt className="text-xs text-luma-smoke">Saldo sub-kantong</dt>
               <dd className="text-sm font-semibold text-luma-ivory tabular-nums [overflow-wrap:anywhere]">
                 {formatRupiah(subPocketsBalance)}
               </dd>
-              <span className="text-xs text-luma-smoke block">
-                {subPockets.length} kantong teralokasi
-              </span>
             </div>
           </dl>
         </div>
@@ -339,12 +309,13 @@ export function Pockets({
             const balance = pocket.balance ?? pocket.remaining_amount ?? 0;
             const target = pocket.target_amount ?? 0;
             const isUtama = pocket === utamaPocket;
-            const state = getPocketStatus(balance, target, isUtama);
-            const status = statusFor(state.tone);
-            const fillPct =
-              target > 0
-                ? Math.min(100, Math.max(0, Math.round((balance / target) * 100)))
-                : null;
+            const spent = pocket.spent_amount ?? 0;
+            const linked = !!pocket.subscription_id;
+            const activeBill = pocket.subscription_status === "active";
+            const showTarget = !isUtama && target > 0;
+            const { tone, percentage } = getPocketStatus(balance, target, isUtama);
+            const fill = percentage ?? 0;
+            const shortfall = Math.max(0, target - balance);
 
             const meta = POCKET_META[pocket.slug] ?? {
               icon: Wallet,
@@ -353,116 +324,78 @@ export function Pockets({
             const Icon = meta.icon;
 
             return (
-              <div
-                key={pocket.slug}
-                className="rounded-2xl luma-inset p-4 sm:p-5 space-y-3.5 flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  {/* Card Header: Icon, Name, and Status Badge */}
-                  <div className="flex justify-between items-center gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span
-                        className={`fold-pocket-mark size-9 flex items-center justify-center shrink-0 ${meta.accent}`}
-                      >
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <span className="text-luma-ivory font-semibold text-sm block truncate leading-snug">
-                          {pocket.name}
-                        </span>
-                        <span className="text-xs text-luma-smoke capitalize block">
-                          {isUtama ? "Kas utama bebas" : pocket.role || "Sub-Akun"}
-                        </span>
-                      </div>
-                    </div>
-                    <span
-                      className={`text-xs px-2.5 py-1 rounded-badge border shrink-0 font-medium ${status.badge}`}
-                    >
-                      {state.label}
-                    </span>
-                  </div>
-
-                  {/* Primary Metric: Saldo Kas Riil */}
-                  <div>
-                    <div className="ai7-type-metric text-luma-ivory tracking-tight tabular-nums break-words font-semibold text-xl sm:text-2xl">
-                      {formatRupiah(balance)}
-                    </div>
-                    <div className="text-xs text-luma-smoke mt-0.5">
-                      {isUtama
-                        ? "Kas bebas siap alokasi & belanja"
-                        : "Saldo tersisa"}
-                    </div>
-
-                    {pocket.subscription_id && (
-                      <p
-                        className={`text-xs mt-2 ${
-                          pocket.subscription_status === "active"
-                            ? "text-luma-smoke"
-                            : "text-luma-coral"
-                        }`}
-                      >
-                        {pocket.subscription_name || "Tagihan terhubung"} ·{" "}
-                        {pocket.subscription_status === "active"
-                          ? "Target mengikuti nominal tagihan"
-                          : "Tagihan non-aktif"}
+              <article key={pocket.slug} aria-label={pocket.name} className="min-w-0 rounded-2xl luma-inset p-4 sm:p-5 flex flex-col gap-4">
+                <header className="flex items-start gap-2.5">
+                  <span className={`fold-pocket-mark size-9 flex items-center justify-center shrink-0 ${meta.accent}`}>
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold leading-snug text-luma-ivory [overflow-wrap:anywhere]">{pocket.name}</h3>
+                    {linked ? (
+                      <p className={`mt-0.5 text-xs [overflow-wrap:anywhere] ${activeBill ? "text-luma-smoke" : "text-luma-coral"}`}>
+                        {pocket.subscription_name || "Tagihan terhubung"}{!activeBill && " · Tautan tidak aktif"}
                       </p>
+                    ) : pocket.role && pocket.role !== "operasional" && (
+                      <p className="mt-0.5 text-xs capitalize text-luma-smoke">{pocket.role}</p>
                     )}
                   </div>
+                </header>
 
-                  {!isUtama && pocket.allocation_amount != null && (
-                    <p className="text-xs text-luma-smoke tabular-nums">
-                      Dialokasikan: {formatRupiah(pocket.allocation_amount)}
-                    </p>
-                  )}
-
-                  {!isUtama && target > 0 && fillPct !== null && (
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex justify-between items-center text-xs tabular-nums text-luma-smoke">
-                        <span>{pocket.subscription_id ? "Target tagihan" : "Target"}: {formatRupiah(target)}</span>
-                        <span className="font-semibold text-luma-ivory">{fillPct}%</span>
+                <div className="space-y-3 tabular-nums">
+                  <dl>
+                    <dt className="text-xs text-luma-smoke">{isUtama ? "Kas bebas" : "Saldo tersisa"}</dt>
+                    <dd className={`ai7-type-metric mt-0.5 text-xl font-semibold tracking-tight sm:text-2xl [overflow-wrap:anywhere] ${balance < 0 ? "text-luma-coral" : "text-luma-ivory"}`}>
+                      {formatRupiah(balance)}
+                    </dd>
+                  </dl>
+                  {!isUtama && spent > 0 && (
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                      {pocket.allocation_amount != null && (
+                        <div className="min-w-0">
+                          <dt className="text-luma-smoke">Alokasi siklus</dt>
+                          <dd className="mt-0.5 font-medium text-luma-ivory [overflow-wrap:anywhere]">{formatRupiah(pocket.allocation_amount)}</dd>
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <dt className="text-luma-smoke">Terpakai siklus ini</dt>
+                        <dd className="mt-0.5 font-medium text-luma-ivory [overflow-wrap:anywhere]">{formatRupiah(spent)}</dd>
                       </div>
+                    </dl>
+                  )}
+                  {showTarget && (
+                    <div className="space-y-1.5 text-xs">
+                      <dl className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <dt className="text-luma-smoke">{activeBill ? "Target tagihan" : "Target"}</dt>
+                        <dd className="font-medium text-luma-ivory [overflow-wrap:anywhere]">{formatRupiah(target)}</dd>
+                      </dl>
                       <div
-                        className="h-1.5 bg-black/35 rounded-full overflow-hidden"
+                        className="h-1.5 overflow-hidden rounded-full bg-luma-smoke/20"
                         role="progressbar"
-                        aria-valuenow={fillPct}
+                        aria-valuenow={fill}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label={`Kecukupan target ${pocket.name} ${fillPct} persen`}
+                        aria-label={`Kecukupan saldo untuk target ${pocket.name}`}
                       >
-                        <div
-                          style={{ width: `${fillPct}%` }}
-                          className={`h-full transition-all duration-500 rounded-full ${status.bar}`}
-                        />
+                        <div style={{ width: `${fill}%` }} className={`h-full rounded-full transition-[width] duration-500 ${TARGET_BAR[tone]}`} />
                       </div>
-                      <div className="text-xs text-luma-smoke tabular-nums">
-                        {balance >= target ? (
-                          <span className="text-luma-sage font-medium">
-                            Target terpenuhi penuh
-                          </span>
-                        ) : (
-                          <span>Kurang {formatRupiah(target - balance)} untuk capai target</span>
-                        )}
-                      </div>
+                      {balance !== 0 && (
+                        <p className={shortfall === 0 ? "text-luma-sage" : "text-luma-smoke"}>
+                          {shortfall === 0 ? "Saldo cukup untuk target" : `Kurang ${formatRupiah(shortfall)}`}
+                        </p>
+                      )}
                     </div>
-                  )}
-
-                  {!isUtama && target <= 0 && (
-                    <p className="text-xs text-luma-smoke italic">
-                      Kantong fleksibel tanpa target komitmen
-                    </p>
                   )}
                 </div>
 
-                {/* Card Footer: Quick Actions */}
-                <div className="pt-3 border-t border-luma-smokeline flex items-center justify-between gap-2 text-xs">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                   {isUtama ? (
                     <button
                       type="button"
                       onClick={() => openTransferModal(pocket.id, undefined)}
-                      className="inline-flex items-center gap-1.5 text-luma-gold hover:text-amber-300 font-medium transition cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1.5 font-medium text-luma-ivory transition cursor-pointer"
                     >
                       <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Alokasikan ke kantong lain</span>
+                      <span>Alokasikan saldo</span>
                     </button>
                   ) : (
                     <button
@@ -474,10 +407,10 @@ export function Pockets({
                           openTransferModal(utamaPocket?.id, pocket.id);
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 text-luma-smoke hover:text-luma-ivory transition cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1.5 font-medium text-luma-smoke hover:text-luma-ivory transition cursor-pointer"
                     >
                       <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{balance > 0 ? "Pindah dana" : "Isi dari Kas Utama"}</span>
+                      <span>{balance <= 0 && utamaPocket ? "Isi saldo" : "Pindah saldo"}</span>
                     </button>
                   )}
 
@@ -485,14 +418,14 @@ export function Pockets({
                     <button
                       type="button"
                       onClick={() => setLinkPocketId(pocket.id)}
-                      className="text-right text-luma-smoke hover:text-luma-ivory transition cursor-pointer"
+                      className="inline-flex min-h-11 items-center font-medium text-luma-smoke hover:text-luma-ivory transition cursor-pointer"
                       aria-label={`Atur hubungan tagihan ${pocket.name}`}
                     >
-                      {pocket.subscription_id ? "Atur tagihan" : "Hubungkan"}
+                      {pocket.subscription_id ? "Atur tagihan" : "Tautkan tagihan"}
                     </button>
                   )}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>

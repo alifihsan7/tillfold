@@ -89,6 +89,8 @@ Use sentence case for headings, labels, buttons and badges ("Total pemasukan", "
 - Focus: keyboard focus fills the control with `--fold-field-active` (a blue-grey surface) and keeps text at full contrast; there is no outline, except in forced-colors mode, which draws a 2 px `Highlight` outline. Dialogs move focus to their close button on open, so that button shows the focus fill when a dialog opens on its own (for example the guest sign-in). This is intended, not a stray accent.
 - Status and category badges use the badge radius (pill) and weight 650. Hand-built icon and color pickers use the same silver selected fill as neutral tabs; selection never adds a persistent outline.
 - Checkboxes: field fill unchecked, primary fill checked.
+- Destructive row and card controls (delete icons, "Hapus") rest in `--luma-smoke` and turn coral only on hover or focus. Coral at rest is reserved for confirm buttons inside a delete dialog.
+- Percentages use the Indonesian format through `formatPercent` in `lib/format.ts`: comma decimal, at most one digit ("22,5%", "30%").
 - Labels, badges and field captions are sentence case. No `uppercase` or wide letter-spacing on interface text.
 - Sign-in and sign-up: the Google button is rendered by Google Identity Services as a pill (`filled_black`, `locale: "id"`), sized to the form width at render time within GIS's 200–400 px range so it never clips in a bottom sheet. Every auth field has a leading glyph: `User` for name, `AtSign` for username, `Mail` for email, `KeyRound` for passwords. Fields pair in two columns from 768 px; email spans both. The dialog subtitle follows the active tab. Sign-up ends with one line linking `/syarat` and `/privasi`.
 
@@ -97,7 +99,7 @@ Use sentence case for headings, labels, buttons and badges ("Total pemasukan", "
 - The app fills the viewport. The sidebar is a separate rounded panel inset 16 px from the screen edge, 244 px wide, collapsible to an icon rail with a 44 px toggle. The browser remembers the choice.
 - The sidebar ends with an account card: avatar, name and one secondary line. Signed in, the avatar is the name's initial and the line is `@username`. As a guest, the avatar is the `User` glyph, the name reads "Masuk" and the line reads "Mode tamu". No status badge or dot; the second line already says the state. The mobile topbar avatar follows the same rule.
 - The topbar is a pill containing the period selector, the theme toggle and other global actions. At 1130 px and wider the page title moves into the topbar and the in-page title becomes screen-reader-only.
-- Below 768 px: bottom navigation, a drawer for secondary pages, bottom sheets by default for dialogs with safe-area padding.
+- Below 768 px: bottom navigation, a drawer for secondary pages, bottom sheets by default for dialogs with safe-area padding. Signed-in pages show a 48 px add-transaction button 80 px above the bottom edge (plus safe area); page content keeps 144 px of bottom padding (plus safe area) so the last row clears it.
 - Overview grid is 1.62 fr main column plus 1 fr side column, stacking below 1024 px. Summary grids use one column on phones, two at medium widths, four from 1440 px.
 - The period selector is a single popup with Siklus, Minggu, Bulan and Kustom tabs, a list of recent periods, and a history link. It keeps legible contrast on ink while expanded.
 
@@ -136,6 +138,8 @@ Tokens: `--luma-motion-quick` 140 ms, `--luma-motion-panel` 220 ms, `--luma-moti
 - **Guest overview**: one compact hero panel (max 42 rem, no minimum height) with a heading, one sentence saying no financial data is shown yet, and "Masuk ke akun". No second card restating the same thing.
 - **Toast**: `.luma-toast` on `--fold-ink` with `--fold-on-ink` text, 24 px radius and the overlay shadow. A plain glyph sits before the message, with no tinted tile, and the close button has an accessible name and a 36 px target. No blur.
 - **Progress banners** (for example the paycheck checklist): a `luma-glass` panel, a neutral glyph without a tile, the title, a pill `ui-badge` such as "3 dari 5 selesai", and one primary action.
+- **Missing-type summaries** (Investasi, Tabungan, Dana darurat on Anggaran): when no account has that type, the card shows its title and how to set one up, with no amount. "Rp 0" appears only when such accounts exist and really hold zero.
+- **Report sections**: every section title sits inside its panel. The spending-pace section keeps its title in the status panel; the cumulative chart below it has its own `h3` and no icon. The share-of-income line under the period result is hidden when it falls outside ±100 %.
 - **Confirmation dialogs**: hand-built confirms use `luma-dialog-backdrop` and `luma-dialog-panel`, so they share the Fold surface, scrim and shadow. The warning glyph sits bare in `--luma-coral` / `coralFall`, without a tinted tile. No backdrop blur anywhere.
 
 ## Public pages
@@ -149,7 +153,9 @@ The landing page (`frontend/src/app/landing/`) and the legal pages `/privasi` an
 
 ## Scope and known deviations
 
-This document describes the target. Resolved on 2026-12-01 (UI audit):
+This document describes the target. Resolved on 2026-12-01 (signed-in audit): the mobile add button no longer covers the last row; missing account types no longer show "Rp 0"; delete controls rest neutral; the Anggaran commitment cards use `luma-inset` / `luma-matte`, a pill "Autodebet" badge and a section-level heading; goal names sit above their badges; account cards drop the redundant "Status: Aktif" row; the cycle badge reads "30 hari"; new onboarding opening balances are described as "Saldo awal <rekening>" (existing rows keep their old text).
+
+Resolved on 2026-12-01 (UI audit):
 
 - Glass and glow leftovers were removed: `.luma-hero` (24 px backdrop blur) and the unused `.luma-ember-glow` orb are gone, along with the blur on the toast, the topbar, the mobile drawer scrim and the category confirm.
 - Colored icon tiles were removed from the toast, the paycheck banner, the Sheets card and the category delete confirm.

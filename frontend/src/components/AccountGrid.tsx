@@ -180,7 +180,7 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
 
   const pocketSpent = summary.safe_to_spend?.pocket_spent ?? 0;
   const cycleDays = summary.safe_to_spend?.cycle_days ?? 14;
-  const cycleBadge = `${cycleDays} Hari`;
+  const cycleBadge = `${cycleDays} hari`;
   const pocketBudget = summary.safe_to_spend?.pocket_budget && summary.safe_to_spend.pocket_budget > 0
     ? summary.safe_to_spend.pocket_budget
     : 0;
@@ -319,7 +319,7 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
                         e.stopPropagation();
                         setConfirmDelete({ id: acc.id!, name: acc.name });
                       }}
-                      className="luma-touch min-w-[44px] inline-flex items-center justify-center text-luma-coral hover:bg-luma-coral/10 transition-colors cursor-pointer"
+                      className="luma-touch min-w-[44px] inline-flex items-center justify-center text-luma-smoke hover:text-luma-coral hover:bg-luma-coral/10 rounded-full transition-colors cursor-pointer"
                     >
                       <Trash2 size={16} aria-hidden="true" />
                     </button>
@@ -404,14 +404,14 @@ export function AccountGrid({ summary, customAccounts = [], formatRupiah, loadin
                     ></div>
                   </div>
                 </div>
-              ) : (
+              ) : acc.balance <= 0 ? (
                 <div className="flex items-center justify-between text-xs text-luma-smoke font-sans py-1">
                   <span>Status</span>
                   <span className={`shrink-0 font-semibold ${acc.balance < 0 ? "text-luma-coral" : "text-luma-smoke"}`}>
-                    {acc.balance < 0 ? "Saldo negatif" : acc.balance === 0 ? "Saldo kosong" : "Aktif"}
+                    {acc.balance < 0 ? "Saldo negatif" : "Saldo kosong"}
                   </span>
                 </div>
-              )}
+              ) : null}
               {acc.id && !acc.is_archived && onReconciled && <button type="button" onClick={() => setReconcileId(acc.id!)}
                 aria-label={"Cocokkan saldo " + acc.name} className="luma-action-secondary mt-3 w-full">Cocokkan saldo</button>}
               {acc.id && onArchiveChanged && <button type="button" className="luma-action-secondary mt-3 w-full"

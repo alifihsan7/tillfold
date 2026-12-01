@@ -43,3 +43,9 @@ export function formatDateRange(start: string, end: string): string {
 export function formatSignedRupiah(amount: number, positive: boolean, formatRupiah: (value: number) => string): string {
   return `${positive ? "+" : "-"}${formatRupiah(Math.abs(amount))}`;
 }
+
+/** Indonesian percent: "30%", "22,5%", "341,3%". */
+const percentFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+export function formatPercent(value: number): string {
+  return `${percentFormat.format(value)}%`;
+}

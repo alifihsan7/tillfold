@@ -18,6 +18,7 @@ import { Skeleton } from "./ui/Skeleton";
 import { CustomModal } from "./ui/CustomModal";
 import { CustomSelect, SelectOption } from "./ui/CustomSelect";
 import { authFetch } from "@/lib/api";
+import { formatPercent } from "@/lib/format";
 
 interface SummaryCategoryItem {
   category: string;
@@ -457,7 +458,7 @@ export function CategoryGrid({
                           c.percentage > 0 ? colorDef.badgeText : "text-luma-smoke"
                         }`}
                       >
-                        {c.percentage > 0 ? `${c.percentage.toFixed(1)}%` : "0% total"}
+                        {c.percentage > 0 ? formatPercent(c.percentage) : "0% total"}
                       </span>
                     </div>
                   </div>

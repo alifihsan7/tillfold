@@ -1558,7 +1558,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
       {/* MOBILE FLOATING ACTION BUTTON (Catat Transaksi) */}
       {currentUser && <button
         onClick={() => setIsModalOpen(true)}
-        className="md:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-luma-ivory text-luma-charcoal flex items-center justify-center font-bold active:scale-90 transition border border-white/20 cursor-pointer"
+        className="md:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-40 w-12 h-12 rounded-full bg-luma-ivory text-luma-charcoal flex items-center justify-center font-bold transition border border-white/20 cursor-pointer"
         title="Catat transaksi baru"
         aria-label="Catat transaksi baru"
       >
@@ -1765,7 +1765,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           </div>
         </header>
 
-        <div className="luma-page-content fold-content p-3.5 sm:p-5 md:p-6 lg:p-8 xl:p-10 pb-24 md:pb-10 max-w-7xl 2xl:max-w-[1600px] mx-auto w-full space-y-6 sm:space-y-8">
+        <div className="luma-page-content fold-content p-3.5 sm:p-5 md:p-6 lg:p-8 xl:p-10 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] md:pb-10 max-w-7xl 2xl:max-w-[1600px] mx-auto w-full space-y-6 sm:space-y-8">
           {/* Page Title & Antislop Copy Header */}
           <div key={activeNav} className="fold-heading fold-page-title animate-fadeIn">
             <h1 className="ai7-type-page tracking-tight text-luma-ivory">
@@ -1988,9 +1988,9 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="ai7-type-card text-slateText-primary">
+                    <h2 className="ai7-type-section text-slateText-primary">
                       Komitmen tagihan dan simpanan
-                    </h3>
+                    </h2>
                   </div>
                   <p className="text-xs text-slateText-secondary mt-0.5">
                     Alokasi autodebet tagihan berkala, langganan digital, dan komitmen bulanan
@@ -2010,10 +2010,10 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="luma-inset rounded-lg p-5 space-y-3">
+                <div className="luma-inset p-5 space-y-3">
                   <div className="flex justify-between items-center gap-2">
                     <span className="font-semibold text-slateText-primary text-sm truncate">Tagihan berjalan</span>
-                    <span className="text-xs font-sans px-2 py-0.5 rounded bg-obsidian-card border border-obsidian-border text-mintRise shrink-0 whitespace-nowrap">
+                    <span className="ui-badge ui-badge--neutral shrink-0 whitespace-nowrap">
                       Autodebet
                     </span>
                   </div>
@@ -2029,49 +2029,49 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                   </div>
                 </div>
 
-                <div className="luma-inset rounded-lg p-5 space-y-3">
+                <div className="luma-inset p-5 space-y-3">
                   <div className="flex justify-between items-center gap-2">
                     <span className="font-semibold text-slateText-primary text-sm truncate">Investasi</span>
                   </div>
                   {loading ? (
-                    <Skeleton className="h-7 w-36 rounded-md" />
-                  ) : (
+                    <Skeleton className="h-7 w-36" />
+                  ) : investasiLabels ? (
                     <div className="ai7-type-metric text-slateText-primary">
                       {formatRupiah(totalInvestasiReal)}
                     </div>
-                  )}
+                  ) : null}
                   <div className="text-xs text-slateText-muted">
-                    {investasiLabels ? `${investasiLabels} • Saldo riil investasi` : "Belum ada rekening tipe Investasi"}
+                    {investasiLabels ? `${investasiLabels} • Saldo riil investasi` : "Belum ada rekening bertipe Investasi. Ubah tipe rekening di Pengaturan untuk melihat saldonya di sini."}
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-obsidian-card border border-obsidian-border rounded-xl p-5 space-y-2">
+              <div className="luma-matte p-5 space-y-2">
                 <div className="text-slateText-primary font-semibold text-sm">Dana darurat</div>
                 {loading ? (
-                  <Skeleton className="h-8 w-40 rounded-md" />
-                ) : (
+                  <Skeleton className="h-8 w-40" />
+                ) : daruratLabels ? (
                   <div className="ai7-type-metric text-slateText-primary">
                     {formatRupiah(totalDaruratReal)}
                   </div>
-                )}
+                ) : null}
                 <p className="text-xs text-slateText-muted">
-                  {daruratLabels ? `${daruratLabels} • Cadangan likuid darurat` : "Belum ada rekening tipe Dana Darurat"}
+                  {daruratLabels ? `${daruratLabels} • Cadangan likuid darurat` : "Belum ada rekening bertipe Dana darurat. Ubah tipe rekening di Pengaturan untuk melihat saldonya di sini."}
                 </p>
               </div>
-              <div className="bg-obsidian-card border border-obsidian-border rounded-xl p-5 space-y-2">
+              <div className="luma-matte p-5 space-y-2">
                 <div className="text-slateText-primary font-semibold text-sm">Tabungan</div>
                 {loading ? (
-                  <Skeleton className="h-8 w-40 rounded-md" />
-                ) : (
+                  <Skeleton className="h-8 w-40" />
+                ) : tabunganLabels ? (
                   <div className="ai7-type-metric text-slateText-primary">
                     {formatRupiah(totalTabunganReal)}
                   </div>
-                )}
+                ) : null}
                 <p className="text-xs text-slateText-muted">
-                  {tabunganLabels ? `${tabunganLabels} • Saldo riil tabungan` : "Belum ada rekening tipe Tabungan"}
+                  {tabunganLabels ? `${tabunganLabels} • Saldo riil tabungan` : "Belum ada rekening bertipe Tabungan. Ubah tipe rekening di Pengaturan untuk melihat saldonya di sini."}
                 </p>
               </div>
             </div>

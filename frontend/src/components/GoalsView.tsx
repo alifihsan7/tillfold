@@ -23,6 +23,7 @@ import {
 } from "@/components/icons";
 import { GoalItem } from "./EditGoalModal";
 import { Skeleton } from "./ui/Skeleton";
+import { formatPercent } from "@/lib/format";
 
 interface GoalsViewProps {
   goals: GoalItem[];
@@ -123,7 +124,7 @@ export function GoalsView({
     <div className="space-y-8 sm:space-y-10">
       <FinancialSummary heading="Progres target" loading={loading}
         primary={{ label: "Total terkumpul", value: formatRupiah(totals.collected), description: `${goals.filter((g) => g.remaining_amount === 0).length} / ${goals.length} target tercapai · ${goals.filter((g) => g.remaining_amount > 0).length} masih berjalan` }}
-        supporting={[{ label: "Total target tabungan", value: formatRupiah(totals.target) }, { label: "Sisa menuju target", value: formatRupiah(totals.remaining) }, { label: "Rata-rata capaian", value: `${totals.averagePercentage}%` }]}>
+        supporting={[{ label: "Total target tabungan", value: formatRupiah(totals.target) }, { label: "Sisa menuju target", value: formatRupiah(totals.remaining) }, { label: "Rata-rata capaian", value: formatPercent(totals.averagePercentage) }]}>
         {totals.surplus > 0 && <p>Lebih {formatRupiah(totals.surplus)} di atas target, dicatat terpisah dari total terkumpul.</p>}
       </FinancialSummary>
 
@@ -202,8 +203,10 @@ export function GoalsView({
                         {renderGoalIcon(goal.icon, goal.name)}
                       </div>
 
-                      <div className="min-w-0 space-y-1">
-                        {/* Ghost badges with glowing status dot */}
+                      <div className="min-w-0 space-y-1.5">
+                        <h3 className="ai7-type-card text-luma-ivory line-clamp-2 tracking-tight">
+                          {goal.name}
+                        </h3>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] text-xs font-medium text-luma-smoke">
                             <span className={`w-1.5 h-1.5 rounded-full ${theme.dotClass}`} />
@@ -220,10 +223,6 @@ export function GoalsView({
                             </span>
                           )}
                         </div>
-
-                        <h3 className="ai7-type-card text-luma-ivory line-clamp-2 tracking-tight">
-                          {goal.name}
-                        </h3>
                       </div>
                     </div>
 
@@ -259,7 +258,7 @@ export function GoalsView({
                       <div
                         className={`text-xs font-sans font-semibold px-3 py-1 rounded-full tabular-nums ${theme.badgeBg} ${theme.badgeText}`}
                       >
-                        {goal.percentage >= 100 ? "100%" : `${Number(goal.percentage).toFixed(1)}%`}
+                        {goal.percentage >= 100 ? "100%" : formatPercent(Number(goal.percentage))}
                       </div>
                     </div>
                     <div className="flex justify-between items-center text-xs font-sans text-luma-smoke tabular-nums">
@@ -283,7 +282,7 @@ export function GoalsView({
                       />
                     </div>
                     <div className="flex justify-between items-center text-xs font-sans text-luma-smoke tabular-nums">
-                      <span>{isCompleted ? "Tercapai 100%" : `${Number(goal.percentage).toFixed(1)}% terkumpul`}</span>
+                      <span>{isCompleted ? "Tercapai 100%" : `${formatPercent(Number(goal.percentage))} terkumpul`}</span>
                       <span>{isCompleted ? "Selesai" : `Sisa ${formatRupiah(goal.remaining_amount)}`}</span>
                     </div>
                   </div>

@@ -1,7 +1,7 @@
 import React from "react";
 import { FinancialSummary } from "./ui/FinancialSummary";
 import { CashFlowRange } from "@/lib/dailyCashFlow";
-import { formatDateRange } from "@/lib/format";
+import { formatDateRange, formatPercent } from "@/lib/format";
 import { DailyCashFlowChart } from "./DailyCashFlowChart";
 import { BurnRateChart } from "./BurnRateChart";
 import { Skeleton } from "./ui/Skeleton";
@@ -84,7 +84,7 @@ export function AnalyticsView({ summary, formatRupiah, loading, onOpenTransactio
   return (
     <div className="fold-reports" aria-busy={loading}>
       <FinancialSummary heading="Hasil periode" context={formatDateRange(summary.start_date, summary.end_date) || "—"} loading={loading}
-        primary={{ label: "Selisih periode", value: money(summary.net), tone: summary.net < 0 ? "expense" : "neutral", description: summary.income > 0 ? `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(summary.savings_rate)}% dari pemasukan · pemasukan dikurangi pengeluaran` : "Pemasukan dikurangi pengeluaran" }}
+        primary={{ label: "Selisih periode", value: money(summary.net), tone: summary.net < 0 ? "expense" : "neutral", description: summary.income > 0 && Math.abs(summary.savings_rate) <= 100 ? `${formatPercent(summary.savings_rate)} dari pemasukan · pemasukan dikurangi pengeluaran` : "Pemasukan dikurangi pengeluaran" }}
         supporting={[{ label: "Pemasukan", value: money(summary.income), tone: "income" }, { label: "Pengeluaran", value: money(summary.expense), tone: "expense" }]}>
         {!loading && (summary.opening_balance ?? 0) > 0 && <p>Saldo awal {formatRupiah(summary.opening_balance ?? 0)} dicatat terpisah dari pemasukan.</p>}
       </FinancialSummary>
@@ -101,7 +101,7 @@ export function AnalyticsView({ summary, formatRupiah, loading, onOpenTransactio
               <li key={category}>
                 <button type="button" className="fold-report-category-link" aria-label={`Lihat transaksi pengeluaran ${category}`} onClick={() => onOpenTransactions?.({ start: summary.start_date, end: summary.end_date, category, type: "expense" })}>
                 <span className="fold-report-rank" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <div className="fold-report-category-body"><div><span>{category}</span><strong>{money(total)}</strong></div><div className="fold-report-category-share"><span className="fold-report-category-track" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, percentage))}%`, opacity: 1 - index * .12 }} /></span><span>{percentage.toFixed(1)}%</span></div></div>
+                <div className="fold-report-category-body"><div><span>{category}</span><strong>{money(total)}</strong></div><div className="fold-report-category-share"><span className="fold-report-category-track" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, percentage))}%`, opacity: 1 - index * .12 }} /></span><span>{formatPercent(percentage)}</span></div></div>
                 </button>
               </li>
             ))}
@@ -110,10 +110,10 @@ export function AnalyticsView({ summary, formatRupiah, loading, onOpenTransactio
       </section>
 
       <section aria-labelledby="report-pace" className="space-y-3">
-        <h2 id="report-pace" className="ai7-type-section">Laju belanja dan batas harian</h2>
         {safe && (safe.pocket_budget ?? 0) > 0 ? (
           <>
             <div className="fold-report-panel flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+              <h2 id="report-pace" className="ai7-type-section basis-full">Laju belanja dan batas harian</h2>
               <p className="text-sm text-luma-smoke">
                 {safe.pace_status === "ahead" ? "Belanja di bawah target" :
                   safe.pace_status === "on_track" ? "Belanja sesuai rencana" : "Belanja melewati target"}
@@ -127,7 +127,10 @@ export function AnalyticsView({ summary, formatRupiah, loading, onOpenTransactio
             <BurnRateChart summary={summary} formatRupiah={formatRupiah} />
           </>
         ) : (
-          <p className="fold-report-panel text-sm text-luma-smoke">Anggaran siklus belum diatur.</p>
+          <div className="fold-report-panel space-y-2">
+            <h2 id="report-pace" className="ai7-type-section">Laju belanja dan batas harian</h2>
+            <p className="text-sm text-luma-smoke">Anggaran siklus belum diatur.</p>
+          </div>
         )}
       </section>
     </div>

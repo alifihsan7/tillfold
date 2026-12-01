@@ -48,7 +48,7 @@ def complete_onboarding(
             if acc.initial_balance > 0:
                 db.add(Transaction(
                     user_id=user.id, type="income", amount=acc.initial_balance, account=acc.name,
-                    category="Saldo Awal", description=f"Saldo Awal Onboarding ({acc.name})",
+                    category="Saldo Awal", description=f"Saldo awal {acc.name}",
                     raw_text=f"Saldo Awal {acc.name} Rp {acc.initial_balance:,}", date=tx_date,
                 ))
 

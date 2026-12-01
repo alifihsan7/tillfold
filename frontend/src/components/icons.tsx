@@ -85,6 +85,7 @@ export const Shield = icon("security", <path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3
 export const ShieldCheck = icon("savings", <><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" /><path d="m8 12 3 3 5-6" /></>);
 export const KeyRound = icon("password", <><circle cx="8" cy="8" r="5" /><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3" /></>);
 export const AtSign = icon("email", <><circle cx="12" cy="12" r="4" /><path d="M16 8v7c0 3 5 2 5-3a9 9 0 1 0-4 7" /></>);
+export const Mail = icon("mail", <path d="M3 5h18v14H3V5Zm0 1 9 7 9-7" />);
 export const Bot = icon("telegram-bot", <><path d="M3 4h18v13H9l-6 4V4ZM7 9h10M7 13h6" /></>);
 export const Send = icon("send", <path d="m2 10 20-8-8 20-3-9-9-3Zm9 3L22 2" />);
 export const PanelLeftClose = icon("collapse-sidebar", <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18m7-13-4 4 4 4" /></>);

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useLatest } from "@/lib/useLatest";
-import { LogIn, UserPlus, Shield, AlertCircle, KeyRound, AtSign, User, Info } from "@/components/icons";
+import { LogIn, UserPlus, Shield, AlertCircle, KeyRound, AtSign, User, Info, Mail } from "@/components/icons";
 import { SegmentedControl } from "./ui/controls";
 import { CustomModal } from "./ui/CustomModal";
 import { apiErrorMessage, getAuthToken, setAuthToken, setStoredUser, UserProfile } from "@/lib/api";
@@ -262,7 +262,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
       isOpen={isOpen}
       onClose={onClose}
       title={mode === "login" ? "Masuk ke Tillfold" : "Daftar akun Tillfold"}
-      subtitle="Masuk untuk membuka catatan keuangan Anda."
+      subtitle={mode === "login" ? "Masuk untuk membuka catatan keuangan Anda." : "Buat akun untuk mulai mencatat keuangan Anda."}
       icon={<Shield className="w-4 h-4 text-luma-smoke" />}
       accent="amber"
       maxWidth="form"
@@ -485,47 +485,54 @@ export function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps
               </div>
             </div>
 
-            <div>
+            <div className="md:col-span-2">
               <label htmlFor="auth-register-email" className="block text-xs font-medium text-luma-secondary mb-1">
-                Email <span className="text-luma-smoke font-normal">(Opsional)</span>
+                Email <span className="text-luma-smoke font-normal">(opsional)</span>
               </label>
-              <input
-                id="auth-register-email"
-                type="email"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
-                placeholder="nama@email.com"
-                className="w-full bg-obsidian-panel border border-luma-smokeline text-white placeholder-luma-smoke rounded-2xl px-4 py-2.5 text-xs focus:outline-none focus:border-luma-ember transition"
-              />
+              <div className="relative">
+                <Mail className="w-4 h-4 text-luma-smoke absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="auth-register-email"
+                  type="email"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  placeholder="nama@email.com"
+                  className="w-full bg-obsidian-panel border border-luma-smokeline text-white placeholder-luma-smoke rounded-2xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:border-luma-ember transition"
+                />
+              </div>
             </div>
 
-            <div className="md:col-span-2 grid grid-cols-2 gap-2.5">
-              <div>
-                <label htmlFor="auth-register-password" className="block text-xs font-medium text-luma-secondary mb-1">
-                  Password
-                </label>
+            <div>
+              <label htmlFor="auth-register-password" className="block text-xs font-medium text-luma-secondary mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-luma-smoke absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-register-password"
                   type="password"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Min 8 karakter"
+                  placeholder="Minimal 8 karakter"
                   minLength={8}
-                  className="w-full bg-obsidian-panel border border-luma-smokeline text-white placeholder-luma-smoke rounded-2xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-luma-ember transition"
+                  className="w-full bg-obsidian-panel border border-luma-smokeline text-white placeholder-luma-smoke rounded-2xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:border-luma-ember transition"
                   required
                 />
               </div>
-              <div>
-                <label htmlFor="auth-register-confirm" className="block text-xs font-medium text-luma-secondary mb-1">
-                  Konfirmasi
-                </label>
+            </div>
+            <div>
+              <label htmlFor="auth-register-confirm" className="block text-xs font-medium text-luma-secondary mb-1">
+                Konfirmasi password
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-luma-smoke absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-register-confirm"
                   type="password"
                   value={regConfirmPassword}
                   onChange={(e) => setRegConfirmPassword(e.target.value)}
                   placeholder="Ulangi password"
-                  className="w-full bg-obsidian-panel border border-luma-smokeline text-white placeholder-luma-smoke rounded-2xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-luma-ember transition"
+                  className="w-full bg-obsidian-panel border border-luma-smokeline text-white placeholder-luma-smoke rounded-2xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:border-luma-ember transition"
                   required
                 />
               </div>

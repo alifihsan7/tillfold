@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ArrowLeftRight } from "@/components/icons";
 import { authFetch } from "@/lib/api";
 import { calendarDate, monthCells, shiftCalendarMonth, compactRupiah, expenseHeatLevel, todayWib } from "@/lib/transactionCalendar";
@@ -37,6 +37,8 @@ export function TransactionCalendar({ accounts, account, onAccountChange, refres
   const [detailError, setDetailError] = useState("");
   const [detailRetry, setDetailRetry] = useState(0);
   const [knownYears, setKnownYears] = useState<number[]>([]);
+  const loadedCalendarQuery = useRef<string | null>(null);
+  const loadedDetailQuery = useRef<string | null>(null);
   const { year, month } = period;
   const cells = useMemo(() => monthCells(year, month), [year, month]);
   const byDate = useMemo(() => new Map(data?.days.map((day) => [day.date, day])), [data]);
@@ -46,13 +48,21 @@ export function TransactionCalendar({ accounts, account, onAccountChange, refres
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setData(null); setError("");
     const params = new URLSearchParams({ year: String(year), month: String(month), account });
-    void authFetch(`/api/v1/transactions/calendar?${params}`, { signal: controller.signal, cache: "no-store" }).then(async (response) => {
+    const query = params.toString();
+    const needsLoading = query !== loadedCalendarQuery.current;
+    setLoading(needsLoading);
+    if (needsLoading) { loadedCalendarQuery.current = null; setData(null); }
+    setError("");
+    void authFetch(`/api/v1/transactions/calendar?${query}`, { signal: controller.signal, cache: "no-store" }).then(async (response) => {
       if (!response.ok) throw new Error("Kalender gagal dimuat.");
       const result: CalendarData = await response.json();
-      if (!controller.signal.aborted) { setData(result); setKnownYears(result.available_years); }
-    }).catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Kalender gagal dimuat."); })
+      if (!controller.signal.aborted) {
+        loadedCalendarQuery.current = query;
+        setData(result);
+        setKnownYears(result.available_years);
+      }
+    }).catch((err) => { if (!controller.signal.aborted && needsLoading) setError(err instanceof Error ? err.message : "Kalender gagal dimuat."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [year, month, account, refreshSignal, retry]);
@@ -60,23 +70,28 @@ export function TransactionCalendar({ accounts, account, onAccountChange, refres
   useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
-    setDetail(null); setDetailLoading(true); setDetailError("");
     const params = new URLSearchParams({ start_date: selected, end_date: selected, account, skip: String((dayPage - 1) * 25), limit: "25" });
-    void authFetch(`/api/v1/transactions/history?${params}`, { signal: controller.signal, cache: "no-store" }).then(async (response) => {
+    const query = params.toString();
+    const needsLoading = query !== loadedDetailQuery.current;
+    setDetailLoading(needsLoading);
+    if (needsLoading) { loadedDetailQuery.current = null; setDetail(null); }
+    setDetailError("");
+    void authFetch(`/api/v1/transactions/history?${query}`, { signal: controller.signal, cache: "no-store" }).then(async (response) => {
       if (!response.ok) throw new Error("Transaksi harian gagal dimuat.");
       const result = await response.json();
       if (controller.signal.aborted) return;
       const lastPage = Math.max(1, Math.ceil(result.total / 25));
       if (dayPage > lastPage) { setDayPage(lastPage); return; }
+      loadedDetailQuery.current = query;
       setDetail(result);
-    }).catch((err) => { if (!controller.signal.aborted) setDetailError(err instanceof Error ? err.message : "Transaksi harian gagal dimuat."); })
+    }).catch((err) => { if (!controller.signal.aborted && needsLoading) setDetailError(err instanceof Error ? err.message : "Transaksi harian gagal dimuat."); })
       .finally(() => { if (!controller.signal.aborted) setDetailLoading(false); });
     return () => controller.abort();
   }, [selected, dayPage, account, refreshSignal, detailRetry]);
 
   const changePeriod = (next: { year: number; month: number }) => { setPeriod(next); setSelected(null); };
   const changeMonth = (delta: number) => { const next = shiftCalendarMonth(year, month, delta); if (next) changePeriod(next); };
-  const openDate = (date: string) => { setDayPage(1); setDetail(null); setDetailLoading(true); setDetailError(""); setSelected(date); };
+  const openDate = (date: string) => { setDayPage(1); setSelected(date); };
 
   return <div className="transaction-finance-calendar space-y-4 animate-fadeIn">
     <div className="calendar-toolbar">

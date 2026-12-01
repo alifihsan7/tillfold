@@ -184,7 +184,7 @@ export function Pockets({
     setIsTransferOpen(true);
   };
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <section
         aria-label={title}
@@ -506,6 +506,22 @@ export function Pockets({
         formatRupiah={formatRupiah}
         onClose={() => setIsEditOpen(false)}
         onSuccess={handleEditSuccess}
+        onUnlinked={(pocket, updated) => {
+          const fresh = (updated.pockets ?? updated.items)?.find(item => item.id === pocket.id);
+          setData(previous => previous && {
+            ...previous,
+            pockets: (previous.pockets ?? previous.items ?? []).map(item => item.id === pocket.id ? {
+              ...item,
+              target_amount: fresh?.target_amount ?? item.target_amount,
+              subscription_id: null,
+              subscription_name: null,
+              subscription_status: null,
+              subscription_billing_cycle: null,
+            } : item),
+          });
+          void fetchPockets();
+          onToast?.("Tautan tagihan dilepas");
+        }}
       />
 
       {/* Transfer / Allocation Modal */}

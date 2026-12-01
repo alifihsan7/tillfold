@@ -5,7 +5,7 @@ import { formatSignedRupiah } from "@/lib/format";
 import { authFetch } from "@/lib/api";
 import { useTransactionHighlights } from "@/lib/useTransactionHighlights";
 import { DateField } from "@/components/ui/DateField";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   Search,
   X,
@@ -72,6 +72,7 @@ export function TransactionLedgerView({
   const [loading, setLoading] = useState(true);
   const [historyError, setHistoryError] = useState("");
   const [retry, setRetry] = useState(0);
+  const loadedHistoryQuery = useRef<string | null>(null);
   const { newIds: newTransactionIds, observe: observeTransactions } = useTransactionHighlights();
 
   // Dynamic Categories from API categories + available transactions
@@ -140,8 +141,7 @@ export function TransactionLedgerView({
     if (viewMode !== "list") return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      setLoading(true);
-      setHistoryError("");
+      let query = "";
       try {
         const params = new URLSearchParams({ skip: String((currentPage - 1) * pageSize), limit: String(pageSize), sort: sortBy });
         if (activeAccount !== "all") params.set("account", activeAccount);
@@ -161,16 +161,22 @@ export function TransactionLedgerView({
           if (customStartDate) params.set("start_date", customStartDate);
           if (customEndDate) params.set("end_date", customEndDate);
         }
-        const response = await authFetch(`/api/v1/transactions/history?${params}`, { signal: controller.signal, cache: "no-store" });
+        query = params.toString();
+        setLoading(query !== loadedHistoryQuery.current);
+        setHistoryError("");
+        const response = await authFetch(`/api/v1/transactions/history?${query}`, { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error("Riwayat gagal dimuat. Coba lagi.");
         const data = await response.json();
         if (controller.signal.aborted) return;
         const lastPage = Math.max(1, Math.ceil(data.total / pageSize));
         if (currentPage > lastPage) { setCurrentPage(lastPage); return; }
-        observeTransactions(data.items, JSON.stringify([viewMode, params.toString()]));
+        loadedHistoryQuery.current = query;
+        observeTransactions(data.items, JSON.stringify([viewMode, query]));
         setHistory(data);
       } catch (error) {
-        if (!controller.signal.aborted) setHistoryError(error instanceof Error ? error.message : "Riwayat gagal dimuat.");
+        if (!controller.signal.aborted && query !== loadedHistoryQuery.current) {
+          setHistoryError(error instanceof Error ? error.message : "Riwayat gagal dimuat.");
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }

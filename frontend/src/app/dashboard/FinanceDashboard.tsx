@@ -942,7 +942,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     } catch (err) {
       if (requestId !== dashboardRequestRef.current || getAuthToken() !== token) return;
       if (err instanceof DashboardLoadError && err.status === 401) { endSession(); return; }
-      setOverviewError(err instanceof Error ? err.message : "Koneksi terputus. Coba muat ulang ringkasan.");
+      if (!background) setOverviewError(err instanceof Error ? err.message : "Koneksi terputus. Coba muat ulang ringkasan.");
       console.error("Fetch error:", err);
     } finally {
       if (requestId === dashboardRequestRef.current) { setLoading(false); dashboardBusyRef.current = false; }

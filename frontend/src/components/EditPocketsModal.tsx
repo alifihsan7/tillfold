@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Landmark } from "@/components/icons";
+import { CheckCircle2, Landmark, Unlink } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import {
   PocketItem,
   PocketsSummaryResponse,
+  linkPocketBill,
   updatePockets,
 } from "@/lib/api";
 
@@ -19,6 +20,7 @@ export interface EditPocketsModalProps {
   formatRupiah: (val: number) => string;
   onClose: () => void;
   onSuccess: (updated: PocketsSummaryResponse) => void;
+  onUnlinked: (pocket: PocketItem, updated: PocketsSummaryResponse) => void;
 }
 
 export type EditJagoPocketsModalProps = EditPocketsModalProps;
@@ -30,29 +32,44 @@ export function EditPocketsModal({
   formatRupiah,
   onClose,
   onSuccess,
+  onUnlinked,
 }: EditPocketsModalProps) {
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const [unlinkingId, setUnlinkingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const busy = loading || unlinkingId !== null;
 
   useEffect(() => {
-    if (isOpen) {
-      const initial: Record<string, string> = {};
-      pockets.forEach((p) => {
-        initial[p.slug] = (p.target_amount ?? 0).toString();
-      });
-      setTargets(initial);
-      setError(null);
-    }
-  }, [isOpen, pockets]);
+    if (isOpen) return;
+    setTargets({});
+    setError(null);
+  }, [isOpen]);
+
+  const targetInput = (pocket: PocketItem) => targets[pocket.slug] ?? String(pocket.target_amount ?? 0);
 
   const totalDraft = pockets.reduce((sum, p) => {
-    const raw = (targets[p.slug] ?? "").replace(/[^\d]/g, "");
+    const raw = targetInput(p).replace(/[^\d]/g, "");
     return sum + (raw ? parseInt(raw, 10) : 0);
   }, 0);
 
+  const handleUnlink = async (pocket: PocketItem) => {
+    if (busy) return;
+    setUnlinkingId(pocket.id);
+    setError(null);
+    try {
+      const updated = await linkPocketBill(pocket.id, null);
+      onUnlinked(pocket, updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal melepas tautan tagihan.");
+    } finally {
+      setUnlinkingId(null);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setError(null);
 
     if (pockets.length === 0) {
@@ -63,7 +80,7 @@ export function EditPocketsModal({
     const payload = pockets
       .filter((p) => !p.subscription_id)
       .map((p) => {
-        const raw = (targets[p.slug] ?? "").replace(/[^\d]/g, "");
+        const raw = targetInput(p).replace(/[^\d]/g, "");
         const amount = raw ? parseInt(raw, 10) : 0;
         if (Number.isNaN(amount) || amount < 0) {
           throw new Error(`Nominal target ${p.name} tidak valid`);
@@ -94,7 +111,7 @@ export function EditPocketsModal({
   return (
     <CustomModal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => { if (!busy) onClose(); }}
       title="Atur target kantong"
       subtitle="Target adalah patokan. Dana yang sudah dialokasikan tetap sama."
       icon={<Landmark className="w-5 h-5 text-luma-smoke" />}
@@ -103,7 +120,7 @@ export function EditPocketsModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 bg-luma-coral/10 border border-luma-coral/30 rounded-2xl text-luma-coral text-xs">
+          <div role="alert" className="p-3 bg-luma-coral/10 rounded-2xl text-luma-coral text-xs">
             {error}
           </div>
         )}
@@ -111,7 +128,7 @@ export function EditPocketsModal({
         <div className="grid gap-3 md:grid-cols-2">
           {pockets.map((pocket) => (
             <fieldset
-              disabled={!!pocket.subscription_id || loading}
+              disabled={busy}
               key={pocket.slug}
               className="luma-inset rounded-2xl p-4 space-y-2.5"
             >
@@ -131,7 +148,8 @@ export function EditPocketsModal({
               </div>
               <CurrencyInput
                 id={`pocket-target-${pocket.slug}`}
-                value={targets[pocket.slug] ?? ""}
+                value={targetInput(pocket)}
+                disabled={!!pocket.subscription_id || busy}
                 onChange={(raw) =>
                   setTargets((prev) => ({ ...prev, [pocket.slug]: raw }))
                 }
@@ -139,9 +157,20 @@ export function EditPocketsModal({
                 accent="amber"
               />
               {pocket.subscription_id ? (
-                <p className="text-xs text-luma-smoke">
-                  Target sinkron dengan tagihan {pocket.subscription_name || "terhubung"}. Lepaskan hubungan tagihan untuk mengaturnya manual.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <p className="text-xs text-luma-smoke">
+                    Target mengikuti {pocket.subscription_name || "tagihan terhubung"}.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void handleUnlink(pocket)}
+                    aria-label={`Lepas tautan ${pocket.name}`}
+                    className="luma-action-secondary"
+                  >
+                    <Unlink className="size-4" aria-hidden="true" />
+                    {unlinkingId === pocket.id ? "Melepas…" : "Lepas tautan"}
+                  </button>
+                </div>
               ) : pocket.slug === "utama" || pocket.slug.startsWith("utama-") ? (
                 <p className="text-xs text-luma-smoke">
                   Kantong Utama adalah kas bebas yang belum dialokasikan. Targetnya boleh 0.
@@ -158,17 +187,18 @@ export function EditPocketsModal({
           </span>
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-luma-smokeline mt-5">
+        <div className="flex justify-end gap-3 pt-3 mt-5">
           <button
             type="button"
             onClick={onClose}
+            disabled={busy}
             className="luma-action-secondary"
           >
             Batal
           </button>
           <button
             type="submit"
-            disabled={loading || pockets.every((pocket) => !!pocket.subscription_id)}
+            disabled={busy || pockets.every((pocket) => !!pocket.subscription_id)}
             className="luma-action-primary"
           >
             {loading ? (

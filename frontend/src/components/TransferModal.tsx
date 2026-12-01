@@ -12,6 +12,7 @@ interface TransferModalProps {
   onClose: () => void;
   onSuccess: () => void;
   initialFromAccount?: string;
+  spendingAccount?: string;
   accountOptions?: { value: string; label: string; color?: string; description?: string }[];
 }
 
@@ -22,7 +23,7 @@ const ACCOUNT_OPTIONS = [
   { value: "Uang Tunai (Cash)", label: "Uang Tunai (Cash)", color: "bg-amber-500", description: "Uang tunai fisik" },
 ];
 
-export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, initialFromAccount }: TransferModalProps) {
+export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, initialFromAccount, spendingAccount }: TransferModalProps) {
   const options = accountOptions && accountOptions.length > 0 ? accountOptions : ACCOUNT_OPTIONS;
   const initialFrom = options.find(({ value }) => value === initialFromAccount)?.value;
   const [fromAccount, setFromAccount] = useState(() => initialFrom ?? options[0]?.value ?? "");
@@ -32,10 +33,16 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
   const [amount, setAmount] = useState<string>("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(todayWib());
+  const [addToBudget, setAddToBudget] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const canAddToBudget = toAccount === spendingAccount && fromAccount !== toAccount;
+
   React.useEffect(() => { if (isOpen) setDate(todayWib()); }, [isOpen]);
+  React.useEffect(() => {
+    if (!isOpen || !canAddToBudget) setAddToBudget(false);
+  }, [isOpen, canAddToBudget]);
 
   React.useEffect(() => {
     if (options.length > 0) {
@@ -50,6 +57,7 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
 
     const numAmount = parseInt(amount.replace(/[^\d]/g, ""), 10);
@@ -74,6 +82,7 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
           amount: numAmount,
           description: description.trim() || `Transfer ${fromAccount} -> ${toAccount}`,
           date,
+          add_to_spending_budget: canAddToBudget && addToBudget,
         }),
       });
 
@@ -94,7 +103,7 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
   return (
     <CustomModal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => { if (!loading) onClose(); }}
       title="Transfer antar rekening"
       subtitle="Pindahkan saldo antar-rekening Anda sendiri."
       maxWidth="form"
@@ -169,10 +178,27 @@ export function TransferModal({ isOpen, onClose, onSuccess, accountOptions, init
           </div>
         </div>
 
+        {canAddToBudget && (
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl bg-[var(--ui-control-bg)] p-3">
+            <input
+              type="checkbox"
+              checked={addToBudget}
+              onChange={(event) => setAddToBudget(event.target.checked)}
+              disabled={loading}
+              className="mt-0.5 size-4 shrink-0 accent-current"
+            />
+            <span className="text-sm font-medium text-luma-ivory">
+              Tambah anggaran belanja
+              <span className="mt-0.5 block text-xs font-normal text-luma-smoke">Masukkan nominal transfer ke anggaran belanja pada siklus tanggal transaksi.</span>
+            </span>
+          </label>
+        )}
+
         <div className="ui-dialog-actions">
           <button
             type="button"
             onClick={onClose}
+            disabled={loading}
             className="luma-action-secondary"
           >
             Batal

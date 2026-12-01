@@ -129,6 +129,7 @@ class TransferCreate(BaseModel):
     amount: int = Field(..., gt=0, le=9_000_000_000_000_000, description="Nominal transfer wajib > 0 dan <= 9.000.000.000.000.000")
     description: Optional[str] = "Transfer Antar Rekening"
     date: Optional[dt_date] = None
+    add_to_spending_budget: bool = False
 
 class TransferResponse(BaseModel):
     status: str

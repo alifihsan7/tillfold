@@ -40,6 +40,7 @@ import type { Dashboard } from "./useFinanceDashboard";
 export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?: () => void }) {
   const {
     profileModalTab,
+    summary,
     isModalOpen,
     setIsModalOpen,
     isGlobalSearchOpen,
@@ -309,6 +310,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         key={walletTransferSource ? `wallet:${walletTransferSource}` : "transfer"}
         isOpen={isTransferModalOpen}
         initialFromAccount={walletTransferSource}
+        spendingAccount={summary.safe_to_spend?.pocket_account}
         onClose={() => {
           setIsTransferModalOpen(false);
           setWalletTransferSource(undefined);

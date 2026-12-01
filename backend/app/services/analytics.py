@@ -3,6 +3,7 @@ from typing import List, Optional, Set
 from sqlalchemy.orm import Session
 from sqlalchemy import case, func
 
+from app.core.transfer import BUDGET_TOP_UP_TAG
 from app.models.account import Account
 from app.models.pocket import Pocket
 from app.models.transaction import Transaction
@@ -119,25 +120,25 @@ def compute_safe_to_spend_metrics(
 
     pocket_account = resolve_pocket_account(db, user_id, user_accs=accounts_list, cfg=cfg)
 
-    # Budget = money that came into the pocket account this cycle, minus every
-    # transfer that left it (paycheck splits, savings deposits, loans out), so
-    # the remaining budget never exceeds what the account can actually spend.
+    # Income and payroll splits establish the cycle budget. Explicit top-ups
+    # supplement it without replacing the fallback budget for older cycles.
+    budget_top_up_flag = Transaction.raw_text.endswith(f" {BUDGET_TOP_UP_TAG}", autoescape=True)
     funded_in = (Transaction.type == "income") | (
-        (Transaction.type == "transfer_in") & Transaction.raw_text.contains("[paycheck_receipt:")
+        (Transaction.type == "transfer_in") & Transaction.raw_text.contains("[paycheck_receipt:") & ~budget_top_up_flag
     )
-    pocket_income, pocket_entries, pocket_transfers_out = db.query(
+    budget_top_up = (Transaction.type == "transfer_in") & (Transaction.date <= today_wib) & budget_top_up_flag
+    pocket_income, pocket_entries, pocket_transfers_out, pocket_top_ups = db.query(
         func.coalesce(func.sum(case((funded_in, Transaction.amount), else_=0)), 0),
         func.coalesce(func.sum(case((funded_in, 1), else_=0)), 0),
         func.coalesce(func.sum(case((Transaction.type == "transfer_out", Transaction.amount), else_=0)), 0),
+        func.coalesce(func.sum(case((budget_top_up, Transaction.amount), else_=0)), 0),
     ).filter(
         Transaction.user_id == user_id,
         Transaction.account == pocket_account,
         Transaction.date >= cycle_start,
         Transaction.date <= cycle_end
     ).one()
-    pocket_transfers_out = int(pocket_transfers_out or 0)
-
-    base_pocket_budget = max(0, int(pocket_income) - pocket_transfers_out)
+    base_pocket_budget = int(pocket_income)
     if int(pocket_entries or 0) == 0 and cfg and not db.query(PaycheckReceipt.transaction_id).join(
         Transaction, Transaction.id == PaycheckReceipt.transaction_id,
     ).filter(
@@ -178,7 +179,7 @@ def compute_safe_to_spend_metrics(
                 ).scalar() or 0
                 if all_inc > 0:
                     base_pocket_budget = int(round(float(all_inc) * float(pct)))
-        base_pocket_budget = max(0, base_pocket_budget - pocket_transfers_out)
+    base_pocket_budget = max(0, base_pocket_budget + int(pocket_top_ups) - int(pocket_transfers_out))
 
     pocket_budget = base_pocket_budget if period_type == "cycle" else int(base_pocket_budget / cycle_days * total_days)
 

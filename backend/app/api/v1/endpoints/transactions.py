@@ -31,9 +31,10 @@ from app.schemas.transaction import (
 )
 from app.services.receipt_service import record_receipt_mutation
 from app.core.config import settings
-from app.core.transfer import find_paired_transfer
+from app.core.transfer import BUDGET_TOP_UP_TAG, find_paired_transfer
 from app.core.ledger import is_earned_income, is_opening_balance
 from app.services.paycheck_cycles import receipt_allocations
+from app.services.analytics import resolve_pocket_account
 
 router = APIRouter()
 WIB = zoneinfo.ZoneInfo(settings.TIMEZONE)
@@ -232,6 +233,8 @@ def execute_transfer(
         raise HTTPException(status_code=400, detail="Rekening asal dan tujuan tidak boleh sama")
 
     require_owned_accounts(db, current_user.id, payload.from_account, payload.to_account)
+    if payload.add_to_spending_budget and payload.to_account != resolve_pocket_account(db, current_user.id):
+        raise HTTPException(status_code=400, detail="Tambahan anggaran harus masuk ke rekening belanja harian.")
     now_wib = datetime.now(WIB)
     tx_date = payload.date or now_wib.date()
     desc = payload.description or f"Transfer {payload.from_account} -> {payload.to_account}"
@@ -239,6 +242,8 @@ def execute_transfer(
     tx_out, tx_in = add_transfer_pair(
         db, current_user.id, payload.from_account, payload.to_account, payload.amount, tx_date, desc,
     )
+    if payload.add_to_spending_budget:
+        tx_in.raw_text += f" {BUDGET_TOP_UP_TAG}"
     db.commit()
     db.refresh(tx_out)
     db.refresh(tx_in)

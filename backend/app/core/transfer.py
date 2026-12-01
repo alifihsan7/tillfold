@@ -3,6 +3,8 @@ from typing import Optional
 from sqlalchemy.orm import Session
 from app.models.transaction import Transaction
 
+BUDGET_TOP_UP_TAG = "[spending_budget_top_up]"
+
 
 def find_paired_transfer(db: Session, tx: Transaction) -> Optional[Transaction]:
     if tx.type not in ("transfer_out", "transfer_in"):

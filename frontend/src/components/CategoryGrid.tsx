@@ -11,7 +11,7 @@ import {
   Loader2,
   AlertCircle,
 } from "@/components/icons";
-import { CategoryItem } from "./ManageCategoriesModal";
+import type { CategoryItem } from "@/lib/categories";
 import { CATEGORY_COLORS, getCategoryColorDef } from "@/lib/categoryColors";
 import { Skeleton } from "./ui/Skeleton";
 import { CustomModal } from "./ui/CustomModal";
@@ -35,7 +35,6 @@ interface CategoryGridProps {
   loading?: boolean;
   onCategoriesUpdated?: () => void;
   transactions?: { category?: string }[];
-  onOpenManageCategories?: () => void;
 }
 
 export function CategoryGrid({

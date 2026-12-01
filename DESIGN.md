@@ -159,9 +159,9 @@ The landing page (`frontend/src/app/landing/`) and the legal pages `/privasi` an
 
 This document describes the target. Resolved on 2026-12-01 (dialog audit): one header and action pattern across all dialogs; sticky actions on long forms; the account and category delete dialogs moved to `ConfirmModal`; the bill editor shows a saved category that is not in the current list; the unused `accent` prop on `CustomModal` was removed; menu items and the loan note lost their decorative green; profile badges are sentence case and neutral.
 
-Known gap: `ManageCategoriesModal` has no opener in the UI (`CategoryGrid` accepts `onOpenManageCategories` but never renders a trigger).
+The unreachable `ManageCategoriesModal` was removed; categories are managed in Pengaturan → Kategori (`CategoryGrid`). `CategoryItem` lives in `lib/categories.ts`.
 
-Resolved on 2026-12-01 (signed-in audit): the mobile add button no longer covers the last row; missing account types no longer show "Rp 0"; delete controls rest neutral; the Anggaran commitment cards use `luma-inset` / `luma-matte`, a pill "Autodebet" badge and a section-level heading; goal names sit above their badges; account cards drop the redundant "Status: Aktif" row; the cycle badge reads "30 hari"; new onboarding opening balances are described as "Saldo awal <rekening>" (existing rows keep their old text).
+Resolved on 2026-12-01 (signed-in audit): the mobile add button no longer covers the last row; missing account types no longer show "Rp 0"; delete controls rest neutral; the Anggaran commitment cards use `luma-inset` / `luma-matte`, a pill "Autodebet" badge and a section-level heading; goal names sit above their badges; account cards drop the redundant "Status: Aktif" row; the cycle badge reads "30 hari"; onboarding opening balances are described as "Saldo awal <rekening>"; the ten existing "Saldo Awal Onboarding (…)" rows in production were renamed the same way (backup in `backups/opening-balance-descriptions-2026-12-01.json`).
 
 Resolved on 2026-12-01 (UI audit):
 

@@ -19,7 +19,7 @@ import {
 import { CustomSelect, SelectOption } from "./ui/CustomSelect";
 import { Chip, ChipRow, SegmentedControl } from "./ui/controls";
 import { TransactionTable, Transaction } from "./TransactionTable";
-import { CategoryItem } from "./ManageCategoriesModal";
+import type { CategoryItem } from "@/lib/categories";
 
 interface AccountTab {
   id: string;

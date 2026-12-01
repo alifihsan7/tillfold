@@ -61,7 +61,7 @@ import { AddAccountModal } from "@/components/AddAccountModal";
 import { EditAccountModal } from "@/components/EditAccountModal";
 import { EditTransactionModal } from "@/components/EditTransactionModal";
 import { EditSubscriptionModal } from "@/components/EditSubscriptionModal";
-import { ManageCategoriesModal, CategoryItem } from "@/components/ManageCategoriesModal";
+import type { CategoryItem } from "@/lib/categories";
 import { AddTransactionModal } from "@/components/AddTransactionModal";
 import PaycheckModal from "@/components/PaycheckModal";
 import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
@@ -468,7 +468,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
 
   // Dynamic Categories & Manage Categories Modal state
   const [categories, setCategories] = useState<CategoryItem[]>([]);
-  const [isManageCategoriesOpen, setIsManageCategoriesOpen] = useState(false);
 
   // Dynamic category options derived from API categories
   const dynamicTxCategoryOptions: SelectOption[] = useMemo(() => {
@@ -701,7 +700,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     setIsSubModalOpen(false); setIsTransferModalOpen(false); setWalletTransferSource(undefined); setWalletReconcileId(undefined);
     setIsAddAccountModalOpen(false); setAccountToEdit(null); setSubToDelete(null); setSubToEdit(null);
     setTxToDelete(null); setTxToEdit(null); setDeleteTxError(""); setDeleteLoading(false);
-    setIsAddGoalModalOpen(false); setGoalToEdit(null); setGoalToDelete(null); setIsManageCategoriesOpen(false);
+    setIsAddGoalModalOpen(false); setGoalToEdit(null); setGoalToDelete(null);
     setIsBackupModalOpen(false); setIsOnboardingModalOpen(false); setIsProfileModalOpen(false);
     setIsUtilitiesMenuOpen(false); setIsMobileDrawerOpen(false);
     setSubName(""); setSubAmount(""); setSubCategory("Lainnya"); setSubAccount(""); setSubNotes("");
@@ -2389,7 +2388,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
                   loading={loading}
                   onCategoriesUpdated={fetchData}
                   transactions={transactions}
-                  onOpenManageCategories={() => setIsManageCategoriesOpen(true)}
                 />
               </div>
             )}
@@ -2617,14 +2615,6 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         accountOptions={availableAccountOptions}
         categories={categories}
         defaultAccount={availableAccountNames[0] || "Rekening Utama"}
-      />
-
-      {/* MANAGE CATEGORIES MODAL */}
-      <ManageCategoriesModal
-        isOpen={isManageCategoriesOpen}
-        onClose={() => setIsManageCategoriesOpen(false)}
-        onCategoriesUpdated={fetchData}
-        transactions={transactions}
       />
 
       {/* QUICK ADD SUBSCRIPTION MODAL */}

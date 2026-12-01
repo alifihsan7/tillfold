@@ -9,7 +9,7 @@ import { CustomModal } from "./ui/CustomModal";
 import { CurrencyInput } from "./ui/CurrencyInput";
 import { CustomSelect, SelectOption } from "./ui/CustomSelect";
 import { authFetch } from "@/lib/api";
-import { CategoryItem } from "./ManageCategoriesModal";
+import type { CategoryItem } from "@/lib/categories";
 import { getCategoryColorDef } from "@/lib/categoryColors";
 
 interface AddTransactionModalProps {

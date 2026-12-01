@@ -1460,6 +1460,33 @@ def test_personal_radar_recognizes_only_completed_jago_merchant_payments(
         assert send.call_args.args[2]["inline_keyboard"][0][0]["text"] == "✅ Catat"
 
 
+@pytest.mark.parametrize("status,completed", [("", True), ("Menunggu", False), ("Gagal", False)])
+def test_jago_transfer_notification_recognizes_confirmed_outgoing_format(status, completed):
+    from app.core.receipt_parser import parse_jago_receipt
+
+    html = f"""
+      <p>Terima kasih sudah bertransaksi dengan Jago! Kamu baru saja melakukan transfer uang, berikut rinciannya:</p>
+      <h2>Ringkasan transaksi</h2>
+      <dl><div>Dari</div><div>Pembayaran • 000001234</div>
+      <div>Ke</div><div>Penerima Uji</div><div>Mandiri • 000004321</div>
+      <div>Jumlah</div><div>Rp100.000</div>
+      <div>Tanggal transaksi</div><div>01 December 2026 22:37 WIB</div>
+      {f'<div>Status Transaksi</div><div>{status}</div>' if status else ''}
+      </dl>
+    """
+    subject = "Kamu telah melakukan transfer💸"
+    result = parse_jago_receipt(html, subject)
+    assert bool(result) is completed
+    if result:
+        assert result["is_transfer"] is True
+        assert result["destination_bank"] == "Mandiri"
+        assert result["merchant"] == "Penerima Uji"
+        assert result["nominal"] == 100_000
+        assert result["default_account"] == "Bank Jago"
+    assert parse_jago_receipt(html, "Transfer masuk") is None
+    assert parse_jago_receipt(html.replace("baru saja melakukan transfer uang", "akan melakukan transfer uang"), subject) is None
+
+
 def test_personal_radar_checkpoint_stops_at_unsent_receipt(monkeypatch, tmp_path):
     from unittest.mock import MagicMock
 

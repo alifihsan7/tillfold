@@ -2417,7 +2417,7 @@ def handle_callback_query(callback_query: dict, bot_token: Optional[str] = None)
                 Transaction.user_id == user.id,
                 or_(*(Transaction.raw_text.contains(f"[receipt_radar:ref_{ref}]", autoescape=True) for ref in references)),
             )
-            if action in ("rcpt_rec", "rcpt_pick", "rcpt_quick") and not p.get("is_transfer"):
+            if action in ("rcpt_rec", "rcpt_pick", "rcpt_quick") and (not p.get("is_transfer") or bank == "BANK_JAGO"):
                 if existing := same_reference.first():
                     notice = "Struk ini sudah tercatat."
                     if forwarded:

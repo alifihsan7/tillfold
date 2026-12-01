@@ -124,14 +124,19 @@ def card(db: Session, user_id: int, payload: dict, page: int = 0, *, show_sugges
     nominal = f"Rp {payload['nominal']:,}".replace(",", ".")
     fee = f"Rp {payload['admin_fee']:,}".replace(",", ".")
     lines = [
-        "🔄 <b>RECEIPT RADAR: TRANSFER</b>", "",
+        "🔄 <b>RECEIPT RADAR: TRANSFER BANK JAGO</b>" if payload["bank"] == "bank_jago"
+        else "🔄 <b>RECEIPT RADAR: TRANSFER</b>",
+        "",
         f"• <b>Tujuan</b>: <code>{escape(destination)}</code>",
         f"• <b>Nominal</b>: <code>{nominal}</code>",
-        f"• <b>Biaya Admin</b>: <code>{fee}</code>",
     ]
+    if payload["bank"] != "bank_jago" or payload["admin_fee"]:
+        lines.append(f"• <b>Biaya Admin</b>: <code>{fee}</code>")
     if payload.get("source_ref"):
         lines.append(f"• <b>No. Referensi</b>: <code>{escape(payload['source_ref'])}</code>")
-    lines.extend(("", "Pilih rekening di bawah untuk mencatat sebagai pengeluaran."))
+    prompt = ("Pilih rekening untuk mencatat sebagai pengeluaran jika tujuan transfer bukan rekening sendiri."
+              if payload["bank"] == "bank_jago" else "Pilih rekening di bawah untuk mencatat sebagai pengeluaran.")
+    lines.extend(("", prompt))
     text = "\n".join(lines)
     if page == 0 and payload.get("is_internal_transfer"):
         target_name = payload.get("destination_account_candidate")

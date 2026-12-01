@@ -683,9 +683,10 @@ GOOGLE_PLAY_PAID = re.compile(
 
 
 def parse_jago_receipt(html_or_text: str, subject: str) -> dict | None:
-    """Read a completed merchant payment from a Bank Jago notification."""
+    """Read completed payments and outgoing transfer notifications from Bank Jago."""
     subject = " ".join(subject.split())
-    if not re.match(r"^kamu telah membayar ke\s+\S", subject, re.IGNORECASE):
+    is_transfer = bool(re.fullmatch(r"kamu telah melakukan transfer\s*💸?", subject, re.IGNORECASE))
+    if not is_transfer and not re.match(r"^kamu telah membayar ke\s+\S", subject, re.IGNORECASE):
         return None
 
     text = html_to_text(html_or_text) if "<" in html_or_text and ">" in html_or_text else html_or_text
@@ -695,8 +696,12 @@ def parse_jago_receipt(html_or_text: str, subject: str) -> dict | None:
     except StopIteration:
         return None
 
+    if is_transfer and not any("kamu baru saja melakukan transfer uang" in line.casefold() for line in lines[:start]):
+        return None
+
     fields = {}
-    labels = {"ke", "jumlah", "tanggal transaksi", "status transaksi"}
+    destination_bank = ""
+    labels = {"dari", "ke", "jumlah", "tanggal transaksi", "status transaksi", "biaya admin"}
     for index in range(start + 1, len(lines)):
         label, _, inline = lines[index].partition(":")
         label = label.strip().casefold()
@@ -704,8 +709,15 @@ def parse_jago_receipt(html_or_text: str, subject: str) -> dict | None:
             continue
         value = inline.strip() or (lines[index + 1] if index + 1 < len(lines) else "")
         fields.setdefault(label, value)
+        if label == "ke":
+            bank_index = index + (1 if inline.strip() else 2)
+            if bank_index < len(lines):
+                bank_match = re.fullmatch(r"([^•]+)\s*•\s*[\d*\s]+", lines[bank_index])
+                if bank_match:
+                    destination_bank = bank_match[1].strip()
 
-    if fields.get("status transaksi", "").casefold() != "berhasil":
+    status = fields.get("status transaksi")
+    if (status is not None or not is_transfer) and (status or "").casefold() != "berhasil":
         return None
     amount_text = fields.get("jumlah", "")
     if not re.fullmatch(r"Rp\s*(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,00)?", amount_text, re.IGNORECASE):
@@ -716,6 +728,13 @@ def parse_jago_receipt(html_or_text: str, subject: str) -> dict | None:
     if not amount or not merchant or merchant.casefold().rstrip(":") in labels or not when:
         return None
 
+    fee = 0
+    if "biaya admin" in fields:
+        fee_text = fields["biaya admin"]
+        if not re.fullmatch(r"Rp\s*(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,00)?", fee_text, re.IGNORECASE):
+            return None
+        fee = _clean_amount_str(fee_text) or 0
+
     return {
         "bank": "bank_jago",
         "nominal": amount,
@@ -723,6 +742,10 @@ def parse_jago_receipt(html_or_text: str, subject: str) -> dict | None:
         "datetime": when,
         "default_account": "Bank Jago",
         "inferred_category": infer_category(merchant),
+        "is_transfer": is_transfer,
+        "destination_name": merchant if is_transfer else "",
+        "destination_bank": destination_bank,
+        "admin_fee": fee,
     }
 
 

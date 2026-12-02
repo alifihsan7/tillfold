@@ -6,7 +6,7 @@ import {
   ArrowRight,
 } from "@/components/icons";
 import { LumaOverview } from "@/components/LumaOverview";
-import { SpendingBudgetTopUpModal } from "@/components/SpendingBudgetTopUpModal";
+import { SpendingBudgetTopUpModal, type SpendingBudgetTopUpSnapshot } from "@/components/SpendingBudgetTopUpModal";
 import { todayWib } from "@/lib/transactionCalendar";
 import { LumaAccountStrip } from "@/components/LumaAccountStrip";
 import { LumaRecentTransactions } from "@/components/LumaRecentTransactions";
@@ -43,12 +43,20 @@ export function OverviewView({ dash }: { dash: Dashboard }) {
     overviewAccount,
     overviewPockets,
   } = dash;
-  const [topUp, setTopUp] = React.useState<{ account: string; cycleStart: string; available: number } | null>(null);
+  const [topUp, setTopUp] = React.useState<SpendingBudgetTopUpSnapshot | null>(null);
   const budget = summary.safe_to_spend;
   const today = todayWib();
   const topUpOption = selectedPeriod.type === "cycle" && budget?.pocket_account &&
-    budget.cycle_start <= today && today <= budget.cycle_end && (budget.unbudgeted_cash ?? 0) > 0
-    ? { account: budget.pocket_account, cycleStart: budget.cycle_start, available: budget.unbudgeted_cash ?? 0 }
+    budget.cycle_start <= today && today <= budget.cycle_end && budget.days_remaining > 0 && (budget.unbudgeted_cash ?? 0) > 0
+    ? {
+        account: budget.pocket_account,
+        cycleStart: budget.cycle_start,
+        available: budget.unbudgeted_cash ?? 0,
+        currentDailyLimit: budget.safe_daily,
+        daysRemaining: budget.days_remaining,
+        remainingBudget: budget.pocket_remaining,
+        budgetAfterSpending: budget.pocket_budget - budget.pocket_spent,
+      }
     : null;
 
   return (

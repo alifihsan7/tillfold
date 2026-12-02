@@ -5,22 +5,35 @@ import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { authFetch } from "@/lib/api";
 
-interface SpendingBudgetTopUpModalProps {
+export interface SpendingBudgetTopUpSnapshot {
   account: string;
   cycleStart: string;
   available: number;
+  currentDailyLimit: number;
+  daysRemaining: number;
+  remainingBudget: number;
+  budgetAfterSpending: number;
+}
+
+interface SpendingBudgetTopUpModalProps extends SpendingBudgetTopUpSnapshot {
   formatRupiah: (amount: number) => string;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function SpendingBudgetTopUpModal({ account, cycleStart, available, formatRupiah, onClose, onSuccess }: SpendingBudgetTopUpModalProps) {
+export function SpendingBudgetTopUpModal({
+  account, cycleStart, available, currentDailyLimit, daysRemaining, remainingBudget, budgetAfterSpending,
+  formatRupiah, onClose, onSuccess,
+}: SpendingBudgetTopUpModalProps) {
   const [amount, setAmount] = useState("");
   const requestId = useRef<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const nominal = Number(amount);
   const validAmount = Number.isSafeInteger(nominal) && nominal > 0 && nominal <= available;
+  const projectedDailyLimit = validAmount
+    ? Math.floor(Math.min(remainingBudget + available, Math.max(0, budgetAfterSpending + nominal)) / daysRemaining)
+    : nominal === 0 ? currentDailyLimit : null;
   const sliderStep = available < 1_000 ? 1 : available < 10_000 ? 100 : 1_000;
   const sliderMax = Math.ceil(available / sliderStep);
   const sliderValue = nominal >= available ? sliderMax : Math.min(sliderMax - 1, Math.round(nominal / sliderStep));
@@ -84,7 +97,22 @@ export function SpendingBudgetTopUpModal({ account, cycleStart, available, forma
           {nominal > available && <p className="text-sm text-luma-coral">Maksimal {formatRupiah(available)}.</p>}
           {error && <p role="alert" className="text-sm text-luma-coral">{error}</p>}
         </div>
-        <p className="text-sm text-luma-smoke">Saldo ini dimasukkan ke anggaran siklus berjalan.</p>
+        <section className="luma-inset space-y-2 rounded-2xl p-4" aria-labelledby="top-up-daily-preview">
+          <h3 id="top-up-daily-preview" className="text-sm font-medium">Perkiraan batas belanja harian</h3>
+          <dl className="grid grid-cols-2 gap-3 tabular-nums">
+            <div className="min-w-0">
+              <dt className="text-xs text-luma-smoke">Sekarang</dt>
+              <dd className="mt-1 text-base font-semibold [overflow-wrap:anywhere]">{formatRupiah(currentDailyLimit)}<span className="text-xs font-normal text-luma-smoke"> / hari</span></dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-xs text-luma-smoke">Setelah ditambah</dt>
+              <dd aria-live="polite" className="mt-1 text-base font-semibold [overflow-wrap:anywhere]">
+                {projectedDailyLimit === null ? "—" : <>{formatRupiah(projectedDailyLimit)}<span className="text-xs font-normal text-luma-smoke"> / hari</span></>}
+              </dd>
+            </div>
+          </dl>
+          <p className="text-xs text-luma-smoke">Dihitung untuk {daysRemaining} hari tersisa di siklus ini.</p>
+        </section>
         <div className="ui-dialog-actions">
           <button type="button" onClick={onClose} disabled={saving} className="luma-action-secondary">Batal</button>
           <button type="submit" disabled={saving || !validAmount} className="luma-action-primary">

@@ -19,6 +19,7 @@ interface Receipt {
 interface Props {
   isOpen: boolean;
   accounts: string[];
+  savedPayrollSource?: { account: string };
   allocationAccounts: { id: number; name: string }[];
   onClose: () => void;
   onSuccess: (cycle?: { start: string; end: string }) => void;
@@ -56,7 +57,7 @@ function AllocationPager({ current, last, onChange, disabled }: {
   );
 }
 
-export function RecordPaycheckModal({ isOpen, accounts, allocationAccounts, onClose, onSuccess, onConfigure }: Props) {
+export function RecordPaycheckModal({ isOpen, accounts, allocationAccounts, savedPayrollSource, onClose, onSuccess, onConfigure }: Props) {
   const [amount, setAmount] = useState("");
   const [destinationAmounts, setDestinationAmounts] = useState<Record<number, string>>({});
   const [account, setAccount] = useState("");
@@ -77,6 +78,10 @@ export function RecordPaycheckModal({ isOpen, accounts, allocationAccounts, onCl
   const [error, setError] = useState("");
   const requestKey = useRef("");
   const inFlight = useRef(false);
+
+  useEffect(() => {
+    if (savedPayrollSource) setAccount(savedPayrollSource.account);
+  }, [savedPayrollSource]);
 
   useEffect(() => {
     if (!isOpen) return;

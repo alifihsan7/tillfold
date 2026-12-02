@@ -17,8 +17,12 @@ class PaycheckConfigOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class PaycheckConfigUpdate(BaseModel):
+class PaycheckAccountsUpdate(BaseModel):
     source_account: str
+    pocket_account: str
+
+
+class PaycheckConfigUpdate(PaycheckAccountsUpdate):
     use_gate: bool
     gate_name: str
     cycle_type: Literal["weekly", "biweekly", "monthly", "monthly_date", "custom"] = "biweekly"

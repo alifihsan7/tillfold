@@ -18,6 +18,7 @@ import { EditTransactionModal } from "@/components/EditTransactionModal";
 import { EditSubscriptionModal } from "@/components/EditSubscriptionModal";
 import { AddTransactionModal } from "@/components/AddTransactionModal";
 import PaycheckModal from "@/components/PaycheckModal";
+import { PayrollAccountsModal } from "@/components/PayrollAccountsModal";
 import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
@@ -38,6 +39,7 @@ import {
 import type { Dashboard } from "./useFinanceDashboard";
 
 export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?: () => void }) {
+  const [savedPayrollSource, setSavedPayrollSource] = React.useState<{ account: string }>();
   const {
     profileModalTab,
     summary,
@@ -281,6 +283,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
       <RecordPaycheckModal
         isOpen={isPaycheckModalOpen && !activePaycheckSession && !isPayrollSettingsOpen}
         accounts={activeAccounts.map(({ name }) => name)}
+        savedPayrollSource={savedPayrollSource}
         allocationAccounts={activeAccounts.flatMap((item) => item.id ? [{ id: item.id, name: item.name }] : [])}
         onClose={() => setIsPaycheckModalOpen(false)}
         onSuccess={(cycle) => {
@@ -296,13 +299,18 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         }}
         onConfigure={() => setIsPayrollSettingsOpen(true)}
       />
-      <PaycheckModal
-        isOpen={isPaycheckModalOpen && (!!activePaycheckSession || isPayrollSettingsOpen)}
-        settingsOnly={isPayrollSettingsOpen}
-        onClose={() => {
-          if (isPayrollSettingsOpen) setIsPayrollSettingsOpen(false);
-          else setIsPaycheckModalOpen(false);
+      {isPaycheckModalOpen && isPayrollSettingsOpen && <PayrollAccountsModal
+        accounts={activeAccounts.map(({ name }) => name)}
+        onClose={() => setIsPayrollSettingsOpen(false)}
+        onSaved={(account) => {
+          setSavedPayrollSource({ account });
+          setIsPayrollSettingsOpen(false);
+          fetchData();
         }}
+      />}
+      <PaycheckModal
+        isOpen={isPaycheckModalOpen && !!activePaycheckSession && !isPayrollSettingsOpen}
+        onClose={() => setIsPaycheckModalOpen(false)}
         onSuccess={fetchData}
       />
 

@@ -297,6 +297,23 @@ def test_invalid_salary_allocation_does_not_replace_saved_plan(ledger, rows, sta
     assert client.get("/paycheck/config").json()["buckets"] == original
 
 
+def test_update_payroll_accounts_preserves_cycle_and_allocations(ledger):
+    client, db = ledger
+    config = paycheck.get_or_seed_config(db, 1)
+    config.cycle_type = "monthly_date"
+    config.paycheck_day = 17
+    config.cycle_start_date = date(2026, 11, 17)
+    db.commit()
+
+    before = client.get("/paycheck/config").json()
+    response = client.patch("/paycheck/config/accounts", json={"source_account": "Cash", "pocket_account": "Bank"})
+    assert response.status_code == 200, response.text
+    assert response.json() == {**before["config"], "source_account": "Cash", "pocket_account": "Bank"}
+    invalid = client.patch("/paycheck/config/accounts", json={"source_account": "Rekening lain", "pocket_account": "Cash"})
+    assert invalid.status_code == 400, invalid.text
+    assert client.get("/paycheck/config").json() == {**before, "config": response.json()}
+
+
 def test_default_change_preserves_legacy_cycle_dates(ledger):
     client, db = ledger
     cfg = paycheck.get_or_seed_config(db, 1)

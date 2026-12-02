@@ -71,14 +71,12 @@ interface PaycheckModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  settingsOnly?: boolean;
 }
 
 export default function PaycheckModal({
   isOpen,
   onClose,
   onSuccess,
-  settingsOnly = false,
 }: PaycheckModalProps) {
   // Modal Views: 'setup' | 'checklist' | 'customize'
   const [view, setView] = useState<"setup" | "checklist" | "customize">("setup");
@@ -133,7 +131,7 @@ export default function PaycheckModal({
       }
 
       // If no active session, fetch config & buckets
-      const cfgRes = await authFetch(settingsOnly ? "/api/v1/paycheck/config?include_buckets=false" : "/api/v1/paycheck/config");
+      const cfgRes = await authFetch("/api/v1/paycheck/config");
       if (cfgRes.ok) {
         const data = await cfgRes.json();
         setConfig(data.config);
@@ -152,7 +150,7 @@ export default function PaycheckModal({
           initAmounts(0, data.buckets);
         }
       }
-      setView(settingsOnly ? "customize" : "setup");
+      setView("setup");
     } catch (err) {
       console.error("Error fetching paycheck data:", err);
       setErrorMsg("Gagal memuat pengaturan alokasi gajian.");
@@ -367,12 +365,6 @@ export default function PaycheckModal({
       const savedCfg = await cfgRes.json();
       setConfig(savedCfg);
 
-      if (settingsOnly) {
-        onSuccess?.();
-        onClose();
-        return;
-      }
-
       // 2. Update buckets
       const bRes = await authFetch("/api/v1/paycheck/buckets", {
         method: "PUT",
@@ -425,7 +417,7 @@ export default function PaycheckModal({
         view === "checklist"
           ? "Checklist transfer gajian"
           : view === "customize"
-          ? settingsOnly ? "Atur rekening gaji" : "Atur alokasi gaji"
+          ? "Atur alokasi gaji"
           : config.cycle_type === "monthly" || config.cycle_days === 30
           ? "Alokasi gajian bulanan"
           : config.cycle_type === "weekly" || config.cycle_days === 7
@@ -438,7 +430,7 @@ export default function PaycheckModal({
         view === "checklist"
           ? "Centang setiap transfer yang sudah dilakukan."
           : view === "customize"
-          ? (settingsOnly ? "Pilih rekening penerima gaji dan rekening belanja harian." : "Pilih rekening penerima dan atur pembagiannya.")
+          ? "Pilih rekening penerima dan atur pembagiannya."
           : "Atur siklus dan cek pembagian gaji."
       }
       maxWidth="form"
@@ -878,7 +870,6 @@ export default function PaycheckModal({
             </label>
           </fieldset>
 
-          {!settingsOnly && <>
           <div className="p-5 rounded-3xl luma-inset space-y-3 shadow-sm">
             <div className="flex justify-between items-center pb-2 border-b border-luma-smokeline">
               <span className="text-xs font-semibold text-luma-smoke ">
@@ -1024,12 +1015,11 @@ export default function PaycheckModal({
             )}
           </fieldset>
 
-          </>}
 
           <div className="ui-dialog-actions">
             <button
               type="button"
-              onClick={() => settingsOnly ? onClose() : setView("setup")}
+              onClick={() => setView("setup")}
               className="luma-action-secondary"
             >
               Batal
@@ -1040,7 +1030,7 @@ export default function PaycheckModal({
               disabled={loading}
               className="luma-action-primary"
             >
-              {loading ? "Menyiapkan..." : settingsOnly ? "Simpan rekening" : "Simpan alokasi"}
+              {loading ? "Menyiapkan..." : "Simpan alokasi"}
             </button>
           </div>
         </div>

@@ -213,7 +213,7 @@ def test_backup_preserves_anchor_and_upgrades_version_six(isolated):
     db.get(Pocket, 2).allocation_start_date = START
     db.commit()
     payload = export_backup(db, 1)
-    assert payload['version'] == 7
+    assert payload['version'] == 8
     parsed = validate_backup(payload)
     assert next((p['allocation_start_date'] for p in parsed['pockets'] if p['id'] == 2)) == START
     payload['version'] = 6

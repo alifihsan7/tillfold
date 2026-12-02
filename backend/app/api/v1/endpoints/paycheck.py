@@ -17,6 +17,7 @@ from app.api.deps import get_current_user
 
 WIB = zoneinfo.ZoneInfo(settings.TIMEZONE)
 from app.schemas.paycheck import (
+    PaycheckAccountsUpdate,
     PaycheckConfigOut,
     PaycheckConfigUpdate,
     PaycheckBucketBase,
@@ -518,6 +519,22 @@ def get_paycheck_config_and_buckets(
             for l in loans_summary["loans"]
         ],
     }
+
+@router.patch("/config/accounts", response_model=PaycheckConfigOut)
+def update_paycheck_accounts(
+    payload: PaycheckAccountsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.api.v1.endpoints.transactions import require_owned_accounts
+    require_owned_accounts(db, current_user.id, payload.source_account, payload.pocket_account)
+    cfg = get_or_seed_config(db, current_user.id)
+    cfg.source_account = payload.source_account
+    cfg.pocket_account = payload.pocket_account
+    db.commit()
+    db.refresh(cfg)
+    return PaycheckConfigOut.model_validate(cfg)
+
 
 @router.put("/config", response_model=PaycheckConfigOut)
 def update_paycheck_config(

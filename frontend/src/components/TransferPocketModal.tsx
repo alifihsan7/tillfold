@@ -3,6 +3,7 @@ import { ArrowDown } from "@/components/icons";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect, SelectOption } from "@/components/ui/CustomSelect";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
+import { AmountSlider } from "@/components/ui/AmountSlider";
 import { PocketItem, transferPocketBalance } from "@/lib/api";
 
 export type JagoPocketItem = PocketItem;
@@ -81,6 +82,7 @@ export function TransferPocketModal({
     const raw = amount.replace(/[^\d]/g, "");
     return raw ? parseInt(raw, 10) : 0;
   }, [amount]);
+  const validAmount = Number.isSafeInteger(numericAmount) && numericAmount > 0 && numericAmount <= sourceBalance;
 
   const sourceOptions: SelectOption[] = useMemo(() => {
     return sortedPockets.map((p) => ({
@@ -113,8 +115,14 @@ export function TransferPocketModal({
     }
   };
 
+  const changeAmount = (value: string) => {
+    setAmount(value);
+    setError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
 
     if (!fromPocketId || !toPocketId) {
@@ -127,7 +135,7 @@ export function TransferPocketModal({
       return;
     }
 
-    if (numericAmount <= 0) {
+    if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
       setError("Nominal pindah saldo harus lebih besar dari 0");
       return;
     }
@@ -199,6 +207,7 @@ export function TransferPocketModal({
               )}
             </div>
             <CustomSelect
+              label="Dari kantong"
               value={fromPocketId}
               onChange={(val) => {
                 setFromPocketId(val);
@@ -244,6 +253,7 @@ export function TransferPocketModal({
               )}
             </div>
             <CustomSelect
+              label="Ke kantong"
               value={toPocketId}
               onChange={(val) => {
                 setToPocketId(val);
@@ -259,7 +269,7 @@ export function TransferPocketModal({
         <div className="grid gap-4 md:grid-cols-2 md:items-start">
           <div className="space-y-1.5 pt-1">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-luma-secondary">
+              <label htmlFor="pocket-transfer-amount" className="text-xs font-semibold text-luma-secondary">
                 Nominal
               </label>
               {sourceBalance > 0 && (
@@ -274,19 +284,23 @@ export function TransferPocketModal({
               )}
             </div>
             <CurrencyInput
+              id="pocket-transfer-amount"
               value={amount}
-              onChange={(val) => {
-                setAmount(val);
-                setError(null);
-              }}
+              onChange={changeAmount}
+              disabled={loading}
               placeholder="0"
               required
               accent="amber"
               quickAmounts={[50000, 100000, 200000, 500000]}
             />
+            <AmountSlider amount={numericAmount} maximum={sourceBalance} onChange={changeAmount}
+              disabled={loading || fromPocketId === toPocketId} formatRupiah={formatRupiah} />
+            {numericAmount > Math.max(0, sourceBalance) && (
+              <p className="text-xs text-luma-coral">Maksimal {formatRupiah(Math.max(0, sourceBalance))}.</p>
+            )}
           </div>
 
-          {numericAmount > 0 && sourcePocket && targetPocket && fromPocketId !== toPocketId && (
+          {validAmount && sourcePocket && targetPocket && fromPocketId !== toPocketId && (
             <div className="p-3.5 rounded-2xl luma-inset space-y-2">
               <span className="text-xs text-luma-smoke font-medium block">
                 Saldo setelah dipindah
@@ -340,7 +354,7 @@ export function TransferPocketModal({
           </button>
           <button
             type="submit"
-            disabled={loading || numericAmount <= 0 || fromPocketId === toPocketId}
+            disabled={loading || !validAmount || !sourcePocket || !targetPocket || fromPocketId === toPocketId}
             className="luma-action-primary"
           >
             {loading ? (

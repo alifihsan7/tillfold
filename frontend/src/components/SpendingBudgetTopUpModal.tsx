@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
+import { AmountSlider } from "@/components/ui/AmountSlider";
 import { CustomModal } from "@/components/ui/CustomModal";
 import { authFetch } from "@/lib/api";
 
@@ -34,9 +35,6 @@ export function SpendingBudgetTopUpModal({
   const projectedDailyLimit = validAmount
     ? Math.floor(Math.min(remainingBudget + available, Math.max(0, budgetAfterSpending + nominal)) / daysRemaining)
     : nominal === 0 ? currentDailyLimit : null;
-  const sliderStep = available < 1_000 ? 1 : available < 10_000 ? 100 : 1_000;
-  const sliderMax = Math.ceil(available / sliderStep);
-  const sliderValue = nominal >= available ? sliderMax : Math.min(sliderMax - 1, Math.round(nominal / sliderStep));
 
   const changeAmount = (value: string) => {
     setAmount(value);
@@ -76,24 +74,8 @@ export function SpendingBudgetTopUpModal({
         <div className="space-y-2">
           <label htmlFor="spending-budget-amount" className="block text-sm font-medium">Nominal tambahan</label>
           <CurrencyInput id="spending-budget-amount" value={amount} disabled={saving} onChange={changeAmount} />
-          <div>
-            <input
-              type="range"
-              min={0}
-              max={sliderMax}
-              step={1}
-              value={sliderValue}
-              onChange={(event) => changeAmount(String(Math.min(available, event.target.valueAsNumber * sliderStep)))}
-              disabled={saving}
-              aria-label="Geser nominal tambahan"
-              aria-valuetext={formatRupiah(Math.min(nominal, available))}
-              className="tillfold-range block w-full cursor-pointer disabled:cursor-wait"
-            />
-            <div className="flex justify-between text-xs tabular-nums text-luma-smoke" aria-hidden="true">
-              <span>{formatRupiah(0)}</span>
-              <span>{formatRupiah(available)}</span>
-            </div>
-          </div>
+          <AmountSlider amount={nominal} maximum={available} onChange={changeAmount}
+            disabled={saving} label="Geser nominal tambahan" formatRupiah={formatRupiah} />
           {nominal > available && <p className="text-sm text-luma-coral">Maksimal {formatRupiah(available)}.</p>}
           {error && <p role="alert" className="text-sm text-luma-coral">{error}</p>}
         </div>

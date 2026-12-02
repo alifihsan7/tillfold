@@ -7,6 +7,7 @@ from app.core.transfer import BUDGET_TOP_UP_TAG
 from app.models.account import Account
 from app.models.pocket import Pocket
 from app.models.transaction import Transaction
+from app.models.spending_budget import SpendingBudgetTopUp
 from app.models.paycheck import PaycheckConfig, PaycheckBucket, PaycheckReceipt
 from app.schemas.transaction import CycleBurnDay, SafeToSpendInfo
 
@@ -186,6 +187,13 @@ def compute_safe_to_spend_metrics(
     # Safe-to-Spend pocket role filtering:
     # Resolve pockets configured on pocket_account
     pocket_acc_obj = next((a for a in accounts_list if a.name.lower() == pocket_account.lower()), None)
+    if period_type == "cycle" and pocket_acc_obj:
+        manual_top_ups = db.query(func.coalesce(func.sum(SpendingBudgetTopUp.amount), 0)).filter(
+            SpendingBudgetTopUp.user_id == user_id,
+            SpendingBudgetTopUp.account_id == pocket_acc_obj.id,
+            SpendingBudgetTopUp.cycle_start == cycle_start,
+        ).scalar()
+        pocket_budget += int(manual_top_ups)
     account_pockets = []
     if pocket_acc_obj:
         account_pockets = db.query(Pocket).filter(
@@ -248,6 +256,7 @@ def compute_safe_to_spend_metrics(
         reserved = sum(max(0, p.balance) for p in pocket_summary.pockets if p.role != "operasional")
         spendable = max(0, spendable - reserved)
     pocket_remaining = min(max(0, pocket_budget - pocket_spent), spendable)
+    unbudgeted_cash = max(0, spendable - pocket_remaining)
 
     if days_remaining > 0:
         safe_daily = int(pocket_remaining / days_remaining)
@@ -305,6 +314,7 @@ def compute_safe_to_spend_metrics(
         pocket_budget=pocket_budget,
         pocket_spent=pocket_spent,
         pocket_remaining=pocket_remaining,
+        unbudgeted_cash=unbudgeted_cash,
         safe_daily=safe_daily,
         pace_status=pace_status,
         ideal_pace_today=ideal_pace_today,

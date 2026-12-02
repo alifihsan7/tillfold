@@ -20,6 +20,7 @@ from app.models.paycheck import (
     PaycheckReceipt, PaycheckSession,
 )
 from app.models.subscription import Subscription, SubscriptionPayment
+from app.models.spending_budget import SpendingBudgetTopUp
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.paycheck import PaycheckStep
@@ -34,6 +35,7 @@ MODELS = {
     "paycheck_receipts": PaycheckReceipt, "pockets": Pocket,
     "subscription_payments": SubscriptionPayment,
     "internal_loans": InternalLoan, "pocket_mutations": PocketMutation,
+    "spending_budget_top_ups": SpendingBudgetTopUp,
 }
 MAX_BYTES = 25 * 1024 * 1024
 TAG = re.compile(r"\[(pair_id|paycheck_receipt):(\d+)\]")
@@ -91,7 +93,7 @@ def export_backup(db: Session, user_id: int):
                         row["raw_text"] = f"[pair_id:{pair.id}] {raw}"
             rows.append(row)
         data[name] = rows
-    return {"format": "tillfold-backup", "version": 7,
+    return {"format": "tillfold-backup", "version": 8,
             "exported_at": datetime.now(timezone.utc).isoformat(), "data": data}
 
 
@@ -143,10 +145,14 @@ def json_rows(value):
 
 
 def validate_backup(payload):
-    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in (1, 2, 3, 4, 5, 6, 7):
+    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 9):
         invalid()
     version = payload["version"]
     data = payload.get("data")
+    if isinstance(data, dict) and version < 8:
+        if data.get("spending_budget_top_ups"):
+            invalid()
+        data = {**data, "spending_budget_top_ups": []}
     if isinstance(data, dict) and version < 5:
         if LOAN_SECTIONS.intersection(data):
             invalid()
@@ -201,11 +207,19 @@ def validate_backup(payload):
         ("pockets", "account_id", "accounts"), ("pockets", "subscription_id", "subscriptions"),
         ("subscription_payments", "subscription_id", "subscriptions"),
         ("subscription_payments", "transaction_id", "transactions"),
+        ("spending_budget_top_ups", "account_id", "accounts"),
         *POCKET_FIELDS,
     ]:
         for row in parsed[name]:
             if row[field] is not None and row[field] not in indexes.get(target, {}):
                 invalid()
+    request_ids = set()
+    for row in parsed["spending_budget_top_ups"]:
+        if not 0 < row["amount"] <= 9_000_000_000_000_000 or not re.fullmatch(r"[0-9a-f-]{36}", row["request_id"]):
+            invalid()
+        if row["request_id"] in request_ids:
+            invalid()
+        request_ids.add(row["request_id"])
     for loan in parsed["internal_loans"]:
         if not 0 <= loan["remaining_amount"] <= loan["amount"] or loan["amount"] <= 0:
             invalid()
@@ -314,7 +328,7 @@ def restore_backup(db: Session, user: User, data):
     db.query(User).filter(User.id == user.id).with_for_update().one()
     populated = any(scoped(db, model, user.id).first() is not None for model in (
         Transaction, Subscription, Goal, PaycheckSession, PaycheckReceipt, LegacyPaycheckCycle, SubscriptionPayment,
-        InternalLoan, PocketMutation,
+        InternalLoan, PocketMutation, SpendingBudgetTopUp,
     ))
     from app.api.v1.endpoints.accounts import DEFAULT_ACCOUNTS
     from app.api.v1.endpoints.pockets import DEFAULT_POCKET_SPECS
@@ -377,6 +391,8 @@ def restore_backup(db: Session, user: User, data):
                 row["transaction_id"] = maps["transactions"][row["transaction_id"]]
                 if row["subscription_id"] is not None:
                     row["subscription_id"] = maps["subscriptions"][row["subscription_id"]]
+            elif name == "spending_budget_top_ups":
+                row["account_id"] = maps["accounts"][row["account_id"]]
             for owner, field, target in POCKET_FIELDS:
                 if owner == name:
                     row[field] = maps.get(target, {}).get(row[field])

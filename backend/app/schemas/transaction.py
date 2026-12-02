@@ -70,10 +70,18 @@ class SafeToSpendInfo(BaseModel):
     pocket_budget: int
     pocket_spent: int
     pocket_remaining: int
+    unbudgeted_cash: int = 0
     safe_daily: int
     pace_status: str
     ideal_pace_today: int
     burn_chart: List[CycleBurnDay]
+
+
+class SpendingBudgetTopUpRequest(BaseModel):
+    request_id: str = Field(..., min_length=36, max_length=36, pattern=r"^[0-9a-f-]+$")
+    cycle_start: dt_date
+    account: str
+    amount: int = Field(..., gt=0, le=9_000_000_000_000_000)
 
 class SalaryDistributionItem(BaseModel):
     account: str

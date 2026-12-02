@@ -20,6 +20,7 @@ const labels: Record<string, string> = {
   legacy_paycheck_cycles: "Riwayat siklus", paycheck_receipts: "Catatan gaji",
   subscription_payments: "Pembayaran tagihan", internal_loans: "Pinjaman internal",
   pocket_mutations: "Mutasi kantong",
+  spending_budget_top_ups: "Tambahan anggaran belanja",
 };
 
 export function BackupModal({ isOpen, onClose, onRestored }: {

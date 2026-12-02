@@ -27,6 +27,7 @@ interface LumaOverviewProps {
   onSignIn?: () => void;
   onAddTransaction: () => void;
   onOpenPaycheck: () => void;
+  onTopUpBudget?: () => void;
   hideBalance?: boolean;
   onToggleBalance?: () => void;
 }
@@ -37,7 +38,7 @@ export function LumaOverview({
   totalBalance, income, openingBalance = 0, expense, accountCount, safeDaily,
   pocketAccount, pocketRemaining, pocketBudget, dayOfCycle, cycleDays, daysRemaining,
   paceStatus, periodEnded, formatRupiah, loading, isGuest, error, onRetry, onSignIn,
-  onAddTransaction, onOpenPaycheck, hideBalance = false, onToggleBalance,
+  onAddTransaction, onOpenPaycheck, onTopUpBudget, hideBalance = false, onToggleBalance,
 }: LumaOverviewProps) {
   if (loading) return (
     <div className="fold-grid" aria-busy="true" aria-label="Memuat ringkasan">
@@ -147,6 +148,9 @@ export function LumaOverview({
                   <div className="fold-cycle" aria-hidden="true"><span style={{ width: `${cycleProgress}%` }} /></div>
                 </div>
               </dl>
+              {onTopUpBudget && <button type="button" className="fold-link" onClick={onTopUpBudget}>
+                <Plus size={14} aria-hidden="true" /> Tambah anggaran
+              </button>}
             </>
           )}
         </section>

@@ -15,6 +15,7 @@ from app.models.paycheck import PaycheckConfig, PaycheckBucket
 from app.services.paycheck_cycles import legacy_cycle_covers, recorded_cycle_ends, salary_distribution
 from app.models.account import Account
 from app.models.user import User
+from app.models.spending_budget import SpendingBudgetTopUp
 from app.api.deps import get_current_user
 from app.schemas.transaction import (
     MonthlySummary,
@@ -23,8 +24,9 @@ from app.schemas.transaction import (
     DailyTrendItem,
     CycleBurnDay,
     SafeToSpendInfo,
+    SpendingBudgetTopUpRequest,
 )
-from app.services.analytics import compute_safe_to_spend_metrics
+from app.services.analytics import compute_safe_to_spend_metrics, resolve_pocket_account
 from app.core.config import settings
 
 router = APIRouter()
@@ -157,6 +159,41 @@ def list_available_cycles(db: Session, user_id: int, today_wib: date) -> list[di
         current_cycle["is_current"] = True
         current_cycle["label"] += " · berjalan"
     return cycles
+
+
+@router.post("/spending-budget/top-up", response_model=SafeToSpendInfo)
+def top_up_spending_budget(
+    payload: SpendingBudgetTopUpRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    today = datetime.now(WIB).date()
+    # Transfer writes also lock the affected accounts before changing their balances.
+    account = db.query(Account).filter(
+        Account.user_id == current_user.id, Account.name == payload.account, Account.is_archived.is_(False),
+    ).with_for_update().first()
+    if not account or resolve_pocket_account(db, current_user.id) != account.name:
+        raise HTTPException(409, "Rekening belanja berubah. Muat ulang ringkasan.")
+    active_cycle = next((cycle for cycle in list_available_cycles(db, current_user.id, today) if cycle["is_current"]), None)
+    if not active_cycle or active_cycle["start"] != payload.cycle_start.isoformat():
+        raise HTTPException(409, "Siklus belanja berubah. Muat ulang ringkasan.")
+    cycle_end = date.fromisoformat(active_cycle["end"])
+    existing = db.query(SpendingBudgetTopUp).filter_by(user_id=current_user.id, request_id=payload.request_id).first()
+    metrics = compute_safe_to_spend_metrics(db, current_user.id, payload.cycle_start, cycle_end, "cycle", today)
+    if existing:
+        if (existing.account_id, existing.cycle_start, existing.amount) != (account.id, payload.cycle_start, payload.amount):
+            raise HTTPException(409, "Permintaan ini sudah digunakan. Buka kembali form untuk mengubah nominal.")
+        return metrics
+    if payload.amount > metrics.unbudgeted_cash:
+        raise HTTPException(409, "Nominal melebihi saldo di luar anggaran. Muat ulang ringkasan untuk melihat batas terbaru.")
+    db.add(SpendingBudgetTopUp(
+        user_id=current_user.id, account_id=account.id, cycle_start=payload.cycle_start,
+        amount=payload.amount, request_id=payload.request_id,
+    ))
+    db.flush()
+    metrics = compute_safe_to_spend_metrics(db, current_user.id, payload.cycle_start, cycle_end, "cycle", today)
+    db.commit()
+    return metrics
 
 
 @router.get("/periods")

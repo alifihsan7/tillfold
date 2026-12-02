@@ -6,6 +6,8 @@ import {
   ArrowRight,
 } from "@/components/icons";
 import { LumaOverview } from "@/components/LumaOverview";
+import { SpendingBudgetTopUpModal } from "@/components/SpendingBudgetTopUpModal";
+import { todayWib } from "@/lib/transactionCalendar";
 import { LumaAccountStrip } from "@/components/LumaAccountStrip";
 import { LumaRecentTransactions } from "@/components/LumaRecentTransactions";
 import type { Dashboard } from "./useFinanceDashboard";
@@ -31,14 +33,23 @@ export function OverviewView({ dash }: { dash: Dashboard }) {
     newTransactionIds,
     overviewError,
     summary,
+    selectedPeriod,
     currentUser,
     setIsAuthModalOpen,
     pocketsRefreshSignal,
     fetchData,
+    showToast,
     formatRupiah,
     overviewAccount,
     overviewPockets,
   } = dash;
+  const [topUp, setTopUp] = React.useState<{ account: string; cycleStart: string; available: number } | null>(null);
+  const budget = summary.safe_to_spend;
+  const today = todayWib();
+  const topUpOption = selectedPeriod.type === "cycle" && budget?.pocket_account &&
+    budget.cycle_start <= today && today <= budget.cycle_end && (budget.unbudgeted_cash ?? 0) > 0
+    ? { account: budget.pocket_account, cycleStart: budget.cycle_start, available: budget.unbudgeted_cash ?? 0 }
+    : null;
 
   return (
     <>
@@ -94,9 +105,20 @@ export function OverviewView({ dash }: { dash: Dashboard }) {
             onSignIn={() => setIsAuthModalOpen(true)}
             onAddTransaction={() => setIsModalOpen(true)}
             onOpenPaycheck={() => setIsPaycheckModalOpen(true)}
+            onTopUpBudget={topUpOption && !hideOverviewBalances ? () => setTopUp(topUpOption) : undefined}
             hideBalance={hideOverviewBalances}
             onToggleBalance={() => setHideOverviewBalances((hidden) => !hidden)}
           />
+          {topUp && <SpendingBudgetTopUpModal
+            {...topUp}
+            formatRupiah={formatRupiah}
+            onClose={() => setTopUp(null)}
+            onSuccess={() => {
+              setTopUp(null);
+              showToast("Anggaran belanja ditambah");
+              fetchData();
+            }}
+          />}
 
           {currentUser && !overviewError && <>
           <div className="fold-lists">

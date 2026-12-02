@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from fastapi import HTTPException
@@ -9,11 +9,14 @@ from sqlalchemy.pool import StaticPool
 from app.db.session import Base
 from app.models.account import Account
 from app.models.paycheck import PaycheckConfig
+from app.models.pocket import Pocket
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.services.analytics import compute_safe_to_spend_metrics
 from app.api.v1.endpoints.transactions import delete_transaction, execute_transfer, update_transaction
-from app.schemas.transaction import TransferCreate, TransactionUpdate
+from app.api.v1.endpoints import analytics
+from app.schemas.transaction import SpendingBudgetTopUpRequest, TransferCreate, TransactionUpdate
+from app.services.backup import export_backup, restore_backup, validate_backup
 
 START, END, TODAY = date(2026, 11, 9), date(2026, 11, 22), date(2026, 11, 15)
 
@@ -108,6 +111,44 @@ def test_paycheck_receipt_transfers_still_count(db):
     add(db, "transfer_in", 4_000_000, category="Transfer", raw="split [paycheck_receipt:7]")
     add(db, "transfer_out", 1_000_000, category="Transfer", raw="split [paycheck_receipt:7]")
     assert metrics(db).pocket_budget == 3_000_000
+
+
+def test_manual_budget_top_up_uses_only_unallocated_cash_and_is_retryable(db, monkeypatch):
+    class FixedDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 11, 15, 12, tzinfo=tz)
+
+    monkeypatch.setattr(analytics, "datetime", FixedDateTime)
+    user = db.get(User, 1)
+    add(db, "income", 250_000)
+    add(db, "transfer_in", 200_000, category="Transfer")
+    account = db.query(Account).filter_by(user_id=1, name="BCA").one()
+    db.add(Pocket(user_id=1, account_id=account.id, name="Cadangan", slug="cadangan",
+                  role="darurat", allocation_amount=50_000))
+    db.commit()
+    assert metrics(db).unbudgeted_cash == 150_000
+    original_count = db.query(Transaction).count()
+    payload = SpendingBudgetTopUpRequest(
+        account="BCA", cycle_start=START, amount=100_000,
+        request_id="00000000-0000-4000-8000-000000000001",
+    )
+    result = analytics.top_up_spending_budget(payload, user, db)
+    assert (result.pocket_budget, result.pocket_remaining, result.unbudgeted_cash) == (350_000, 350_000, 50_000)
+    assert analytics.top_up_spending_budget(payload, user, db).pocket_budget == 350_000
+    assert db.query(Transaction).count() == original_count
+    with pytest.raises(HTTPException) as exc:
+        analytics.top_up_spending_budget(payload.model_copy(update={
+            "request_id": "00000000-0000-4000-8000-000000000002", "amount": 50_001,
+        }), user, db)
+    assert exc.value.status_code == 409
+    saved = validate_backup(export_backup(db, user.id))
+    assert [row["amount"] for row in saved["spending_budget_top_ups"]] == [100_000]
+    recipient = User(username="restored", full_name="Restore", hashed_password="x", is_active=True)
+    db.add(recipient)
+    db.commit()
+    restore_backup(db, recipient, saved)
+    assert compute_safe_to_spend_metrics(db, recipient.id, START, END, "cycle", TODAY).pocket_budget == 350_000
 
 
 def test_transfers_out_exceeding_income_floor_at_zero(db):

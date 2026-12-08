@@ -242,3 +242,17 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
 @media (prefers-reduced-motion: reduce) {
   .overlay, .dialog, .toast, .menu { animation: none; }
 }
+
+.chip[data-solid="true"][aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); }
+.chip[data-solid="true"]:not([aria-pressed="true"]) { border-color: #d4d5cc; background: var(--color-surface); }
+
+.dropdown { position: relative; }
+.dropdownButton {
+  height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 14px;
+  border: 1.5px solid #d4d5cc; border-radius: var(--radius-pill); background: var(--color-surface);
+  font-size: 13px; font-weight: 600; color: var(--color-ink); white-space: nowrap;
+}
+.dropdownButton[aria-expanded="true"] { border-color: var(--color-ink); }
+.dropdownButton[data-changed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); }
+.dropdownMenu { top: 44px; left: 0; max-height: 340px; overflow-y: auto; }
+.option > span:has(> .tile) { display: flex; align-items: center; gap: 10px; }

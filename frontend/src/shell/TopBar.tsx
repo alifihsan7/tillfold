@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDismiss } from "@/ui/useDismiss";
 import type { PeriodOption } from "@/lib/period";
 import { authFetch } from "@/lib/api";
 import { Menu, MenuLink, MenuOption, RoundButton } from "@/ui";
@@ -11,18 +12,6 @@ export interface AccountAction { label: string; hint?: string; href?: string; di
 
 const recent = 3;
 
-function useDismiss(open: boolean, close: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => { if (!ref.current?.contains(event.target as Node)) close(); };
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [open, close]);
-  return ref;
-}
 
 export function PeriodMenu({ value, onChange }: { value: PeriodOption; onChange: (period: PeriodOption) => void }) {
   const [open, setOpen] = useState(false);
@@ -75,9 +64,10 @@ export function PeriodMenu({ value, onChange }: { value: PeriodOption; onChange:
   );
 }
 
-export function TopBar({ title, period, initial, accountLabel, actions, onSearch, onSignIn }: {
+export function TopBar({ title, period, action, initial, accountLabel, actions, onSearch, onSignIn }: {
   title: string;
   period?: ReactNode;
+  action?: ReactNode;
   initial?: string;
   accountLabel: string;
   actions: AccountAction[];
@@ -93,6 +83,7 @@ export function TopBar({ title, period, initial, accountLabel, actions, onSearch
         {period}
       </div>
       <div ref={ref} className={styles.tools}>
+        {action}
         {onSearch && <RoundButton label="Cari" onClick={onSearch}><Glyph name="search" weight={2.2} /></RoundButton>}
         <RoundButton label={accountLabel} variant="ink" aria-haspopup={initial ? "menu" : undefined} aria-expanded={initial ? open : undefined}
           onClick={() => initial ? setOpen(!open) : onSignIn()}>

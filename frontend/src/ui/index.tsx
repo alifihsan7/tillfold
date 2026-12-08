@@ -1,13 +1,14 @@
 "use client";
 
 import {
-  useEffect, useId, useRef,
+  useEffect, useId, useRef, useState,
   type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
 import type { CategoryItem } from "@/lib/categories";
 import { categoryTone } from "@/lib/categoryTone";
 import { faceVars, findInstitution, initials } from "@/lib/institutions";
 import { Glyph, categoryPath } from "./glyphs";
+import { useDismiss } from "./useDismiss";
 import styles from "./ui.module.css";
 
 const join = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
@@ -101,10 +102,10 @@ export function ChoiceGroup({ label, children }: { label: string; children: Reac
   );
 }
 
-export function Chip({ selected, lead, children, ...props }:
-  ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; lead?: ReactNode }) {
+export function Chip({ selected, lead, solid, children, ...props }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; lead?: ReactNode; solid?: boolean }) {
   return (
-    <button type="button" className={styles.chip} aria-pressed={selected} data-plain={!lead} {...props}>
+    <button type="button" className={styles.chip} aria-pressed={selected} data-plain={!lead} data-solid={solid} {...props}>
       {lead}{children}
     </button>
   );
@@ -170,6 +171,40 @@ export function MenuOption({ selected, hint, children, ...props }:
 
 export function MenuLink({ hint, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { hint?: ReactNode }) {
   return <a className={styles.option} {...props}><span>{children}{hint && <small>{hint}</small>}</span></a>;
+}
+
+export interface DropdownOption<T extends string> { value: T; label: string; lead?: ReactNode }
+
+export function Dropdown<T extends string>({ label, value, options, onChange, prefix, fallback, align }: {
+  label: string;
+  value: T;
+  options: DropdownOption<T>[];
+  onChange: (value: T) => void;
+  prefix?: string;
+  fallback?: T;
+  align?: "end";
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss(open, () => setOpen(false));
+  const current = options.find((option) => option.value === value);
+  return (
+    <div ref={ref} className={styles.dropdown}>
+      <button type="button" className={styles.dropdownButton} aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${current?.label ?? ""}`}
+        data-changed={fallback !== undefined && value !== fallback} onClick={() => setOpen(!open)}>
+        {prefix && `${prefix} `}{current?.label ?? label}
+        <Glyph name="chevron" size={14} weight={2.4} />
+      </button>
+      {open && (
+        <Menu role="listbox" aria-label={label} label={label} className={styles.dropdownMenu} style={align ? { left: "auto", right: 0 } : undefined}>
+          {options.map((option) => (
+            <MenuOption key={option.value} selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }}>
+              {option.lead}{option.label}
+            </MenuOption>
+          ))}
+        </Menu>
+      )}
+    </div>
+  );
 }
 
 export const uiStyles = styles;

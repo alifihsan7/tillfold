@@ -63,6 +63,7 @@
 
 .period {
   height: 36px;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -111,6 +112,8 @@
   .link span, .nav[data-collapsed="true"] .link span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .title { font-size: 24px; }
   .top { flex-wrap: nowrap; align-items: flex-start; }
+  .action { width: 44px; padding: 0; justify-content: center; }
+  .action span { display: none; }
   .titleRow { min-width: 0; gap: 10px; }
 }
 

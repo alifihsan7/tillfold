@@ -2,13 +2,14 @@
 
 import { TransactionDialog } from "@/dialogs/TransactionDialog";
 import { Overview } from "@/screens/overview/Overview";
+import { Transactions } from "@/screens/transactions/Transactions";
 import { SignInPrompt } from "@/screens/shared/SignInPrompt";
 import { Sidebar } from "@/shell/Sidebar";
 import { PeriodMenu, TopBar, type AccountAction } from "@/shell/TopBar";
 import shell from "@/shell/shell.module.css";
-import { Toast } from "@/ui";
+import { Button, Toast } from "@/ui";
+import { Glyph } from "@/ui/glyphs";
 import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
-import { TransactionsView } from "./TransactionsView";
 import { BudgetView } from "./BudgetView";
 import { PlanView } from "./PlanView";
 import { ReportsView } from "./ReportsView";
@@ -54,6 +55,11 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         <TopBar
           title={activeNav}
           period={currentUser && <PeriodMenu key={currentUser.id} value={selectedPeriod} onChange={setSelectedPeriod} />}
+          action={currentUser && activeNav !== "Ringkasan" && (
+            <Button variant="ink" size="md" aria-label="Catat transaksi" className={shell.action} onClick={() => setIsModalOpen(true)}>
+              <Glyph name="plus" size={16} weight={2.4} /><span>Catat transaksi</span>
+            </Button>
+          )}
           initial={currentUser?.full_name.charAt(0).toUpperCase()}
           accountLabel={currentUser ? `Akun ${currentUser.full_name}` : "Masuk"}
           actions={accountActions(dash)}
@@ -68,7 +74,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             <SignInPrompt page={activeNav} error={overviewError} onRetry={fetchData} />
           ) : <>
             {activeNav === "Ringkasan" && <Overview dash={dash} onAdd={() => setIsModalOpen(true)} onEdit={setTxToEdit} />}
-            {activeNav === "Transaksi" && <TransactionsView dash={dash} />}
+            {activeNav === "Transaksi" && <Transactions dash={dash} onEdit={setTxToEdit} />}
             {activeNav === "Anggaran" && <BudgetView dash={dash} />}
             {activeNav === "Rencana" && <PlanView dash={dash} />}
             {activeNav === "Laporan" && <ReportsView dash={dash} />}

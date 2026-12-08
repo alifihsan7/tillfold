@@ -1,0 +1,175 @@
+"use client";
+
+import {
+  useEffect, useId, useRef,
+  type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type FormEvent, type ReactNode,
+} from "react";
+import type { CategoryItem } from "@/lib/categories";
+import { categoryTone } from "@/lib/categoryTone";
+import { faceVars, findInstitution, initials } from "@/lib/institutions";
+import { Glyph, categoryPath } from "./glyphs";
+import styles from "./ui.module.css";
+
+const join = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
+
+type Variant = "ink" | "soft" | "white" | "ghost" | "light" | "night" | "danger";
+type Size = "sm" | "md" | "lg";
+
+export function Button({ variant = "soft", size = "lg", className, ...props }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+  return <button type="button" className={join(styles.button, className)} data-variant={variant} data-size={size} {...props} />;
+}
+
+export function ButtonLink({ variant = "soft", size = "lg", className, ...props }:
+  AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; size?: Size }) {
+  return <a className={join(styles.button, className)} data-variant={variant} data-size={size} {...props} />;
+}
+
+export function RoundButton({ label, variant = "white", size, className, ...props }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { label: string; variant?: "white" | "soft" | "ink" | "night"; size?: "sm" | "md" | "lg" }) {
+  return <button type="button" className={join(styles.round, className)} data-variant={variant} data-size={size}
+    aria-label={label} title={label} {...props} />;
+}
+
+export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error, children }: {
+  title: string;
+  subtitle?: ReactNode;
+  size?: "sm";
+  onClose: () => void;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  footer?: ReactNode;
+  error?: string;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  const ref = useRef<HTMLFormElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>("input, textarea, [aria-pressed]")?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close.current(); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      previous?.focus();
+    };
+  }, []);
+
+  return (
+    <div className={styles.overlay} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <form ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog} data-size={size}
+        onSubmit={(event) => { event.preventDefault(); onSubmit?.(event); }}>
+        <div className={styles.dialogHead}>
+          <div>
+            <h2 id={titleId} className={styles.dialogTitle}>{title}</h2>
+            {subtitle && <p className={styles.dialogSub}>{subtitle}</p>}
+          </div>
+          <RoundButton label="Tutup" variant="soft" size="lg" onClick={onClose}><Glyph name="close" size={16} weight={2.4} /></RoundButton>
+        </div>
+        {children}
+        {error && <p role="alert" className={styles.error}>{error}</p>}
+        {footer && <div className={styles.dialogFoot}>{footer}</div>}
+      </form>
+    </div>
+  );
+}
+
+export function Field({ label, size, ...props }:
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> & { label: string; size?: "lg" }) {
+  return (
+    <label className={styles.label}>{label}
+      <input className={styles.field} data-size={size} {...props} />
+    </label>
+  );
+}
+
+export function TextArea({ label, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
+  return <label className={styles.label}>{label}<textarea className={styles.field} {...props} /></label>;
+}
+
+export function ChoiceGroup({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className={styles.group}>
+      <span id={id} className={styles.groupLabel}>{label}</span>
+      <div className={styles.chips}>{children}</div>
+    </div>
+  );
+}
+
+export function Chip({ selected, lead, children, ...props }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; lead?: ReactNode }) {
+  return (
+    <button type="button" className={styles.chip} aria-pressed={selected} data-plain={!lead} {...props}>
+      {lead}{children}
+    </button>
+  );
+}
+
+export function Toggle<T extends string>({ label, value, options, onChange }: {
+  label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className={styles.toggle}>
+      {options.map((option) => (
+        <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function CategoryTile({ name, categories, size = 36, glyph }: {
+  name: string; categories: CategoryItem[]; size?: number; glyph?: string;
+}) {
+  return (
+    <span className={styles.tile} data-tone={categoryTone(name, categories)} aria-hidden="true"
+      style={{ "--tile": `${size}px` } as CSSProperties}>
+      <Glyph d={glyph ?? categoryPath(name)} size={Math.round(size * 0.45)} />
+    </span>
+  );
+}
+
+export function AccountMark({ name, type, size = 30 }: { name: string; type?: string; size?: number }) {
+  const institution = findInstitution(name, type);
+  const style = { "--mark": `${size}px`, ...faceVars(institution) } as CSSProperties;
+  if (institution.mark) return <span className={styles.mark} style={style} aria-hidden="true"><img src={institution.mark} alt="" /></span>;
+  return <span className={styles.mono} style={style} aria-hidden="true">{initials(name)}</span>;
+}
+
+export function Toast({ message }: { message: string | null }) {
+  if (!message) return null;
+  return <div role="status" className={styles.toast}>{message}</div>;
+}
+
+export function Menu({ label, className, style, children, ...rest }: {
+  label?: string; className?: string; style?: CSSProperties; children: ReactNode; role?: string; "aria-label"?: string; id?: string;
+}) {
+  return (
+    <div className={join(styles.menu, className)} style={style} {...rest}>
+      {label && <span className={styles.menuLabel}>{label}</span>}
+      {children}
+    </div>
+  );
+}
+
+export function MenuOption({ selected, hint, children, ...props }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; hint?: ReactNode }) {
+  return (
+    <button type="button" role="option" aria-selected={selected ?? false} className={styles.option} {...props}>
+      <span>{children}{hint && <small>{hint}</small>}</span>
+      <Glyph name="check" size={15} weight={2.6} className={styles.optionCheck} />
+    </button>
+  );
+}
+
+export function MenuLink({ hint, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { hint?: ReactNode }) {
+  return <a className={styles.option} {...props}><span>{children}{hint && <small>{hint}</small>}</span></a>;
+}
+
+export const uiStyles = styles;

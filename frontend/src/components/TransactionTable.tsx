@@ -13,6 +13,7 @@ export interface Transaction {
   description: string;
   raw_text?: string;
   is_internal_loan_transfer?: boolean;
+  pocket_id?: number | null;
   pocket_name?: string | null;
   date: string;
 }

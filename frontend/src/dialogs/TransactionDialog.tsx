@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Transaction } from "@/components/TransactionTable";
+import { authFetch, getPockets, type PocketItem } from "@/lib/api";
+import type { CategoryItem } from "@/lib/categories";
+import { summarizePocketCash } from "@/lib/pocketCashSummary";
+import { todayWib } from "@/lib/transactionCalendar";
+import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Field, Toggle } from "@/ui";
+import { errorText, groupDigits, parseAmount } from "./amount";
+import styles from "./dialogs.module.css";
+
+type Kind = "expense" | "income";
+export interface DialogAccount { id?: number; name: string; type?: string }
+
+function usePockets(account: DialogAccount | undefined, enabled: boolean) {
+  const [pockets, setPockets] = useState<PocketItem[]>([]);
+  useEffect(() => {
+    setPockets([]);
+    if (!enabled || account?.id == null) return;
+    const request = new AbortController();
+    getPockets(account.id, undefined, undefined, request.signal)
+      .then((data) => { if (!request.signal.aborted) setPockets(summarizePocketCash(data.pockets ?? data.items ?? []).allocatedPockets); })
+      .catch(() => undefined);
+    return () => request.abort();
+  }, [account?.id, enabled]);
+  return pockets;
+}
+
+export function TransactionDialog({ transaction, accounts, categories, defaultAccount, onClose, onSaved }: {
+  transaction?: Transaction | null;
+  accounts: DialogAccount[];
+  categories: CategoryItem[];
+  defaultAccount?: string;
+  onClose: () => void;
+  onSaved: (message: string) => void;
+}) {
+  const editing = Boolean(transaction);
+  const [kind, setKind] = useState<Kind>(transaction?.type === "income" ? "income" : "expense");
+  const [amount, setAmount] = useState(transaction ? groupDigits(transaction.amount) : "");
+  const [description, setDescription] = useState(transaction?.description ?? "");
+  const [category, setCategory] = useState(transaction?.category ?? "");
+  const [accountName, setAccountName] = useState(transaction?.account ?? defaultAccount ?? accounts[0]?.name ?? "");
+  const [pocketChoice, setPocketChoice] = useState<number | null | undefined>(transaction?.pocket_id ?? undefined);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const sending = useRef(false);
+
+  const options = categories.filter((item) => item.type === kind);
+  const account = accounts.find((item) => item.name === accountName);
+  const pockets = usePockets(account, kind === "expense");
+  const linked = options.find((item) => item.name === category)?.pocket_id;
+  const auto = pockets.some((pocket) => pocket.id === linked) ? linked! : null;
+  const pocketId = pocketChoice === undefined ? auto : pocketChoice;
+  const autoName = pockets.find((pocket) => pocket.id === auto)?.name;
+
+  useEffect(() => {
+    if (options.length && !options.some((item) => item.name === category)) setCategory(options[0].name);
+  }, [options, category]);
+
+  const hint = pocketChoice !== undefined && pocketChoice !== auto
+    ? `Dipilih manual. Kategori ${category} biasanya dari ${autoName ?? "kas bebas"}.`
+    : autoName ? `Otomatis dari kategori ${category}. Atur di Anggaran › Kantong.`
+      : `Kategori ${category} belum punya kantong di ${accountName}, jadi diambil dari kas bebas.`;
+
+  const submit = async () => {
+    const value = parseAmount(amount);
+    if (!value) return setError("Isi jumlah dulu.");
+    if (!accountName) return setError("Tambah rekening dulu di Pengaturan.");
+    if (sending.current) return;
+    sending.current = true;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await authFetch(editing ? `/api/v1/transactions/${transaction!.id}` : "/api/v1/transactions", {
+        method: editing ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: kind,
+          amount: value,
+          account: accountName,
+          category,
+          description: description.trim() || category,
+          date: transaction?.date ?? todayWib(),
+          pocket_id: kind === "expense" ? pocketId : null,
+        }),
+      });
+      if (!response.ok) throw new Error(await errorText(response, "Transaksi belum tersimpan. Coba lagi."));
+      onSaved(editing ? "Perubahan tersimpan." : "Transaksi tersimpan.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Transaksi belum tersimpan. Coba lagi.");
+    } finally {
+      sending.current = false;
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog title={editing ? "Ubah transaksi" : "Catat transaksi"} onClose={onClose} onSubmit={submit} error={error}
+      footer={<>
+        <Button onClick={onClose}>Batal</Button>
+        <Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan transaksi"}</Button>
+      </>}>
+      <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); }}
+        options={[{ value: "expense", label: "Pengeluaran" }, { value: "income", label: "Pemasukan" }]} />
+      <Field label="Jumlah (Rp)" size="lg" inputMode="numeric" placeholder="0" value={amount}
+        onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
+      <Field label="Keterangan" placeholder="Contoh: Nasi padang + es teh" value={description}
+        onChange={(event) => setDescription(event.target.value)} />
+      <ChoiceGroup label="Kategori">
+        {options.map((item) => (
+          <Chip key={item.id} selected={item.name === category} lead={<CategoryTile name={item.name} categories={categories} size={30} />}
+            onClick={() => { setCategory(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+        ))}
+      </ChoiceGroup>
+      <ChoiceGroup label="Rekening">
+        {accounts.map((item) => (
+          <Chip key={item.name} selected={item.name === accountName} lead={<AccountMark name={item.name} type={item.type} />}
+            onClick={() => { setAccountName(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+        ))}
+      </ChoiceGroup>
+      {kind === "expense" && pockets.length > 0 && (
+        <ChoiceGroup label={`Kantong ${accountName}`}>
+          {[{ id: null, name: "Kas bebas" }, ...pockets].map((pocket) => (
+            <Chip key={pocket.id ?? "free"} selected={pocketId === pocket.id}
+              onClick={() => setPocketChoice(pocket.id === auto ? undefined : pocket.id)}>
+              {pocket.name}{pocket.id === auto && <span className={styles.tag}>otomatis</span>}
+            </Chip>
+          ))}
+          <p className={styles.hint}>{hint}</p>
+        </ChoiceGroup>
+      )}
+    </Dialog>
+  );
+}

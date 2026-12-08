@@ -11,7 +11,7 @@ import { GoalItem } from "@/components/EditGoalModal";
 import type { CategoryItem } from "@/lib/categories";
 import { AccountItem } from "@/components/AccountGrid";
 import { SelectOption } from "@/components/ui/CustomSelect";
-import { PeriodOption } from "@/components/PeriodSelector";
+import type { PeriodOption } from "@/lib/period";
 import { SearchResult } from "@/components/GlobalSearchModal";
 import {
   authFetch,

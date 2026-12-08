@@ -1,25 +1,23 @@
 "use client";
 
-import { GuestView } from "@/components/GuestView";
-import { PeriodSelector } from "@/components/PeriodSelector";
-import { PageHeader, type MenuEntry } from "@/components/shell/PageHeader";
-import { SideNav } from "@/components/shell/SideNav";
-import { Plus } from "@/components/icons";
+import { TransactionDialog } from "@/dialogs/TransactionDialog";
+import { Overview } from "@/screens/overview/Overview";
+import { SignInPrompt } from "@/screens/shared/SignInPrompt";
+import { Sidebar } from "@/shell/Sidebar";
+import { PeriodMenu, TopBar, type AccountAction } from "@/shell/TopBar";
+import shell from "@/shell/shell.module.css";
+import { Toast } from "@/ui";
 import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
-import { DashboardMobileChrome } from "./DashboardMobileChrome";
-import { OverviewView } from "./OverviewView";
 import { TransactionsView } from "./TransactionsView";
 import { BudgetView } from "./BudgetView";
 import { PlanView } from "./PlanView";
 import { ReportsView } from "./ReportsView";
 import { SettingsView } from "./SettingsView";
 import { DashboardModals } from "./DashboardModals";
-import styles from "./FinanceDashboard.module.css";
 
-function accountMenu(dash: Dashboard): MenuEntry[] {
+function accountActions(dash: Dashboard): AccountAction[] {
   const {
-    currentUser, fetchData, setIsBackupModalOpen, setIsProfileModalOpen, setProfileModalTab,
-    handleSyncSheets, isSyncingSheets,
+    currentUser, fetchData, setIsBackupModalOpen, setIsProfileModalOpen, setProfileModalTab, handleSyncSheets, isSyncingSheets,
   } = dash;
   if (!currentUser) return [];
   const openProfile = (tab: "profile" | "sheets") => () => { setProfileModalTab(tab); setIsProfileModalOpen(true); };
@@ -41,58 +39,57 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
   const dash = useFinanceDashboard();
   const {
     activeNav, mainContentRef, loading, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
-    selectedPeriod, setSelectedPeriod, setIsGlobalSearchOpen, setIsModalOpen,
-    isUtilitiesMenuOpen, setIsUtilitiesMenuOpen, utilitiesMenuRef,
+    selectedPeriod, setSelectedPeriod, setIsGlobalSearchOpen, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
+    customAccounts, activeAccounts, categories, overviewAccount, fetchData, showToast, toastMessage, overviewError,
   } = dash;
-  const onOverview = activeNav === "Ringkasan";
+  const closeTransaction = () => { setIsModalOpen(false); setTxToEdit(null); };
+  const editAccounts = txToEdit && !activeAccounts.some((account) => account.name === txToEdit.account)
+    ? [...activeAccounts, ...customAccounts.filter((account) => account.name === txToEdit.account)] : activeAccounts;
 
   return (
-    <div key={currentUser?.id ?? "guest"} className={`luma-app tillfold-fold ${styles.shell}`}>
-      <SideNav active={activeNav} collapsed={sidebarCollapsed} onNavigate={navigateView} onToggle={toggleSidebar} />
+    <div key={currentUser?.id ?? "guest"} className={shell.app}>
+      <Sidebar active={activeNav} collapsed={sidebarCollapsed} onNavigate={navigateView} onToggle={toggleSidebar} />
 
-      <DashboardMobileChrome dash={dash} />
+      <main id="main-content" data-view={activeNav} ref={mainContentRef} className={shell.main}>
+        <TopBar
+          title={activeNav}
+          period={currentUser && <PeriodMenu key={currentUser.id} value={selectedPeriod} onChange={setSelectedPeriod} />}
+          initial={currentUser?.full_name.charAt(0).toUpperCase()}
+          accountLabel={currentUser ? `Akun ${currentUser.full_name}` : "Masuk"}
+          actions={accountActions(dash)}
+          onSearch={currentUser ? () => setIsGlobalSearchOpen(true) : undefined}
+          onSignIn={() => setIsAuthModalOpen(true)}
+        />
 
-      <main id="main-content" data-view={activeNav} ref={mainContentRef} className={styles.main}>
-        <div className={styles.content}>
-          <div className={styles.desktopOnly}>
-            <PageHeader
-              title={activeNav}
-              period={currentUser && (
-                <PeriodSelector key={currentUser.id} currentPeriod={selectedPeriod} onSelectPeriod={setSelectedPeriod} />
-              )}
-              action={currentUser && !onOverview && (
-                <button type="button" className={styles.action} onClick={() => setIsModalOpen(true)}>
-                  <Plus size={16} aria-hidden="true" /> Catat transaksi
-                </button>
-              )}
-              initial={currentUser?.full_name.charAt(0).toUpperCase()}
-              accountLabel={currentUser ? `Akun ${currentUser.full_name}` : "Masuk"}
-              menuOpen={isUtilitiesMenuOpen}
-              menuRef={utilitiesMenuRef}
-              menu={accountMenu(dash)}
-              onSearch={currentUser ? () => setIsGlobalSearchOpen(true) : undefined}
-              onAccount={() => currentUser ? setIsUtilitiesMenuOpen((open) => !open) : setIsAuthModalOpen(true)}
-              onCloseMenu={() => setIsUtilitiesMenuOpen(false)}
-            />
-          </div>
-
-          <div key={activeNav} className={styles.view}>
-            {onOverview && <OverviewView dash={dash} />}
-            {!currentUser && !onOverview && (
-              <GuestView page={activeNav} loading={loading} onSignIn={() => setIsAuthModalOpen(true)} />
-            )}
-            {currentUser && <>
-              {activeNav === "Transaksi" && <TransactionsView dash={dash} />}
-              {activeNav === "Anggaran" && <BudgetView dash={dash} />}
-              {activeNav === "Rencana" && <PlanView dash={dash} />}
-              {activeNav === "Laporan" && <ReportsView dash={dash} />}
-              {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
-            </>}
-          </div>
+        <div key={activeNav} className={shell.view}>
+          {!currentUser ? (
+            <SignInPrompt page={activeNav} loading={loading} onSignIn={() => setIsAuthModalOpen(true)} />
+          ) : overviewError && activeNav === "Ringkasan" ? (
+            <SignInPrompt page={activeNav} error={overviewError} onRetry={fetchData} />
+          ) : <>
+            {activeNav === "Ringkasan" && <Overview dash={dash} onAdd={() => setIsModalOpen(true)} onEdit={setTxToEdit} />}
+            {activeNav === "Transaksi" && <TransactionsView dash={dash} />}
+            {activeNav === "Anggaran" && <BudgetView dash={dash} />}
+            {activeNav === "Rencana" && <PlanView dash={dash} />}
+            {activeNav === "Laporan" && <ReportsView dash={dash} />}
+            {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
+          </>}
         </div>
       </main>
 
+      {(isModalOpen || txToEdit) && (
+        <TransactionDialog
+          key={txToEdit?.id ?? "new"}
+          transaction={txToEdit}
+          accounts={editAccounts}
+          categories={categories}
+          defaultAccount={overviewAccount?.name}
+          onClose={closeTransaction}
+          onSaved={(message) => { closeTransaction(); showToast(message); fetchData(); }}
+        />
+      )}
       <DashboardModals dash={dash} onLogout={onLogout} />
+      <Toast message={toastMessage} />
     </div>
   );
 }

@@ -3,10 +3,6 @@
 import { DateField } from "@/components/ui/DateField";
 import { todayWib } from "@/lib/transactionCalendar";
 import React from "react";
-import {
-  CheckCircle2,
-  X,
-} from "@/components/icons";
 import { BillingScheduleControl } from "@/components/BillingScheduleControl";
 import { ReconcileAccountModal } from "@/components/ReconcileAccountModal";
 import { AddGoalModal } from "@/components/AddGoalModal";
@@ -14,9 +10,7 @@ import { EditGoalModal } from "@/components/EditGoalModal";
 import { TransferModal } from "@/components/TransferModal";
 import { AddAccountModal } from "@/components/AddAccountModal";
 import { EditAccountModal } from "@/components/EditAccountModal";
-import { EditTransactionModal } from "@/components/EditTransactionModal";
 import { EditSubscriptionModal } from "@/components/EditSubscriptionModal";
-import { AddTransactionModal } from "@/components/AddTransactionModal";
 import PaycheckModal from "@/components/PaycheckModal";
 import { PayrollAccountsModal } from "@/components/PayrollAccountsModal";
 import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
@@ -41,8 +35,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
   const {
     profileModalTab,
     summary,
-    isModalOpen,
-    setIsModalOpen,
     isGlobalSearchOpen,
     setIsGlobalSearchOpen,
     globalSearchQuery,
@@ -63,8 +55,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     setIsAddAccountModalOpen,
     accountToEdit,
     setAccountToEdit,
-    toastMessage,
-    setToastMessage,
     activeAccounts,
     availableAccountNames,
     isBackupModalOpen,
@@ -77,8 +67,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     setTxToDelete,
     deleteTxError,
     setDeleteTxError,
-    txToEdit,
-    setTxToEdit,
     isAddGoalModalOpen,
     setIsAddGoalModalOpen,
     goalToEdit,
@@ -87,7 +75,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     setGoalToDelete,
     deleteLoading,
     categories,
-    dynamicTxCategoryOptions,
     subName,
     setSubName,
     subAmount,
@@ -137,14 +124,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
 
   return (
     <>
-      <AddTransactionModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={fetchData}
-        accountOptions={availableAccountOptions}
-        categories={categories}
-        defaultAccount={availableAccountNames[0] || "Rekening Utama"}
-      />
 
       <CustomModal
         isOpen={isSubModalOpen}
@@ -353,15 +332,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         loading={deleteLoading}
       />
 
-      <EditTransactionModal
-        isOpen={txToEdit !== null}
-        onClose={() => setTxToEdit(null)}
-        transaction={txToEdit}
-        onSuccess={fetchData}
-        accountOptions={txToEdit && !availableAccountOptions.some((option) => option.value === txToEdit.account)
-          ? [...availableAccountOptions, { value: txToEdit.account, label: `${txToEdit.account} (arsip)` }] : availableAccountOptions}
-        categoryOptions={dynamicTxCategoryOptions}
-      />
 
       <ConfirmModal
         isOpen={txToDelete !== null}
@@ -461,25 +431,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         />
       )}
 
-      {toastMessage && (
-        <aside
-          aria-live="polite"
-          className="luma-toast fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 border"
-        >
-          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <div className="text-xs sm:text-sm font-medium text-luma-ivory pr-2">
-            {toastMessage}
-          </div>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            aria-label="Tutup notifikasi"
-            className="text-luma-smoke hover:text-luma-ivory min-w-9 min-h-9 inline-flex items-center justify-center rounded-full transition"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </aside>
-      )}
     </>
   );
 }

@@ -32,7 +32,7 @@ export function cashFlowCeiling(days: CashFlowDay[]): number {
 }
 
 export type CashFlowGranularity = "daily" | "weekly" | "monthly";
-export interface CashFlowRange { start: string; end: string; category?: string; type: "expense" | "cash_flow"; }
+export interface CashFlowRange { start: string; end: string; category?: string; type: "expense" | "income" | "cash_flow"; }
 export interface CashFlowBucket extends CashFlowDay { endDate: string; }
 
 export function cashFlowBuckets(days: CashFlowDay[], granularity: CashFlowGranularity): CashFlowBucket[] {

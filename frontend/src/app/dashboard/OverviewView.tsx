@@ -1,53 +1,61 @@
 "use client";
 
-import React from "react";
-import {
-  CheckCircle2,
-  ArrowRight,
-} from "@/components/icons";
-import { LumaOverview } from "@/components/LumaOverview";
+import { useState } from "react";
+import { getAccountRoleBadge } from "@/components/AccountGrid";
+import { AccountStack } from "@/components/overview/AccountStack";
+import { BalanceHero } from "@/components/overview/BalanceHero";
+import { DailyLimit } from "@/components/overview/DailyLimit";
+import { PaycheckProgress } from "@/components/overview/PaycheckProgress";
+import { RecentActivity } from "@/components/overview/RecentActivity";
+import styles from "@/components/overview/overview.module.css";
 import { SpendingBudgetTopUpModal, type SpendingBudgetTopUpSnapshot } from "@/components/SpendingBudgetTopUpModal";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { categoryTone } from "@/lib/categoryTone";
 import { todayWib } from "@/lib/transactionCalendar";
-import { LumaAccountStrip } from "@/components/LumaAccountStrip";
-import { LumaRecentTransactions } from "@/components/LumaRecentTransactions";
 import type { Dashboard } from "./useFinanceDashboard";
-import { Button } from "@/components/ui/controls";
+
+const recentLimit = 7;
 
 export function OverviewView({ dash }: { dash: Dashboard }) {
   const {
-    setActiveNav,
-    setSettingsSubTab,
-    hideOverviewBalances,
-    setHideOverviewBalances,
-    setIsModalOpen,
-    setIsPaycheckModalOpen,
-    setIsTransferModalOpen,
-    setWalletTransferSource,
-    setWalletReconcileId,
-    customAccounts,
-    activeAccounts,
-    loading,
-    activePaycheckSession,
-    setTxToDelete,
-    setTxToEdit,
-    transactions,
-    newTransactionIds,
-    overviewError,
-    summary,
-    selectedPeriod,
-    currentUser,
-    setIsAuthModalOpen,
-    pocketsRefreshSignal,
-    fetchData,
-    showToast,
-    formatRupiah,
-    overviewAccount,
-    overviewPockets,
+    navigateView, setSettingsSubTab, hideOverviewBalances: hidden, setHideOverviewBalances,
+    setIsModalOpen, setIsPaycheckModalOpen, setIsTransferModalOpen, setWalletTransferSource, setWalletReconcileId,
+    customAccounts, activeAccounts, categories, loading, activePaycheckSession, setTxToDelete, setTxToEdit,
+    transactions, newTransactionIds, overviewError, summary, selectedPeriod, currentUser, setIsAuthModalOpen,
+    fetchData, showToast, formatRupiah, overviewAccount,
   } = dash;
-  const [topUp, setTopUp] = React.useState<SpendingBudgetTopUpSnapshot | null>(null);
+  const [topUp, setTopUp] = useState<SpendingBudgetTopUpSnapshot | null>(null);
+
+  if (!currentUser) return (
+    <section className={`${styles.panel} ${styles.message} motion-rise`} aria-labelledby="guest-title">
+      <h2 id="guest-title">Saldo, batas belanja, dan catatan harian</h2>
+      <p>Masuk untuk melihat saldo rekening, batas belanja harian, dan transaksimu.</p>
+      <button type="button" className={`${styles.button} ${styles.bannerAction}`} onClick={() => setIsAuthModalOpen(true)}>
+        Masuk ke akun
+      </button>
+    </section>
+  );
+
+  if (overviewError) return (
+    <section className={`${styles.panel} ${styles.message}`} role="alert">
+      <h2>Ringkasan belum dapat dimuat</h2>
+      <p>{overviewError}</p>
+      <button type="button" className={`${styles.button} ${styles.soft}`} onClick={fetchData}>Coba lagi</button>
+    </section>
+  );
+
+  if (loading) return (
+    <div className={styles.grid} aria-busy="true">
+      <span className="sr-only" role="status">Memuat saldo dan transaksimu.</span>
+      {[styles.wide, "", styles.wide, ""].map((span, index) => (
+        <div key={index} className={`${styles.panel} ${styles.skeleton} ${span}`}><Skeleton className="h-full w-full" /></div>
+      ))}
+    </div>
+  );
+
   const budget = summary.safe_to_spend;
   const today = todayWib();
-  const topUpOption = selectedPeriod.type === "cycle" && budget?.pocket_account &&
+  const topUpOption: SpendingBudgetTopUpSnapshot | null = selectedPeriod.type === "cycle" && budget?.pocket_account &&
     budget.cycle_start <= today && today <= budget.cycle_end && budget.days_remaining > 0 && (budget.unbudgeted_cash ?? 0) > 0
     ? {
         account: budget.pocket_account,
@@ -60,123 +68,99 @@ export function OverviewView({ dash }: { dash: Dashboard }) {
       }
     : null;
 
+  const accounts = (summary.accounts ?? []).map((entry) => {
+    const match = customAccounts.find((account) => account.name.toLowerCase() === entry.account.toLowerCase());
+    return {
+      id: match?.is_archived ? undefined : match?.id,
+      name: entry.account,
+      balance: entry.balance,
+      type: match?.type,
+      role: getAccountRoleBadge(match?.type).label,
+    };
+  });
+
+  const openAccounts = () => {
+    setSettingsSubTab("rekening");
+    navigateView("Pengaturan");
+  };
+
   return (
-    <>
-        <div className="fold-page animate-fadeIn">
-          {activePaycheckSession && activePaycheckSession.status === "in_progress" && (
-            <div className="luma-glass !rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <CheckCircle2 className="w-5 h-5 shrink-0 text-luma-secondary" aria-hidden="true" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-sm text-luma-ivory">
-                      Distribusi gajian sedang berjalan
-                    </span>
-                    <span className="ui-badge">
-                      {activePaycheckSession.completed_steps} dari {activePaycheckSession.total_steps} selesai
-                    </span>
-                  </div>
-                  <p className="text-xs text-luma-smoke truncate mt-0.5">
-                    Total Rp {activePaycheckSession.total_amount.toLocaleString("id-ID")} · Lanjutkan checklist transfer
-                  </p>
-                </div>
-              </div>
-              <Button variant="primary"
-                onClick={() => setIsPaycheckModalOpen(true)} className="shrink-0 self-end sm:self-center"
-              >
-                <span>Lanjutkan checklist</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            </div>
-          )}
+    <div className={styles.page}>
+      {activePaycheckSession?.status === "in_progress" && (
+        <PaycheckProgress
+          completed={activePaycheckSession.completed_steps}
+          total={activePaycheckSession.total_steps}
+          amount={formatRupiah(activePaycheckSession.total_amount)}
+          onContinue={() => setIsPaycheckModalOpen(true)}
+        />
+      )}
 
-          <LumaOverview
-            totalBalance={summary.total_balance ?? (summary.income - summary.expense)}
-            income={summary.income}
-            openingBalance={summary.opening_balance ?? 0}
-            expense={summary.expense}
-            accountCount={summary.accounts?.length ?? 0}
-            safeDaily={summary.safe_to_spend?.safe_daily ?? 0}
-            pocketAccount={summary.safe_to_spend?.pocket_account || "Belanja"}
-            pocketRemaining={summary.safe_to_spend?.pocket_remaining || 0}
-            pocketBudget={summary.safe_to_spend?.pocket_budget ?? null}
-            dayOfCycle={summary.safe_to_spend?.day_of_cycle || 1}
-            cycleDays={summary.safe_to_spend?.cycle_days || 14}
-            daysRemaining={summary.safe_to_spend?.days_remaining || 0}
-            paceStatus={summary.safe_to_spend?.pace_status || "on_track"}
-            periodEnded={(summary.safe_to_spend?.days_remaining ?? 1) === 0}
-            formatRupiah={formatRupiah}
-            loading={loading}
-            isGuest={!currentUser}
-            error={overviewError}
-            onRetry={fetchData}
-            onSignIn={() => setIsAuthModalOpen(true)}
-            onAddTransaction={() => setIsModalOpen(true)}
-            onOpenPaycheck={() => setIsPaycheckModalOpen(true)}
-            onTopUpBudget={topUpOption && !hideOverviewBalances ? () => setTopUp(topUpOption) : undefined}
-            hideBalance={hideOverviewBalances}
-            onToggleBalance={() => setHideOverviewBalances((hidden) => !hidden)}
-          />
-          {topUp && <SpendingBudgetTopUpModal
-            {...topUp}
-            formatRupiah={formatRupiah}
-            onClose={() => setTopUp(null)}
-            onSuccess={() => {
-              setTopUp(null);
-              showToast("Anggaran belanja ditambah");
-              fetchData();
-            }}
-          />}
+      <div className={styles.grid}>
+        <BalanceHero
+          total={summary.total_balance ?? summary.income - summary.expense}
+          income={summary.income}
+          expense={summary.expense}
+          openingBalance={summary.opening_balance ?? 0}
+          accountCount={accounts.length}
+          hidden={hidden}
+          formatRupiah={formatRupiah}
+          onToggleHidden={() => setHideOverviewBalances((value) => !value)}
+          onAddTransaction={() => setIsModalOpen(true)}
+          onRecordIncome={() => setIsPaycheckModalOpen(true)}
+        />
+        <DailyLimit
+          data={budget?.pocket_account && budget.pocket_budget != null ? {
+            perDay: budget.safe_daily,
+            remaining: budget.pocket_remaining,
+            budget: budget.pocket_budget,
+            accountName: budget.pocket_account,
+            dayOfCycle: budget.day_of_cycle,
+            cycleDays: budget.cycle_days ?? budget.day_of_cycle,
+            daysRemaining: budget.days_remaining,
+            overPace: budget.pace_status === "warning",
+          } : null}
+          hidden={hidden}
+          formatRupiah={formatRupiah}
+          onTopUp={topUpOption && !hidden ? () => setTopUp(topUpOption) : undefined}
+          onSetup={() => setIsPaycheckModalOpen(true)}
+        />
+        <RecentActivity
+          transactions={transactions.slice(0, recentLimit)}
+          newIds={newTransactionIds}
+          hidden={hidden}
+          toneOf={(category) => categoryTone(category, categories)}
+          formatRupiah={formatRupiah}
+          onOpenAll={() => navigateView("Transaksi")}
+          onAdd={() => setIsModalOpen(true)}
+          onEdit={setTxToEdit}
+          onDelete={setTxToDelete}
+        />
+        <AccountStack
+          accounts={accounts}
+          featuredName={overviewAccount?.name ?? budget?.pocket_account}
+          hidden={hidden}
+          formatRupiah={formatRupiah}
+          onManage={openAccounts}
+          onReconcile={setWalletReconcileId}
+          onTransfer={activeAccounts.length > 1 ? (name) => {
+            setWalletTransferSource(name);
+            setIsTransferModalOpen(true);
+          } : undefined}
+        />
+      </div>
 
-          {currentUser && !overviewError && <>
-          <div className="fold-lists">
-          <LumaRecentTransactions
-            transactions={transactions.slice(0, Math.min(10, Math.max(5, (summary.accounts?.length ?? 0) + 1 + (overviewPockets.length > 0 ? 1 : 0))))}
-            newTransactionIds={newTransactionIds}
-            totalCount={transactions.length}
-            formatRupiah={formatRupiah}
-            loading={loading}
-            onOpenLedger={() => {
-              setActiveNav("Transaksi");
-              window.location.hash = "#/transactions";
-            }}
-            onAddTransaction={() => setIsModalOpen(true)}
-            onEdit={(tx) => setTxToEdit(tx)}
-            onDelete={(tx) => setTxToDelete(tx)}
-          />
-          <LumaAccountStrip
-            hideBalance={hideOverviewBalances}
-            featuredName={overviewAccount?.name}
-            featuredPockets={overviewPockets}
-            cycleStart={summary.start_date}
-            cycleEnd={summary.end_date}
-            refreshSignal={pocketsRefreshSignal}
-            accounts={(summary.accounts || []).map((a) => {
-              const found = customAccounts.find((c) => c.name.toLowerCase() === a.account.toLowerCase());
-              return {
-                id: found?.is_archived ? undefined : found?.id,
-                name: a.account,
-                balance: a.balance,
-                type: found?.type,
-              };
-            })}
-            formatRupiah={formatRupiah}
-            loading={loading}
-            onReconcile={setWalletReconcileId}
-            onTransfer={activeAccounts.length > 1 ? (name) => {
-              setWalletTransferSource(name);
-              setIsTransferModalOpen(true);
-            } : undefined}
-            onOpenAccounts={() => {
-              setActiveNav("Pengaturan");
-              setSettingsSubTab("rekening");
-              window.location.hash = "#/settings";
-            }}
-          />
-
-          </div>
-          </>}
-        </div>
-    </>
+      {topUp && (
+        <SpendingBudgetTopUpModal
+          {...topUp}
+          formatRupiah={formatRupiah}
+          onClose={() => setTopUp(null)}
+          onSuccess={() => {
+            setTopUp(null);
+            showToast("Anggaran belanja ditambah");
+            fetchData();
+          }}
+        />
+      )}
+    </div>
   );
 }

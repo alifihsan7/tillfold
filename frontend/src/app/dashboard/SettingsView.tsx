@@ -17,7 +17,7 @@ import {
 import { ReceiptRadarSettings } from "@/components/ReceiptRadarSettings";
 import { AccountGrid } from "@/components/AccountGrid";
 import { CategoryGrid } from "@/components/CategoryGrid";
-import { AccountPockets } from "@/components/AccountPockets";
+import { PocketBoard } from "@/components/budget/PocketBoard";
 import type { Dashboard } from "./useFinanceDashboard";
 import { Button, SegmentedControl } from "@/components/ui/controls";
 
@@ -126,14 +126,16 @@ export function SettingsView({ dash }: { dash: Dashboard }) {
 
           {settingsSubTab === "kantong" && (
             <div className="space-y-4 animate-fadeIn">
-              <AccountPockets
+              <PocketBoard
                 cycleStart={summary.start_date}
                 cycleEnd={summary.end_date}
                 accounts={activeAccounts}
+                categories={categories}
                 formatRupiah={formatRupiah}
                 refreshSignal={pocketsRefreshSignal}
                 onToast={showToast}
                 onDataLoaded={setPocketsData}
+                onCategoriesChanged={fetchData}
               />
             </div>
           )}

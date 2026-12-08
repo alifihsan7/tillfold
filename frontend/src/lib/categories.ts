@@ -4,5 +4,6 @@ export interface CategoryItem {
   type: string; // "expense" | "income"
   color: string;
   icon?: string | null;
+  pocket_id?: number | null;
   created_at?: string;
 }

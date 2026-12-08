@@ -41,38 +41,6 @@ export interface MonthlySummary {
   };
 }
 
-export const TX_ACCOUNT_OPTIONS = [
-  { value: "Rekening Utama", label: "Rekening Utama (Operasional)", color: "bg-blue-500", description: "Pos belanja harian & saku" },
-  { value: "Rekening Tagihan", label: "Rekening Tagihan (Subs & Bills)", color: "bg-purple-500", description: "Pos langganan rutin" },
-  { value: "Investasi", label: "Investasi (Portofolio)", color: "bg-teal-500", description: "Portofolio tabungan investasi" },
-  { value: "Dana Darurat", label: "Dana darurat (Cadangan Likuid)", color: "bg-cyan-500", description: "Pos cadangan dana darurat" },
-  { value: "Cash", label: "Cash (Uang Tunai)", color: "bg-amber-500", description: "Uang tunai fisik" },
-];
-
-export const TX_CATEGORY_OPTIONS = [
-  { value: "Makanan & Minuman", label: "Makanan & Minuman" },
-  { value: "Jajan / Ngopi", label: "Jajan / Ngopi" },
-  { value: "Laundry", label: "Laundry" },
-  { value: "Galon / Air", label: "Galon / Air" },
-  { value: "Pendidikan & Tools", label: "Pendidikan & Tools" },
-  { value: "Perawatan Diri", label: "Perawatan Diri" },
-  { value: "Social & Hiburan", label: "Social & Hiburan" },
-  { value: "Kesehatan & Gym", label: "Kesehatan & Gym" },
-  { value: "Langganan & Servis", label: "Langganan & Servis" },
-  { value: "Keluarga & Sosial", label: "Keluarga & Sosial" },
-  { value: "Dana Darurat", label: "Dana darurat" },
-  { value: "Lainnya", label: "Lainnya" },
-];
-
-export const SUB_CATEGORY_OPTIONS = [
-  { value: "Produktivitas & AI", label: "Produktivitas & AI" },
-  { value: "Hiburan / Streaming", label: "Hiburan / Streaming" },
-  { value: "Cloud Backup", label: "Cloud Backup" },
-  { value: "Gym & Fitness", label: "Gym & Fitness" },
-  { value: "Tagihan Utilitas", label: "Tagihan Utilitas" },
-  { value: "Lainnya", label: "Lainnya" },
-];
-
 export const NAV_SLUGS: Record<string, string> = {
   "Ringkasan": "#/overview",
   "Transaksi": "#/transactions",

@@ -28,8 +28,6 @@ import { DashboardLoadError, loadDashboardData } from "@/lib/dashboardData";
 import { getCategoryColorDef } from "@/lib/categoryColors";
 import {
   MonthlySummary,
-  TX_ACCOUNT_OPTIONS,
-  TX_CATEGORY_OPTIONS,
   NAV_SLUGS,
   SLUG_TO_NAV,
 } from "./dashboardModel";
@@ -157,7 +155,7 @@ export function useFinanceDashboard() {
         };
       });
     }
-    return TX_CATEGORY_OPTIONS;
+    return [];
   }, [categories]);
 
   const [subName, setSubName] = useState("");
@@ -689,20 +687,14 @@ export function useFinanceDashboard() {
         label: ca.name,
       }));
     }
-    return TX_ACCOUNT_OPTIONS.map(({ value }) => ({ value, label: value }));
+    return [];
   }, [activeAccounts]);
 
   const allAccountTabs = useMemo(() => {
     const tabs = [{ id: "all", label: "Semua" }];
-    if (customAccounts.length > 0) {
-      customAccounts.forEach((ca) => {
-        tabs.push({ id: ca.name, label: ca.is_archived ? `${ca.name} (arsip)` : ca.name });
-      });
-    } else {
-      TX_ACCOUNT_OPTIONS.forEach((opt) => {
-        tabs.push({ id: opt.value, label: opt.value });
-      });
-    }
+    customAccounts.forEach((ca) => {
+      tabs.push({ id: ca.name, label: ca.is_archived ? `${ca.name} (arsip)` : ca.name });
+    });
     return tabs;
   }, [customAccounts]);
 

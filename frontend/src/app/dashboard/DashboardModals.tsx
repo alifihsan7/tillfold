@@ -33,9 +33,6 @@ import {
   getAuthToken,
   setStoredUser,
 } from "@/lib/api";
-import {
-  SUB_CATEGORY_OPTIONS,
-} from "./dashboardModel";
 import type { Dashboard } from "./useFinanceDashboard";
 import { Button } from "@/components/ui/controls";
 
@@ -134,6 +131,9 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     handleConfirmDeleteTransaction,
     handleConfirmDeleteGoal,
   } = dash;
+  const billCategoryOptions = categories.filter((item) => item.type === "expense").map(({ name }) => ({ value: name, label: name }));
+  const withCurrent = (options: { value: string; label: string }[], value: string) =>
+    value && !options.some((option) => option.value === value) ? [...options, { value, label: value }] : options;
 
   return (
     <>
@@ -232,7 +232,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
               <CustomSelect
                 value={subCategory}
                 onChange={setSubCategory}
-                options={SUB_CATEGORY_OPTIONS}
+                options={withCurrent(billCategoryOptions, subCategory)}
               />
             </div>
             <div>
@@ -381,7 +381,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         subscription={subToEdit}
         onSuccess={fetchData}
         accountOptions={billAccountOptions}
-        categoryOptions={SUB_CATEGORY_OPTIONS}
+        categoryOptions={billCategoryOptions}
       />
 
       <AddGoalModal

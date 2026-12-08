@@ -18,7 +18,6 @@ import { ReceiptRadarSettings } from "@/components/ReceiptRadarSettings";
 import { AccountGrid } from "@/components/AccountGrid";
 import { CategoryGrid } from "@/components/CategoryGrid";
 import { AccountPockets } from "@/components/AccountPockets";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import type { Dashboard } from "./useFinanceDashboard";
 import { Button, SegmentedControl } from "@/components/ui/controls";
 
@@ -202,23 +201,6 @@ export function SettingsView({ dash }: { dash: Dashboard }) {
                         Masuk / daftar
                       </button>
                     )}
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <h3 className="ai7-type-card text-luma-ivory tracking-tight">
-                    Preferensi antarmuka
-                  </h3>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl luma-inset">
-                    <div>
-                      <div className="text-xs font-semibold text-luma-ivory">Tema tampilan</div>
-                      <div className="text-xs text-luma-smoke mt-0.5">
-                        Pilih tampilan gelap, terang, atau ikuti tema perangkat.
-                      </div>
-                    </div>
-                    <div className="shrink-0">
-                      <ThemeToggle />
-                    </div>
                   </div>
                 </div>
 

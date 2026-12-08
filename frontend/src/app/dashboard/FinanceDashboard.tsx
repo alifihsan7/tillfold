@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
 import { GuestView } from "@/components/GuestView";
-import { useFinanceDashboard } from "./useFinanceDashboard";
-import { DashboardSidebar } from "./DashboardSidebar";
+import { PeriodSelector } from "@/components/PeriodSelector";
+import { PageHeader, type MenuEntry } from "@/components/shell/PageHeader";
+import { SideNav } from "@/components/shell/SideNav";
+import { Plus } from "@/components/icons";
+import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
 import { DashboardMobileChrome } from "./DashboardMobileChrome";
-import { DashboardTopbar } from "./DashboardTopbar";
 import { OverviewView } from "./OverviewView";
 import { TransactionsView } from "./TransactionsView";
 import { BudgetView } from "./BudgetView";
@@ -13,57 +14,81 @@ import { PlanView } from "./PlanView";
 import { ReportsView } from "./ReportsView";
 import { SettingsView } from "./SettingsView";
 import { DashboardModals } from "./DashboardModals";
+import styles from "./FinanceDashboard.module.css";
+
+function accountMenu(dash: Dashboard): MenuEntry[] {
+  const {
+    currentUser, fetchData, setIsBackupModalOpen, setIsProfileModalOpen, setProfileModalTab,
+    handleSyncSheets, isSyncingSheets,
+  } = dash;
+  if (!currentUser) return [];
+  const openProfile = (tab: "profile" | "sheets") => () => { setProfileModalTab(tab); setIsProfileModalOpen(true); };
+  const sheetId = currentUser.google_spreadsheet_id;
+  return [
+    { label: currentUser.full_name, hint: `@${currentUser.username}`, onSelect: openProfile("profile") },
+    { label: "Muat ulang data", hint: "Saldo dan transaksi terkini", onSelect: fetchData },
+    { label: "Backup & restore", onSelect: () => setIsBackupModalOpen(true) },
+    ...(sheetId ? [
+      { label: isSyncingSheets ? "Menyinkronkan…" : "Sinkronkan Google Sheets", disabled: isSyncingSheets, onSelect: handleSyncSheets },
+      { label: "Buka spreadsheet", href: `https://docs.google.com/spreadsheets/d/${sheetId}` },
+    ] : [
+      { label: "Tautkan Google Sheets", onSelect: openProfile("sheets") },
+    ]),
+  ];
+}
+
 export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }) {
   const dash = useFinanceDashboard();
   const {
-    activeNav,
-    mainContentRef,
-    loading,
-    currentUser,
-    setIsAuthModalOpen,
+    activeNav, mainContentRef, loading, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
+    selectedPeriod, setSelectedPeriod, setIsGlobalSearchOpen, setIsModalOpen,
+    isUtilitiesMenuOpen, setIsUtilitiesMenuOpen, utilitiesMenuRef,
   } = dash;
+  const onOverview = activeNav === "Ringkasan";
 
   return (
-    <div key={currentUser?.id ?? "guest"} className="luma-app tillfold-fold bg-luma-charcoal text-luma-ivory flex flex-col md:flex-row antialiased font-sans overflow-hidden">
-      <DashboardSidebar dash={dash} />
+    <div key={currentUser?.id ?? "guest"} className={`luma-app tillfold-fold ${styles.shell}`}>
+      <SideNav active={activeNav} collapsed={sidebarCollapsed} onNavigate={navigateView} onToggle={toggleSidebar} />
 
       <DashboardMobileChrome dash={dash} />
 
-      <main id="main-content" data-view={activeNav} ref={mainContentRef} className="luma-main flex-1 overflow-y-auto w-full">
-        <DashboardTopbar dash={dash} />
-
-        <div className="luma-page-content fold-content p-3.5 sm:p-5 md:p-6 lg:p-8 xl:p-10 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] md:pb-10 max-w-7xl 2xl:max-w-[1600px] mx-auto w-full space-y-6 sm:space-y-8">
-          <div key={activeNav} className="fold-heading fold-page-title animate-fadeIn">
-            <h1 className="ai7-type-page tracking-tight text-luma-ivory">
-              {activeNav}
-            </h1>
-            <p className="text-sm text-luma-smoke mt-1 tabular-nums">
-              {activeNav === "Ringkasan" && "Saldo kas dan batas belanja harian."}
-              {activeNav === "Transaksi" && "Cari dan filter riwayat transaksi."}
-              {activeNav === "Anggaran" && "Atur batas belanja dan alokasi pemasukan."}
-              {activeNav === "Rencana" && "Target tabungan dan tagihan rutin."}
-              {activeNav === "Laporan" && "Arus kas, kategori pengeluaran, dan laju belanja."}
-              {activeNav === "Pengaturan" && "Rekening, kantong, kategori, tema, dan profil."}
-            </p>
+      <main id="main-content" data-view={activeNav} ref={mainContentRef} className={styles.main}>
+        <div className={styles.content}>
+          <div className={styles.desktopOnly}>
+            <PageHeader
+              title={activeNav}
+              period={currentUser && (
+                <PeriodSelector key={currentUser.id} currentPeriod={selectedPeriod} onSelectPeriod={setSelectedPeriod} />
+              )}
+              action={currentUser && !onOverview && (
+                <button type="button" className={styles.action} onClick={() => setIsModalOpen(true)}>
+                  <Plus size={16} aria-hidden="true" /> Catat transaksi
+                </button>
+              )}
+              initial={currentUser?.full_name.charAt(0).toUpperCase()}
+              accountLabel={currentUser ? `Akun ${currentUser.full_name}` : "Masuk"}
+              menuOpen={isUtilitiesMenuOpen}
+              menuRef={utilitiesMenuRef}
+              menu={accountMenu(dash)}
+              onSearch={currentUser ? () => setIsGlobalSearchOpen(true) : undefined}
+              onAccount={() => currentUser ? setIsUtilitiesMenuOpen((open) => !open) : setIsAuthModalOpen(true)}
+              onCloseMenu={() => setIsUtilitiesMenuOpen(false)}
+            />
           </div>
 
-        {activeNav === "Ringkasan" && <OverviewView dash={dash} />}
-
-        {!currentUser && activeNav !== "Ringkasan" && (
-          <GuestView page={activeNav} loading={loading} onSignIn={() => setIsAuthModalOpen(true)} />
-        )}
-
-        {currentUser && <>
-        {activeNav === "Transaksi" && <TransactionsView dash={dash} />}
-
-        {activeNav === "Anggaran" && <BudgetView dash={dash} />}
-
-        {activeNav === "Rencana" && <PlanView dash={dash} />}
-
-        {activeNav === "Laporan" && <ReportsView dash={dash} />}
-
-        {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
-        </>}
+          <div key={activeNav} className={styles.view}>
+            {onOverview && <OverviewView dash={dash} />}
+            {!currentUser && !onOverview && (
+              <GuestView page={activeNav} loading={loading} onSignIn={() => setIsAuthModalOpen(true)} />
+            )}
+            {currentUser && <>
+              {activeNav === "Transaksi" && <TransactionsView dash={dash} />}
+              {activeNav === "Anggaran" && <BudgetView dash={dash} />}
+              {activeNav === "Rencana" && <PlanView dash={dash} />}
+              {activeNav === "Laporan" && <ReportsView dash={dash} />}
+              {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
+            </>}
+          </div>
         </div>
       </main>
 

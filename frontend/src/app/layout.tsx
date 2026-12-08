@@ -3,8 +3,9 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./fold2.css";
 import "./hierarchy.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import { CHROME_COLOR, DEFAULT_THEME, THEME_STORAGE_KEY } from "@/lib/themeDefaults";
+import "./tokens.css";
+import { ChromeColor } from "@/components/ChromeColor";
+import { CHROME_COLOR } from "@/lib/themeDefaults";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -29,7 +30,7 @@ const jakartaSans = localFont({
 });
 
 export const viewport: Viewport = {
-  themeColor: CHROME_COLOR[DEFAULT_THEME],
+  themeColor: CHROME_COLOR,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -64,36 +65,18 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} ${jakartaSans.variable} ${DEFAULT_THEME}`}
-      data-theme={DEFAULT_THEME}
-      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${jakartaSans.variable} light`}
+      data-theme="light"
+      style={{ colorScheme: "light" }}
     >
       <head>
         <script src="https://telegram.org/js/telegram-web-app.js" async />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function() {
-              try {
-                var saved = localStorage.getItem('${THEME_STORAGE_KEY}');
-                var dark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                var theme = dark ? 'dark' : '${DEFAULT_THEME}';
-                var root = document.documentElement;
-                root.classList.toggle('light', !dark);
-                root.classList.toggle('dark', dark);
-                root.dataset.theme = theme;
-                root.style.colorScheme = theme;
-                var themeColor = document.querySelector('meta[name="theme-color"]');
-                if (themeColor) themeColor.content = dark ? '${CHROME_COLOR.dark}' : '${CHROME_COLOR[DEFAULT_THEME]}';
-              } catch (e) {}
-            })();`,
-          }}
-        />
       </head>
       <body className="bg-luma-charcoal text-luma-ivory font-sans antialiased min-h-screen">
         <a className="luma-skip-link" href="#main-content">Langsung ke isi</a>
-        <ThemeProvider>
+        <ChromeColor>
           {children}
-        </ThemeProvider>
+        </ChromeColor>
       </body>
     </html>
   );

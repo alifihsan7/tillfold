@@ -43,12 +43,10 @@ export function useFinanceDashboard() {
   const [copiedSettingsEmail, setCopiedSettingsEmail] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [hideOverviewBalances, setHideOverviewBalances] = useState(false);
-  const [sidebarMotion, setSidebarMotion] = useState(false);
   useEffect(() => {
     setSidebarCollapsed(localStorage.getItem("ai7_sidebar_collapsed") === "true");
   }, []);
   const toggleSidebar = () => {
-    setSidebarMotion(true);
     setSidebarCollapsed((collapsed) => {
       const next = !collapsed;
       localStorage.setItem("ai7_sidebar_collapsed", String(next));
@@ -887,7 +885,6 @@ export function useFinanceDashboard() {
     sidebarCollapsed,
     hideOverviewBalances,
     setHideOverviewBalances,
-    sidebarMotion,
     toggleSidebar,
     mainContentRef,
     isModalOpen,

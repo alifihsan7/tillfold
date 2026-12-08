@@ -18,7 +18,6 @@ import {
   Settings,
   WalletCards,
 } from "@/components/icons";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/controls";
 import type { Dashboard } from "./useFinanceDashboard";
 
@@ -66,7 +65,6 @@ export function DashboardMobileChrome({ dash }: { dash: Dashboard }) {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-luma-secondary" : ""}`} />
           </button>
-          <ThemeToggle size="sm" />
           <button
             onClick={() => setIsPaycheckModalOpen(true)}
             title="Gajian masuk"
@@ -120,8 +118,7 @@ export function DashboardMobileChrome({ dash }: { dash: Dashboard }) {
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <ThemeToggle size="sm" />
-                  <button
+                          <button
                     onClick={() => setIsMobileDrawerOpen(false)}
                     aria-label="Tutup menu navigasi"
                     className="luma-touch min-w-[44px] inline-flex items-center justify-center rounded-full text-luma-smoke hover:text-luma-ivory hover:bg-white/[0.06] transition cursor-pointer"

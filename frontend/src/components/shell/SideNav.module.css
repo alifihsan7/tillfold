@@ -1,0 +1,92 @@
+.nav {
+  display: none;
+  flex: none;
+  width: 220px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 12px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  overflow: hidden auto;
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+@media (min-width: 768px) {
+  .nav { display: flex; }
+}
+
+.nav[data-collapsed="true"] { width: 76px; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 18px 10px;
+}
+
+.nav[data-collapsed="true"] .brand {
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 18px;
+}
+
+.wordmark {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.toggle {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-control);
+  color: var(--color-ink);
+  transition: background var(--duration-fast) ease;
+}
+
+.toggle:hover { background: var(--color-control-hover); }
+
+.nav[data-collapsed="true"] .toggle { margin-left: 0; }
+.nav[data-collapsed="true"] .wordmark,
+.nav[data-collapsed="true"] .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.list { display: flex; flex-direction: column; gap: 4px; }
+
+.link {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+
+.nav[data-collapsed="true"] .link {
+  width: 48px;
+  height: 48px;
+  align-self: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.link:hover { background: var(--color-inset); }
+.link:active { transform: scale(0.97); }
+
+.link[aria-current="page"] {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}

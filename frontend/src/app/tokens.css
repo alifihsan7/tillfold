@@ -1,0 +1,91 @@
+:root {
+  --color-canvas: #eeeee8;
+  --color-surface: #ffffff;
+  --color-inset: #f4f4f0;
+  --color-control: #eeeee8;
+  --color-control-hover: #e4e5df;
+  --color-sunken: #e4e5df;
+  --color-line: #e4e5df;
+  --color-ink: #0e0f0c;
+  --color-ink-soft: #33362e;
+  --color-muted: #5c6054;
+  --color-on-ink: #ffffff;
+  --color-positive: #147a46;
+  --color-positive-soft: #ddefe3;
+  --color-negative: #b3352e;
+  --color-negative-soft: #fbe3df;
+  --color-warning: #9a3412;
+  --color-focus: #2d5ad6;
+
+  --color-night: #15181d;
+  --color-night-raised: #2a2f37;
+  --color-night-fold: #3f4650;
+  --color-night-text: #f3f5f7;
+  --color-night-muted: #c5ccd5;
+  --color-night-faint: #aab2bd;
+  --color-night-income: #b9dfc9;
+  --color-night-expense: #ff9e96;
+
+  --color-calm: #ffffff;
+  --color-calm-inset: #f4f4f0;
+  --color-calm-track: #e4e5df;
+  --color-calm-arc: #1f7a4a;
+  --color-calm-text: #1f6b40;
+  --color-alert: #f6cdbe;
+  --color-alert-inset: #faddd2;
+  --color-alert-track: #e9ad97;
+  --color-alert-arc: #b4441f;
+
+  --radius-panel: 28px;
+  --radius-inset: 18px;
+  --radius-row: 14px;
+  --radius-pill: 999px;
+  --fold-size: 72px;
+
+  --shadow-float: 0 12px 32px rgb(14 15 12 / 0.16);
+  --shadow-sheet: 0 6px 14px rgb(14 15 12 / 0.08);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 720ms;
+  --stagger: 60ms;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes draw-arc {
+  from { stroke-dasharray: 0 100; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.motion-rise {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--order, 0) * var(--stagger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-rise { animation: none; }
+}
+
+[data-tone] { --tone-bg: var(--color-control); --tone-fg: var(--color-ink-soft); }
+[data-tone="amberGold"] { --tone-bg: #fce3cc; --tone-fg: #9a4a0b; }
+[data-tone="cyanHub"] { --tone-bg: #dce9f7; --tone-fg: #1f5a96; }
+[data-tone="teal"] { --tone-bg: #d6eff4; --tone-fg: #0e6378; }
+[data-tone="purpleLock"] { --tone-bg: #e6e0f7; --tone-fg: #4e3a99; }
+[data-tone="coralFall"] { --tone-bg: #fbe3df; --tone-fg: #b3352e; }
+[data-tone="mintRise"] { --tone-bg: #ddefe3; --tone-fg: #147a46; }
+[data-tone="pink"] { --tone-bg: #f6dde8; --tone-fg: #93305e; }

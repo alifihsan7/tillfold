@@ -678,3 +678,10 @@ def test_manual_salary_distribution_uses_receipts_not_configured_percentages(led
     assert empty.status_code == 201
     assert empty.json()["allocations"] == []
     assert report()["salary_distribution"][0] == {"account": "Bank", "amount": 1685, "pending": 0}
+
+
+def test_history_counts_each_transfer_once_across_accounts(ledger):
+    client, _ = ledger
+    assert client.post("/transactions/transfer", json={"from_account": "Bank", "to_account": "Cash", "amount": 200000}).status_code == 200
+    assert client.get("/transactions/history").json()["transfer"] == 200000
+    assert client.get("/transactions/history", params={"account": "Cash"}).json()["transfer"] == 200000

@@ -116,18 +116,21 @@ def transaction_history(
     query = filtered_transactions(db, current_user.id, start_date=str(start_date) if start_date else None,
                                   end_date=str(end_date) if end_date else None, category=category,
                                   account=account, type=type, search=search)
-    count, income, opening, expense = query.with_entities(
+    # Across all accounts each transfer is a pair, so count only the outgoing half.
+    moved_types = ("transfer_in", "transfer_out") if account else ("transfer_out",)
+    count, income, opening, expense, moved = query.with_entities(
         func.count(Transaction.id),
         func.coalesce(func.sum(case((is_earned_income(), Transaction.amount), else_=0)), 0),
         func.coalesce(func.sum(case((is_opening_balance(), Transaction.amount), else_=0)), 0),
         func.coalesce(func.sum(case((Transaction.type == "expense", Transaction.amount), else_=0)), 0),
+        func.coalesce(func.sum(case((Transaction.type.in_(moved_types), Transaction.amount), else_=0)), 0),
     ).one()
     column = Transaction.amount if sort.startswith("amount") else Transaction.date
     order = column.asc() if sort.endswith("asc") else column.desc()
     items = query.order_by(order, Transaction.id.desc()).offset(skip).limit(limit).all()
     return {"items": [TransactionOut.model_validate(item) for item in items], "total": count,
             "income": int(income), "opening_balance": int(opening), "expense": int(expense),
-            "net": int(income - expense)}
+            "net": int(income - expense), "transfer": int(moved)}
 
 
 @router.get("/calendar")

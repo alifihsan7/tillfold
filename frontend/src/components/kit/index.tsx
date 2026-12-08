@@ -2,7 +2,7 @@
 
 import {
   useEffect, useId, useRef, useState,
-  type ButtonHTMLAttributes, type CSSProperties, type ReactNode,
+  type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type ReactNode,
 } from "react";
 import { Check, ChevronDown, Search } from "@/components/icons";
 import styles from "./kit.module.css";
@@ -59,6 +59,11 @@ type ButtonVariant = "primary" | "soft" | "danger";
 export function Button({ variant = "soft", size, className, ...props }:
   ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: "sm" }) {
   return <button type="button" className={join(styles.button, className)} data-variant={variant} data-size={size} {...props} />;
+}
+
+export function LinkButton({ variant = "soft", size, className, ...props }:
+  AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: ButtonVariant; size?: "sm" }) {
+  return <a className={join(styles.button, className)} data-variant={variant} data-size={size} {...props} />;
 }
 
 export function IconButton({ label, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {

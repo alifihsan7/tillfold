@@ -7,6 +7,7 @@ from app.models.paycheck import PaycheckConfig, PaycheckBucket, PaycheckSession
 from app.models.category import Category
 from app.models.pocket import Pocket, PocketMutation, JagoPocket
 from app.models.internal_loan import InternalLoan
+import app.services.pocket_routing  # noqa: F401  registers the expense pocket routing hook
 
 __all__ = [
     "User",

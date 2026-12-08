@@ -10,6 +10,7 @@ class Category(Base):
     type = Column(String(20), nullable=False, default="expense") # expense, income
     color = Column(String(50), nullable=False, default="amberGold")
     icon = Column(String(50), nullable=True)
+    pocket_id = Column(Integer, ForeignKey("pockets.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (

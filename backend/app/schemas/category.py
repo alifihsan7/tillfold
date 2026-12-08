@@ -16,9 +16,11 @@ class CategoryUpdate(BaseModel):
     type: Optional[str] = None
     color: Optional[str] = None
     icon: Optional[str] = None
+    pocket_id: Optional[int] = None
 
 class CategoryResponse(CategoryBase):
     id: int
+    pocket_id: Optional[int] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

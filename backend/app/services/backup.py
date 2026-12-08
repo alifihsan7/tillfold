@@ -44,6 +44,7 @@ LOAN_TAG = re.compile(r"\[(internal_loan_(?:id|settle_id|reversal_id|reversal_of
 LOAN_SECTIONS = {"internal_loans", "pocket_mutations"}
 POCKET_FIELDS = (
     ("transactions", "pocket_id", "pockets"),
+    ("categories", "pocket_id", "pockets"),
     ("internal_loans", "source_account_id", "accounts"),
     ("internal_loans", "target_account_id", "accounts"),
     ("internal_loans", "source_pocket_id", "pockets"),
@@ -94,7 +95,7 @@ def export_backup(db: Session, user_id: int):
                         row["raw_text"] = f"[pair_id:{pair.id}] {raw}"
             rows.append(row)
         data[name] = rows
-    return {"format": "tillfold-backup", "version": 9,
+    return {"format": "tillfold-backup", "version": 10,
             "exported_at": datetime.now(timezone.utc).isoformat(), "data": data}
 
 
@@ -146,7 +147,7 @@ def json_rows(value):
 
 
 def validate_backup(payload):
-    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 10):
+    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 11):
         invalid()
     version = payload["version"]
     data = payload.get("data")
@@ -188,6 +189,8 @@ def validate_backup(payload):
         rows, keys = [], set()
         for row in data[name]:
             if model is Transaction and isinstance(row, dict) and version < 5:
+                row = {"pocket_id": None, **row}
+            if model is Category and isinstance(row, dict) and version < 10:
                 row = {"pocket_id": None, **row}
             if model is Account and isinstance(row, dict) and payload["version"] < 4:
                 if row.get("is_archived"):
@@ -412,6 +415,10 @@ def restore_backup(db: Session, user: User, data):
             db.flush()
             if old_id is not None:
                 maps[name][old_id] = obj.id
+    # Categories are restored before pockets, so their links are filled in afterwards.
+    for original in data["categories"]:
+        if original["pocket_id"] is not None:
+            db.get(Category, maps["categories"][original["id"]]).pocket_id = maps["pockets"].get(original["pocket_id"])
     for original in data["transactions"]:
         tx = db.get(Transaction, maps["transactions"][original["id"]])
         tx.pocket_id = maps["pockets"].get(original["pocket_id"])

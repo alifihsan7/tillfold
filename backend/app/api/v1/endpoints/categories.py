@@ -11,6 +11,7 @@ from app.models.goal import Goal
 from app.models.user import User
 from app.schemas.category import CategoryCreate, CategoryResponse, CategoryUpdate
 from app.api.deps import get_current_user
+from app.services.pocket_routing import owned_active_pocket
 
 router = APIRouter()
 
@@ -273,6 +274,15 @@ def update_category(
         cat.color = category_in.color.strip()
     if category_in.icon is not None:
         cat.icon = category_in.icon.strip() if category_in.icon else None
+    if "pocket_id" in category_in.model_fields_set:
+        if category_in.pocket_id is not None:
+            if new_type != "expense":
+                raise HTTPException(400, "Hanya kategori pengeluaran yang bisa ditautkan ke kantong.")
+            if not owned_active_pocket(db, current_user.id, category_in.pocket_id):
+                raise HTTPException(404, "Kantong tidak ditemukan atau tidak aktif.")
+        cat.pocket_id = category_in.pocket_id
+    if new_type != "expense":
+        cat.pocket_id = None
 
     db.commit()
     db.refresh(cat)

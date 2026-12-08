@@ -3,6 +3,7 @@
 import { TransactionDialog } from "@/dialogs/TransactionDialog";
 import { Overview } from "@/screens/overview/Overview";
 import { Transactions } from "@/screens/transactions/Transactions";
+import { Budget } from "@/screens/budget/Budget";
 import { SignInPrompt } from "@/screens/shared/SignInPrompt";
 import { Sidebar } from "@/shell/Sidebar";
 import { PeriodMenu, TopBar, type AccountAction } from "@/shell/TopBar";
@@ -10,7 +11,6 @@ import shell from "@/shell/shell.module.css";
 import { Button, Toast } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
-import { BudgetView } from "./BudgetView";
 import { PlanView } from "./PlanView";
 import { ReportsView } from "./ReportsView";
 import { SettingsView } from "./SettingsView";
@@ -75,7 +75,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           ) : <>
             {activeNav === "Ringkasan" && <Overview dash={dash} onAdd={() => setIsModalOpen(true)} onEdit={setTxToEdit} />}
             {activeNav === "Transaksi" && <Transactions dash={dash} onEdit={setTxToEdit} />}
-            {activeNav === "Anggaran" && <BudgetView dash={dash} />}
+            {activeNav === "Anggaran" && <Budget dash={dash} />}
             {activeNav === "Rencana" && <PlanView dash={dash} />}
             {activeNav === "Laporan" && <ReportsView dash={dash} />}
             {activeNav === "Pengaturan" && <SettingsView dash={dash} />}

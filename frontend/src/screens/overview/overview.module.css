@@ -40,34 +40,6 @@
 .figures dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .balanceActions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
 
-.limit {
-  display: flex; flex-direction: column; gap: 12px;
-  padding: 24px; border-radius: 28px;
-  --limit-bg: #ffffff; --limit-inset: #f4f4f0; --limit-track: #e4e5df; --limit-arc: #1f7a4a; --limit-text: #1f6b40;
-  background: var(--limit-bg);
-  transition: background 200ms ease;
-}
-.limit[data-state="alert"] { --limit-bg: #f6cdbe; --limit-inset: #faddd2; --limit-track: #e9ad97; --limit-arc: #b4441f; --limit-text: #9a3412; }
-.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cardHead h2 { margin: 0; font-size: 15px; font-weight: 700; }
-.gauge { position: relative; display: flex; justify-content: center; }
-.gauge svg { width: 240px; max-width: 100%; }
-.gaugeTrack { stroke: var(--limit-track); }
-.gaugeArc { stroke: var(--limit-arc); animation: draw-arc var(--duration-slow) var(--ease-out) both; transition: stroke-dasharray var(--duration-slow) var(--ease-out); }
-.gaugeValue { position: absolute; bottom: 0; text-align: center; }
-.gaugeValue p { margin: 0; }
-.daily { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.perDay { font-size: 13px; color: #1f2a24; }
-.status { margin: 0; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
-.status span:first-child { color: var(--limit-text); }
-.inset { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--limit-inset); }
-.inset dt { font-size: 12px; color: #1f2a24; }
-.inset dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.cycleBar { height: 5px; margin-top: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--limit-track); }
-.cycleBar span { display: block; height: 100%; border-radius: inherit; background: var(--color-ink); transform-origin: left; animation: grow-x var(--duration-slow) var(--ease-out) both; }
-.limitEmpty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: auto 0; font-size: 14px; color: var(--color-muted); }
-.limitEmpty p { margin: 0; }
-
 .recent { display: flex; flex-direction: column; padding: 22px 22px 12px; border-radius: 28px; background: var(--color-surface); }
 .recentHead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
 .recentHead h2 { margin: 0; font-size: 17px; font-weight: 700; }
@@ -82,5 +54,5 @@
 .walletActions { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fold, .flow, .gaugeArc, .cycleBar span { animation: none; }
+  .fold, .flow { animation: none; }
 }

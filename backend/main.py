@@ -27,7 +27,7 @@ import app.models.internal_loan
 
 from app.db.pocket_schema import ensure_pocket_schema, ensure_pocket_subscription_schema
 from app.db.internal_loan_schema import ensure_internal_loan_schema
-from app.db.category_schema import ensure_category_pocket_schema
+from app.db.pocket_link_schema import ensure_category_pocket_schema, ensure_goal_pocket_schema
 
 # Ensure schema migrations run before table creation to preserve legacy data
 ensure_pocket_schema(engine)
@@ -38,6 +38,7 @@ ensure_user_session_schema(engine)
 ensure_pocket_schema(engine)
 ensure_internal_loan_schema(engine)
 ensure_category_pocket_schema(engine)
+ensure_goal_pocket_schema(engine)
 
 IS_PROD = os.getenv("ENVIRONMENT", "production").lower() == "production"
 

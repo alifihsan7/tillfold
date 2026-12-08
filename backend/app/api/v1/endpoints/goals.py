@@ -14,6 +14,9 @@ from app.core.ledger import POSITIVE_TYPES, NEGATIVE_TYPES
 from app.models.user import User
 from app.models.paycheck import PaycheckConfig, PaycheckBucket, PaycheckReceipt
 from app.models.account import Account
+from app.models.pocket import Pocket
+from app.services.internal_loans import get_pocket_balance
+from app.services.pocket_routing import owned_active_pocket
 from app.api.deps import get_current_user
 from app.schemas.goal import GoalCreate, GoalUpdate, GoalResponse
 
@@ -50,6 +53,25 @@ def require_goal_account(db: Session, user_id: int, name: str | None):
         raise HTTPException(400, "Pilih rekening aktif yang terdaftar untuk target.")
 
 
+def require_goal_pocket(db: Session, user_id: int, pocket_id: int | None):
+    if pocket_id is not None and not owned_active_pocket(db, user_id, pocket_id):
+        raise HTTPException(404, "Kantong tidak ditemukan atau sudah tidak aktif.")
+
+
+def resolve_goal_source(db: Session, user_id: int, data: dict) -> dict:
+    """A goal tracks one source: a pocket, an account, or a manual amount."""
+    pocket_id, account = data.get("pocket_id"), data.get("linked_account")
+    if pocket_id is not None and account:
+        raise HTTPException(422, "Pilih kantong atau rekening, tidak keduanya.")
+    require_goal_pocket(db, user_id, pocket_id)
+    require_goal_account(db, user_id, account)
+    if pocket_id is not None:
+        data["linked_account"] = None
+    elif account:
+        data["pocket_id"] = None
+    return data
+
+
 def get_account_balance(account_name: str, user_id: int, db: Session) -> int:
     val = db.query(
         func.coalesce(
@@ -66,7 +88,12 @@ def get_account_balance(account_name: str, user_id: int, db: Session) -> int:
     return int(val or 0)
 
 def compute_goal_metrics(goal: Goal, user_id: int, db: Session) -> dict:
-    if goal.linked_account and goal.linked_account.strip():
+    pocket = db.get(Pocket, goal.pocket_id) if goal.pocket_id else None
+    if pocket and (pocket.user_id != user_id or not pocket.is_active):
+        pocket = None
+    if pocket:
+        current_amount = get_pocket_balance(db, user_id, pocket)
+    elif goal.linked_account and goal.linked_account.strip():
         current_amount = get_account_balance(goal.linked_account, user_id, db)
     else:
         current_amount = int(goal.manual_current_amount or 0)
@@ -88,7 +115,7 @@ def compute_goal_metrics(goal: Goal, user_id: int, db: Session) -> dict:
     else:
         cfg = db.query(PaycheckConfig).filter(PaycheckConfig.user_id == user_id).first()
         cycle_days = cfg.cycle_days if (cfg and cfg.cycle_days and cfg.cycle_days > 0) else 14
-        alloc = goal_cycle_allocation(db, user_id, goal.linked_account)
+        alloc = (pocket.allocation_amount or None) if pocket else goal_cycle_allocation(db, user_id, goal.linked_account)
         if alloc:
             est_cycles = math.ceil(remaining / alloc)
             days = est_cycles * cycle_days
@@ -117,6 +144,8 @@ def compute_goal_metrics(goal: Goal, user_id: int, db: Session) -> dict:
         "target_amount": goal.target_amount,
         "manual_current_amount": goal.manual_current_amount,
         "linked_account": goal.linked_account,
+        "pocket_id": pocket.id if pocket else None,
+        "pocket_name": pocket.name if pocket else None,
         "target_date": goal.target_date,
         "category": goal.category,
         "icon": goal.icon,
@@ -153,13 +182,16 @@ def create_goal(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    require_goal_account(db, current_user.id, payload.linked_account)
+    source = resolve_goal_source(db, current_user.id, {
+        "pocket_id": payload.pocket_id, "linked_account": payload.linked_account,
+    })
     goal = Goal(
         user_id=current_user.id,
         name=payload.name.strip(),
         target_amount=payload.target_amount,
         manual_current_amount=payload.manual_current_amount or 0,
-        linked_account=payload.linked_account.strip() if payload.linked_account else None,
+        linked_account=source["linked_account"].strip() if source["linked_account"] else None,
+        pocket_id=source["pocket_id"],
         target_date=payload.target_date,
         category=payload.category or "Tabungan",
         icon=payload.icon or "🎯",
@@ -184,8 +216,8 @@ def update_goal(
         raise HTTPException(status_code=404, detail="Goal tidak ditemukan")
 
     data = payload.model_dump(exclude_unset=True)
-    if "linked_account" in data:
-        require_goal_account(db, current_user.id, data["linked_account"])
+    if "linked_account" in data or "pocket_id" in data:
+        data = resolve_goal_source(db, current_user.id, data)
     if any(data.get(field) is None for field in ("name", "target_amount", "manual_current_amount", "is_active") if field in data):
         raise HTTPException(422, "Nama, nominal, saldo manual, dan status target tidak boleh kosong.")
     for k, v in data.items():

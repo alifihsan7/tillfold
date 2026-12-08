@@ -7,6 +7,7 @@ class GoalBase(BaseModel):
     target_amount: int = Field(gt=0, le=9_000_000_000_000_000)
     manual_current_amount: Optional[int] = Field(default=0, ge=0, le=9_000_000_000_000_000)
     linked_account: Optional[str] = None
+    pocket_id: Optional[int] = None
     target_date: Optional[date] = None
     category: Optional[str] = "Tabungan"
     icon: Optional[str] = "🎯"
@@ -28,6 +29,7 @@ class GoalUpdate(BaseModel):
     target_amount: Optional[int] = Field(default=None, gt=0, le=9_000_000_000_000_000)
     manual_current_amount: Optional[int] = Field(default=None, ge=0, le=9_000_000_000_000_000)
     linked_account: Optional[str] = None
+    pocket_id: Optional[int] = None
     target_date: Optional[date] = None
     category: Optional[str] = None
     icon: Optional[str] = None
@@ -37,6 +39,7 @@ class GoalUpdate(BaseModel):
 
 class GoalResponse(GoalBase):
     id: int
+    pocket_name: Optional[str] = None
     current_amount: int
     percentage: float
     remaining_amount: int

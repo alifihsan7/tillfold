@@ -10,7 +10,8 @@ class Goal(Base):
     name = Column(String(100), nullable=False)
     target_amount = Column(BigInteger, nullable=False)
     manual_current_amount = Column(BigInteger, nullable=False, default=0)
-    linked_account = Column(String(50), nullable=True)  # e.g. "BRI 2", "Bibit", "BRI 1", or None
+    linked_account = Column(String(50), nullable=True)
+    pocket_id = Column(Integer, ForeignKey("pockets.id", ondelete="SET NULL"), nullable=True, index=True)
     target_date = Column(Date, nullable=True)
     category = Column(String(50), nullable=False, default="Tabungan")  # "Tabungan", "Investasi", "Darurat", "Wishlist"
     icon = Column(String(20), nullable=False, default="🎯")

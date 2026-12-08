@@ -325,13 +325,16 @@ def test_backup_restore_preserves_reconciliation_records(recovery, kind, expecte
     assert client.delete(f"/transactions/{adjustment.id}").status_code == 409
 
 
-@pytest.mark.parametrize("version", range(1, 10))
+@pytest.mark.parametrize("version", range(1, 11))
 def test_previous_backup_format_still_restores(recovery, version):
     client, db, users, current = recovery
     payload = download(client)
     payload["version"] = version
-    for category in payload["data"]["categories"]:
-        category.pop("pocket_id")
+    for goal in payload["data"]["goals"]:
+        goal.pop("pocket_id")
+    if version < 10:
+        for category in payload["data"]["categories"]:
+            category.pop("pocket_id")
     if version < 9:
         payload["data"].pop("paycheck_template_allocations")
     if version < 8:

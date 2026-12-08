@@ -8,7 +8,7 @@ import { CustomModal } from "./ui/CustomModal";
 import type { Transaction } from "./TransactionTable";
 import type { AccountItem } from "./AccountGrid";
 import type { SubscriptionItem } from "@/lib/subscriptions";
-import type { GoalItem } from "./EditGoalModal";
+import type { GoalItem } from "@/lib/goals";
 import { Button } from "./ui/controls";
 
 export type SearchResult = { id: number; title: string; subtitle: string; amount: number } & (

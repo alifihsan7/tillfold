@@ -4,14 +4,14 @@ import { TransactionDialog } from "@/dialogs/TransactionDialog";
 import { Overview } from "@/screens/overview/Overview";
 import { Transactions } from "@/screens/transactions/Transactions";
 import { Budget } from "@/screens/budget/Budget";
+import { Plan, PlanTabs } from "@/screens/plan/Plan";
 import { SignInPrompt } from "@/screens/shared/SignInPrompt";
 import { Sidebar } from "@/shell/Sidebar";
 import { PeriodMenu, TopBar, type AccountAction } from "@/shell/TopBar";
 import shell from "@/shell/shell.module.css";
-import { Button, Toast } from "@/ui";
+import { Button, ConfirmDialog, Toast } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
-import { PlanView } from "./PlanView";
 import { ReportsView } from "./ReportsView";
 import { SettingsView } from "./SettingsView";
 import { DashboardModals } from "./DashboardModals";
@@ -42,8 +42,17 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
     activeNav, mainContentRef, loading, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
     selectedPeriod, setSelectedPeriod, setIsGlobalSearchOpen, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
     customAccounts, activeAccounts, categories, overviewAccount, fetchData, showToast, toastMessage, overviewError,
+    planSubTab, setIsAddGoalModalOpen, setIsSubModalOpen, txToDelete, setTxToDelete, deleteTxError, setDeleteTxError,
+    deleteLoading, handleConfirmDeleteTransaction, formatRupiah,
   } = dash;
   const closeTransaction = () => { setIsModalOpen(false); setTxToEdit(null); };
+  const planAdd = activeNav === "Rencana" && (planSubTab === "target"
+    ? { label: "Tambah target", open: () => setIsAddGoalModalOpen(true) }
+    : { label: "Tambah tagihan", open: () => setIsSubModalOpen(true) });
+  const addLabel = planAdd ? planAdd.label : "Catat transaksi";
+  const add = planAdd ? planAdd.open : () => setIsModalOpen(true);
+  const closeDelete = () => { setTxToDelete(null); setDeleteTxError(""); };
+  const salaryDelete = txToDelete?.type === "income" && ["Gaji", "Gaji tambahan"].includes(txToDelete.category);
   const editAccounts = txToEdit && !activeAccounts.some((account) => account.name === txToEdit.account)
     ? [...activeAccounts, ...customAccounts.filter((account) => account.name === txToEdit.account)] : activeAccounts;
 
@@ -54,10 +63,11 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
       <main id="main-content" data-view={activeNav} ref={mainContentRef} className={shell.main}>
         <TopBar
           title={activeNav}
-          period={currentUser && <PeriodMenu key={currentUser.id} value={selectedPeriod} onChange={setSelectedPeriod} />}
+          period={currentUser && (activeNav === "Rencana" ? <PlanTabs dash={dash} />
+            : <PeriodMenu key={currentUser.id} value={selectedPeriod} onChange={setSelectedPeriod} />)}
           action={currentUser && activeNav !== "Ringkasan" && (
-            <Button variant="ink" size="md" aria-label="Catat transaksi" className={shell.action} onClick={() => setIsModalOpen(true)}>
-              <Glyph name="plus" size={16} weight={2.4} /><span>Catat transaksi</span>
+            <Button variant="ink" size="md" aria-label={addLabel} className={shell.action} onClick={add}>
+              <Glyph name="plus" size={16} weight={2.4} /><span>{addLabel}</span>
             </Button>
           )}
           initial={currentUser?.full_name.charAt(0).toUpperCase()}
@@ -76,7 +86,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             {activeNav === "Ringkasan" && <Overview dash={dash} onAdd={() => setIsModalOpen(true)} onEdit={setTxToEdit} />}
             {activeNav === "Transaksi" && <Transactions dash={dash} onEdit={setTxToEdit} />}
             {activeNav === "Anggaran" && <Budget dash={dash} />}
-            {activeNav === "Rencana" && <PlanView dash={dash} />}
+            {activeNav === "Rencana" && <Plan dash={dash} />}
             {activeNav === "Laporan" && <ReportsView dash={dash} />}
             {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
           </>}
@@ -93,6 +103,12 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           onClose={closeTransaction}
           onSaved={(message) => { closeTransaction(); showToast(message); fetchData(); }}
         />
+      )}
+      {txToDelete && (
+        <ConfirmDialog title="Hapus transaksi?" busy={deleteLoading} error={deleteTxError} onClose={closeDelete} onConfirm={handleConfirmDeleteTransaction}
+          message={salaryDelete
+            ? `${formatRupiah(txToDelete.amount)} dihapus dari saldo. Kalau gaji ini memulai siklus, periodenya dihitung ulang. Hapus dulu transfer pembagiannya.`
+            : `${txToDelete.description} senilai ${formatRupiah(txToDelete.amount)} dihapus. Saldo rekening ikut disesuaikan.`} />
       )}
       <DashboardModals dash={dash} onLogout={onLogout} />
       <Toast message={toastMessage} />

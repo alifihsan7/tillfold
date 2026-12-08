@@ -13,3 +13,10 @@ export function summarizePocketCash(pockets: PocketItem[]) {
     allocatedBalance: allocatedPockets.reduce((total, pocket) => total + (pocket.balance ?? pocket.remaining_amount ?? 0), 0),
   };
 }
+
+// A mixed list holds one free-cash pocket per account, so each account is summarised on its own.
+export function allocatedAcrossAccounts(pockets: PocketItem[]) {
+  const byAccount = new Map<number | null | undefined, PocketItem[]>();
+  for (const pocket of pockets) byAccount.set(pocket.account_id, [...(byAccount.get(pocket.account_id) ?? []), pocket]);
+  return Array.from(byAccount.values()).flatMap((group) => summarizePocketCash(group).allocatedPockets);
+}

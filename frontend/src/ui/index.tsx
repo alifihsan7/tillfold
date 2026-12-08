@@ -79,6 +79,18 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
   );
 }
 
+export function ConfirmDialog({ title, message, confirmLabel = "Hapus", busy, error, onConfirm, onClose }: {
+  title: string; message: ReactNode; confirmLabel?: string; busy?: boolean; error?: string;
+  onConfirm: () => void; onClose: () => void;
+}) {
+  return (
+    <Dialog size="sm" title={title} onClose={onClose} onSubmit={onConfirm} error={error}
+      footer={<><Button onClick={onClose}>Batal</Button><Button type="submit" variant="danger" disabled={busy}>{busy ? "Menghapus…" : confirmLabel}</Button></>}>
+      <p className={styles.confirmText}>{message}</p>
+    </Dialog>
+  );
+}
+
 export function Field({ label, size, ...props }:
   Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> & { label: string; size?: "lg" }) {
   return (

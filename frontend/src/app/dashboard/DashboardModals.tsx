@@ -1,23 +1,13 @@
 "use client";
 
-import { DateField } from "@/components/ui/DateField";
-import { todayWib } from "@/lib/transactionCalendar";
 import React from "react";
-import { BillingScheduleControl } from "@/components/BillingScheduleControl";
 import { ReconcileAccountModal } from "@/components/ReconcileAccountModal";
-import { AddGoalModal } from "@/components/AddGoalModal";
-import { EditGoalModal } from "@/components/EditGoalModal";
 import { TransferModal } from "@/components/TransferModal";
 import { AddAccountModal } from "@/components/AddAccountModal";
 import { EditAccountModal } from "@/components/EditAccountModal";
-import { EditSubscriptionModal } from "@/components/EditSubscriptionModal";
 import PaycheckModal from "@/components/PaycheckModal";
 import { PayrollAccountsModal } from "@/components/PayrollAccountsModal";
 import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
-import { CustomModal } from "@/components/ui/CustomModal";
-import { CustomSelect } from "@/components/ui/CustomSelect";
-import { CurrencyInput } from "@/components/ui/CurrencyInput";
-import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { AuthModal } from "@/components/AuthModal";
 import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
 import { UserProfileModal } from "@/components/UserProfileModal";
@@ -28,7 +18,6 @@ import {
   setStoredUser,
 } from "@/lib/api";
 import type { Dashboard } from "./useFinanceDashboard";
-import { Button } from "@/components/ui/controls";
 
 export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?: () => void }) {
   const [savedPayrollSource, setSavedPayrollSource] = React.useState<{ account: string }>();
@@ -43,8 +32,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     setIsPaycheckModalOpen,
     isPayrollSettingsOpen,
     setIsPayrollSettingsOpen,
-    isSubModalOpen,
-    setIsSubModalOpen,
     isTransferModalOpen,
     setIsTransferModalOpen,
     walletTransferSource,
@@ -56,44 +43,10 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     accountToEdit,
     setAccountToEdit,
     activeAccounts,
-    availableAccountNames,
     isBackupModalOpen,
     setIsBackupModalOpen,
     setSelectedPeriod,
     activePaycheckSession,
-    subToDelete,
-    setSubToDelete,
-    txToDelete,
-    setTxToDelete,
-    deleteTxError,
-    setDeleteTxError,
-    isAddGoalModalOpen,
-    setIsAddGoalModalOpen,
-    goalToEdit,
-    setGoalToEdit,
-    goalToDelete,
-    setGoalToDelete,
-    deleteLoading,
-    categories,
-    subName,
-    setSubName,
-    subAmount,
-    setSubAmount,
-    subCategory,
-    setSubCategory,
-    subAccount,
-    setSubAccount,
-    subBillingType,
-    setSubBillingType,
-    subBillingDay,
-    setSubBillingDay,
-    subExactDueDate,
-    setSubExactDueDate,
-    subNotes,
-    setSubNotes,
-    subToEdit,
-    setSubToEdit,
-    billAccountOptions,
     currentUser,
     setCurrentUser,
     activeSessionTokenRef,
@@ -110,151 +63,13 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     endSession,
     fetchData,
     chooseSearchResult,
-    formatRupiah,
     availableAccountOptions,
-    handleCreateSubscription,
-    handleConfirmDeleteSubscription,
     handleAccountEditSuccess,
-    handleConfirmDeleteTransaction,
-    handleConfirmDeleteGoal,
   } = dash;
-  const billCategoryOptions = categories.filter((item) => item.type === "expense").map(({ name }) => ({ value: name, label: name }));
-  const withCurrent = (options: { value: string; label: string }[], value: string) =>
-    value && !options.some((option) => option.value === value) ? [...options, { value, label: value }] : options;
 
   return (
     <>
 
-      <CustomModal
-        isOpen={isSubModalOpen}
-        onClose={() => setIsSubModalOpen(false)}
-        title="Tambah tagihan rutin"
-        subtitle="Pilih akun autodebet dan tanggal jatuh tempo untuk tagihan ini."
-        maxWidth="form"
-      >
-        <form onSubmit={handleCreateSubscription} className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-start">
-            <div>
-              <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                Nama tagihan / layanan
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: Internet rumah atau sewa"
-                value={subName}
-                onChange={(e) => setSubName(e.target.value)}
-                className="w-full bg-luma-surface border border-luma-smokeline rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-luma-ivory focus:outline-none transition"
-              />
-            </div>
-
-            <BillingScheduleControl value={subBillingType} onChange={(value) => {
-              setSubBillingType(value);
-              if (value === "exact_date" && !subExactDueDate) {
-                const d = new Date(`${todayWib()}T12:00:00Z`);
-                d.setUTCDate(d.getUTCDate() + 30);
-                setSubExactDueDate(d.toISOString().split("T")[0]);
-              }
-            }} />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                Nominal / periode
-              </label>
-              <CurrencyInput
-                value={subAmount}
-                onChange={setSubAmount}
-                placeholder="0"
-                required
-                accent="amber"
-                quickAmounts={[25000, 50000, 100000, 225000]}
-              />
-            </div>
-
-            {subBillingType === "fixed_day" ? (
-              <div>
-                <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                  Jatuh tempo (tgl 1-31)
-                </label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  max={31}
-                  placeholder="Contoh: 25"
-                  value={subBillingDay}
-                  onChange={(e) => setSubBillingDay(e.target.value)}
-                  className="w-full bg-luma-surface border border-luma-smokeline rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-luma-ivory font-sans focus:outline-none transition"
-                />
-              </div>
-            ) : (
-              <div>
-                <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                  {subBillingType === "yearly" ? "Tanggal tagihan tahunan" : "Tanggal jatuh tempo"}
-                </label>
-                <DateField label="Tanggal jatuh tempo"
-                  required
-                  value={subExactDueDate}
-                  onChange={(dateValue) => setSubExactDueDate(dateValue)}
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-20">
-            <div>
-              <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                Kategori
-              </label>
-              <CustomSelect
-                value={subCategory}
-                onChange={setSubCategory}
-                options={withCurrent(billCategoryOptions, subCategory)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                Rekening pembayaran
-              </label>
-              <CustomSelect
-                value={subAccount}
-                onChange={setSubAccount}
-                options={billAccountOptions}
-              />
-              {billAccountOptions.length === 0 && <p className="mt-1 text-xs text-luma-smoke">Tambahkan rekening terlebih dahulu.</p>}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-              Catatan tambahan (opsional)
-            </label>
-            <input
-              type="text"
-              placeholder="Contoh: Dibayar otomatis"
-              value={subNotes}
-              onChange={(e) => setSubNotes(e.target.value)}
-              className="w-full bg-luma-surface border border-luma-smokeline rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-luma-ivory focus:outline-none transition placeholder:text-luma-smoke"
-            />
-          </div>
-
-          <div className="ui-dialog-actions">
-            <Button variant="secondary"
-              onClick={() => setIsSubModalOpen(false)}
-            >
-              Batal
-            </Button>
-            <Button variant="primary"
-              type="submit"
-              disabled={billAccountOptions.length === 0}
-            >
-              Simpan tagihan
-            </Button>
-          </div>
-        </form>
-      </CustomModal>
 
       <GlobalSearchModal isOpen={isGlobalSearchOpen && !!currentUser} query={globalSearchQuery} onQueryChange={setGlobalSearchQuery} onClose={() => setIsGlobalSearchOpen(false)} onChoose={chooseSearchResult} />
       <RecordPaycheckModal
@@ -322,65 +137,12 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         onSuccess={handleAccountEditSuccess}
       />
 
-      <ConfirmModal
-        isOpen={subToDelete !== null}
-        onClose={() => setSubToDelete(null)}
-        onConfirm={handleConfirmDeleteSubscription}
-        title="Hapus tagihan?"
-        message="Tagihan ini akan hilang dari pemantauan bulanan."
-        confirmText="Hapus tagihan"
-        loading={deleteLoading}
-      />
 
 
-      <ConfirmModal
-        isOpen={txToDelete !== null}
-        onClose={() => { setTxToDelete(null); setDeleteTxError(""); }}
-        onConfirm={handleConfirmDeleteTransaction}
-        title="Hapus transaksi?"
-        message={deleteTxError || (txToDelete?.type === "income" && ["Gaji", "Gaji tambahan"].includes(txToDelete.category)
-          ? `Hapus ${formatRupiah(txToDelete.amount)} dari saldo. Jika gaji memulai siklus, periode itu akan dihitung ulang. Hapus transfer pembagian yang masih tercatat terlebih dahulu.`
-          : `Hapus "${txToDelete?.description}" senilai ${formatRupiah(txToDelete?.amount || 0)}? Saldo rekening akan disesuaikan.`)}
-        confirmText="Hapus transaksi"
-        loading={deleteLoading}
-      />
 
-      <EditSubscriptionModal
-        isOpen={subToEdit !== null}
-        onClose={() => setSubToEdit(null)}
-        subscription={subToEdit}
-        onSuccess={fetchData}
-        accountOptions={billAccountOptions}
-        categoryOptions={billCategoryOptions}
-      />
 
-      <AddGoalModal
-        isOpen={isAddGoalModalOpen}
-        onClose={() => setIsAddGoalModalOpen(false)}
-        onSuccess={fetchData}
-        availableAccounts={availableAccountNames}
-        pocketAccounts={activeAccounts}
-      />
 
-      <EditGoalModal
-        goal={goalToEdit}
-        isOpen={goalToEdit !== null}
-        onClose={() => setGoalToEdit(null)}
-        onSuccess={fetchData}
-        availableAccounts={goalToEdit?.linked_account && !availableAccountNames.includes(goalToEdit.linked_account)
-          ? [...availableAccountNames, goalToEdit.linked_account] : availableAccountNames}
-        pocketAccounts={activeAccounts}
-      />
 
-      <ConfirmModal
-        isOpen={goalToDelete !== null}
-        onClose={() => setGoalToDelete(null)}
-        onConfirm={handleConfirmDeleteGoal}
-        title="Hapus target tabungan?"
-        message="Target dan progresnya akan dihapus."
-        confirmText="Hapus target"
-        loading={deleteLoading}
-      />
 
       <AuthModal
         isOpen={isAuthModalOpen}

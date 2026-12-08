@@ -119,7 +119,7 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
 }
 .chip[data-plain="true"] { padding: 4px 14px; }
 .chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-surface); }
-.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.chip:disabled, .chip[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 
 .toggle {
   display: grid;
@@ -258,3 +258,4 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
 .dropdownButton[data-changed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); }
 .dropdownMenu { top: 44px; left: 0; max-height: 340px; overflow-y: auto; }
 .option > span:has(> .tile) { display: flex; align-items: center; gap: 10px; }
+.confirmText { margin: 0; font-size: 15px; line-height: 1.5; color: var(--color-ink-soft); }

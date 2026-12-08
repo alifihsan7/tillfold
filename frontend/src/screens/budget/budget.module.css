@@ -2,13 +2,7 @@
 .top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr); gap: 18px; }
 @media (max-width: 1100px) { .top { grid-template-columns: minmax(0, 1fr); } }
 
-.salaryWrap { position: relative; }
-.salary {
-  height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;
-  padding: 24px 28px; border-radius: 28px; background: var(--color-night); color: var(--color-night-text);
-  clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 0 100%);
-}
-.fold { position: absolute; top: 0; right: 0; width: 72px; height: 72px; border-bottom-left-radius: 18px; background: linear-gradient(to bottom left, transparent 50%, var(--color-night-fold) 50%); animation: pop-in var(--duration-slow) var(--ease-spring) both; animation-delay: 200ms; }
+.salary { height: 100%; gap: 14px; }
 .salaryHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; padding-right: 60px; }
 .salaryHead h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--color-night-muted); }
 .badge { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-night-raised); font-size: 12px; font-weight: 700; }
@@ -134,4 +128,4 @@
 .marks > span + span { margin-left: -8px; }
 .count { padding: 3px 8px; border-radius: var(--radius-pill); background: var(--color-control); font-size: 11px; font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) { .fold, .segments, .pocket, .meter span, .loan { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .segments, .pocket, .meter span, .loan { animation: none; } }

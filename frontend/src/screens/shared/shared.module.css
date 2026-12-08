@@ -72,3 +72,13 @@
 .prompt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px; border-radius: 28px; background: var(--color-surface); animation: rise-in var(--duration-base) var(--ease-out) both; }
 .prompt h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 .prompt p { margin: 0; max-width: 46ch; font-size: 15px; color: var(--color-muted); }
+
+.foldWrap { position: relative; }
+.folded {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 18px;
+  padding: 24px 28px; border-radius: 28px; background: var(--color-night); color: var(--color-night-text);
+  clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 0 100%);
+}
+.fold { position: absolute; top: 0; right: 0; width: 72px; height: 72px; border-bottom-left-radius: 18px; background: linear-gradient(to bottom left, transparent 50%, var(--color-night-fold) 50%); animation: pop-in var(--duration-slow) var(--ease-spring) both; animation-delay: 200ms; }
+@media (max-width: 560px) { .folded { padding: 22px 20px; } }
+@media (prefers-reduced-motion: reduce) { .fold { animation: none; } }

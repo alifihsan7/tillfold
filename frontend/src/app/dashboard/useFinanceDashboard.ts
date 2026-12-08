@@ -7,7 +7,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import { Transaction } from "@/components/TransactionTable";
 import { CashFlowRange } from "@/lib/dailyCashFlow";
 import { SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
-import { GoalItem } from "@/components/EditGoalModal";
+import { GoalItem } from "@/lib/goals";
 import type { CategoryItem } from "@/lib/categories";
 import { AccountItem } from "@/components/AccountGrid";
 import { SelectOption } from "@/components/ui/CustomSelect";

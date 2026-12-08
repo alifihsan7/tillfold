@@ -8,6 +8,7 @@ import { faceVars, findInstitution } from "@/lib/institutions";
 import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
+import { FoldedCard } from "../shared/FoldedCard";
 import { LimitCard, limitFrom, limitStyles } from "../shared/LimitCard";
 import { LoanBoard } from "./LoanBoard";
 import { PocketBoard } from "./PocketBoard";
@@ -68,8 +69,7 @@ export function Budget({ dash }: { dash: Dashboard }) {
           )}
         />
 
-        <div className={styles.salaryWrap}>
-          <section className={styles.salary} aria-labelledby="salary-title">
+        <FoldedCard labelledBy="salary-title" className={styles.salary}>
             <div className={styles.salaryHead}>
               <h2 id="salary-title">Pembagian gaji {summary.period_label ?? ""}</h2>
               {transfers.length > 0 && (
@@ -115,9 +115,7 @@ export function Budget({ dash }: { dash: Dashboard }) {
                 })}
               </ul>
             </>}
-          </section>
-          <div className={styles.fold} aria-hidden="true" />
-        </div>
+        </FoldedCard>
       </div>
 
       <PocketBoard accounts={activeAccounts} categories={categories} bills={subsData.items} goals={goals}

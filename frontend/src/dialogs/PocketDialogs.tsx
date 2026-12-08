@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GoalItem } from "@/components/EditGoalModal";
+import type { GoalItem } from "@/lib/goals";
 import {
   authFetch, createAccountPocket, linkPocketBill, transferPocketBalance, updatePockets, type PocketItem,
 } from "@/lib/api";

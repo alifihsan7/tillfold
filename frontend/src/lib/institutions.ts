@@ -44,3 +44,12 @@ export function initials(name: string) {
   const words = name.trim().split(/\s+/);
   return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
 }
+
+export function faceVars(institution: Institution): Record<string, string> {
+  return {
+    "--card-start": institution.face[0],
+    "--card-end": institution.face[1],
+    "--card-ink": institution.ink,
+    "--logo-filter": institution.ink === "#ffffff" ? "brightness(0) invert(1)" : "brightness(0)",
+  };
+}

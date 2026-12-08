@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { ArrowLeftRight, Check } from "@/components/icons";
 import { HiddenAmount } from "@/components/ui/HiddenAmount";
-import { findInstitution, initials, type Institution } from "@/lib/institutions";
+import { faceVars, findInstitution, initials, type Institution } from "@/lib/institutions";
 import styles from "./overview.module.css";
 
 export interface StackAccount {
@@ -27,13 +27,7 @@ interface AccountStackProps {
 const visibleSheets = 3;
 
 function faceStyle(institution: Institution, extra?: Record<string, string | number>) {
-  return {
-    "--card-start": institution.face[0],
-    "--card-end": institution.face[1],
-    "--card-ink": institution.ink,
-    "--logo-filter": institution.ink === "#ffffff" ? "brightness(0) invert(1)" : "brightness(0)",
-    ...extra,
-  } as CSSProperties;
+  return { ...faceVars(institution), ...extra } as CSSProperties;
 }
 
 export function AccountStack({
@@ -120,7 +114,7 @@ export function AccountStack({
                 <button type="button" className={styles.restItem} onClick={() => pick(account.name)}>
                   <span className={styles.sheetText}>
                     <span className={styles.sheetName}>{account.name}</span>
-                    <span className={styles.rowMeta}>{account.role}</span>
+                    <span className={styles.restMeta}>{account.role}</span>
                   </span>
                   <span className={styles.sheetBalance}>{amount(account.balance)}</span>
                 </button>

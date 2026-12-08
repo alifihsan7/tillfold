@@ -6,7 +6,7 @@ import { getTelegramWebApp } from "@/lib/telegramLaunch";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Transaction } from "@/components/TransactionTable";
 import { CashFlowRange } from "@/lib/dailyCashFlow";
-import { SubscriptionItem, SubscriptionsData } from "@/components/SubscriptionsView";
+import { SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
 import { GoalItem } from "@/components/EditGoalModal";
 import type { CategoryItem } from "@/lib/categories";
 import { AccountItem } from "@/components/AccountGrid";

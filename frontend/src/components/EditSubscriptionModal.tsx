@@ -7,7 +7,7 @@ import { BillingScheduleControl } from "./BillingScheduleControl";
 import { CustomModal } from "./ui/CustomModal";
 import { CurrencyInput } from "./ui/CurrencyInput";
 import { CustomSelect, SelectOption } from "./ui/CustomSelect";
-import { SubscriptionItem } from "./SubscriptionsView";
+import { SubscriptionItem } from "@/lib/subscriptions";
 import { authFetch } from "@/lib/api";
 import { Button } from "./ui/controls";
 

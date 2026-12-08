@@ -7,7 +7,7 @@ import { authFetch } from "@/lib/api";
 import { CustomModal } from "./ui/CustomModal";
 import type { Transaction } from "./TransactionTable";
 import type { AccountItem } from "./AccountGrid";
-import type { SubscriptionItem } from "./SubscriptionsView";
+import type { SubscriptionItem } from "@/lib/subscriptions";
 import type { GoalItem } from "./EditGoalModal";
 import { Button } from "./ui/controls";
 

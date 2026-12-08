@@ -19,6 +19,7 @@ import { CustomModal } from "@/components/ui/CustomModal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import { authFetch } from "@/lib/api";
+import { goalSourcePayload, goalSourceValue, useGoalSourceOptions } from "@/lib/goalSource";
 import { Button } from "./ui/controls";
 
 export interface GoalItem {
@@ -27,6 +28,8 @@ export interface GoalItem {
   target_amount: number;
   manual_current_amount: number;
   linked_account: string | null;
+  pocket_id?: number | null;
+  pocket_name?: string | null;
   target_date: string | null;
   category: string;
   icon: string;
@@ -51,6 +54,7 @@ interface EditGoalModalProps {
   onClose: () => void;
   onSuccess: () => void;
   availableAccounts: string[];
+  pocketAccounts: { id?: number; name: string }[];
 }
 
 const CATEGORY_OPTIONS = [
@@ -84,7 +88,7 @@ const ICON_OPTIONS = [
   { id: "❤️", label: "Keluarga", icon: Heart },
 ];
 
-export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccounts }: EditGoalModalProps) {
+export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccounts, pocketAccounts }: EditGoalModalProps) {
   const formId = useId();
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
@@ -103,7 +107,7 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
       setName(goal.name);
       setTargetAmount(goal.target_amount.toString());
       setCategory(goal.category || "Tabungan");
-      setLinkedAccount(goal.linked_account || "");
+      setLinkedAccount(goalSourceValue(goal));
       setManualCurrentAmount(goal.manual_current_amount ? goal.manual_current_amount.toString() : "");
       setTargetDate(goal.target_date || "");
       setIcon(goal.icon || "🎯");
@@ -113,14 +117,7 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
     }
   }, [goal, isOpen]);
 
-  const accountOptions = [
-    { value: "", label: "Manual (tanpa sinkronisasi rekening)", description: "Progres diinput/diupdate secara mandiri" },
-    ...availableAccounts.map((acc) => ({
-      value: acc,
-      label: `Sinkronisasi Otomatis: ${acc}`,
-      description: `Saldo diambil real-time dari mutasi rekening ${acc}`,
-    })),
-  ];
+  const accountOptions = useGoalSourceOptions(availableAccounts, pocketAccounts, isOpen);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,7 +147,7 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
           name: nameTrim,
           target_amount: numTarget,
           manual_current_amount: numManual,
-          linked_account: linkedAccount || null,
+          ...goalSourcePayload(linkedAccount),
           target_date: targetDate || null,
           category,
           icon,
@@ -223,14 +220,14 @@ export function EditGoalModal({ goal, isOpen, onClose, onSuccess, availableAccou
             <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-luma-smoke mb-1.5">
-                  Sinkronisasi rekening
+                  Sumber saldo
                 </label>
                 <CustomSelect
-                  label="Sinkronisasi rekening"
+                  label="Sumber saldo"
                   options={accountOptions}
                   value={linkedAccount}
                   onChange={(val) => setLinkedAccount(val)}
-                  placeholder="Pilih rekening terhubung"
+                  placeholder="Pilih sumber saldo"
                 />
               </div>
 

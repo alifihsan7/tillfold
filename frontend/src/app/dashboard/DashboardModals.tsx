@@ -389,6 +389,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         onClose={() => setIsAddGoalModalOpen(false)}
         onSuccess={fetchData}
         availableAccounts={availableAccountNames}
+        pocketAccounts={activeAccounts}
       />
 
       <EditGoalModal
@@ -398,6 +399,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         onSuccess={fetchData}
         availableAccounts={goalToEdit?.linked_account && !availableAccountNames.includes(goalToEdit.linked_account)
           ? [...availableAccountNames, goalToEdit.linked_account] : availableAccountNames}
+        pocketAccounts={activeAccounts}
       />
 
       <ConfirmModal

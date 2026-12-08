@@ -1,0 +1,210 @@
+import { FinancialSummary } from "./ui/FinancialSummary";
+import React, { useState } from "react";
+import { BillPaymentModal } from "./BillPaymentModal";
+import { Trash2, Calendar, Edit2, Clock, Pause, Play } from "@/components/icons";
+import { Skeleton } from "./ui/Skeleton";
+import { Button } from "./ui/controls";
+import { todayWib } from "@/lib/transactionCalendar";
+
+export interface SubscriptionItem {
+  id: number;
+  name: string;
+  amount: number;
+  category: string;
+  account: string;
+  billing_cycle: string;
+  billing_day: number;
+  billing_type?: "fixed_day" | "exact_date";
+  exact_due_date?: string;
+  is_active: boolean;
+  notes?: string;
+  days_until_due?: number;
+  next_billing_date?: string;
+  payment_period?: string | null;
+  payment_due_date?: string | null;
+  is_paid?: boolean;
+  paid_date?: string | null;
+  payment_transaction_id?: number | null;
+  paid_amount?: number | null;
+}
+
+export interface SubscriptionsData {
+  total_monthly_commitment: number;
+  active_count: number;
+  upcoming_this_week: number;
+  items: SubscriptionItem[];
+}
+
+interface SubscriptionsViewProps {
+  subsData: SubscriptionsData;
+  formatRupiah: (val: number) => string;
+  onToggleActive: (sub: SubscriptionItem) => void;
+  onDelete: (id: number) => void;
+  onEdit?: (sub: SubscriptionItem) => void;
+  loading?: boolean;
+  onPaymentChanged?: () => void;
+}
+
+export function SubscriptionsView({
+  subsData,
+  formatRupiah,
+  onToggleActive,
+  onDelete,
+  onEdit,
+  loading,
+  onPaymentChanged,
+}: SubscriptionsViewProps) {
+  const [payId, setPayId] = useState<number | null>(null);
+  const today = todayWib();
+  return (
+    <div className="ai7-subscriptions space-y-8">
+      <FinancialSummary heading="Ringkasan tagihan" loading={loading}
+        primary={{ label: "Komitmen bulanan", value: formatRupiah(subsData.total_monthly_commitment), description: "Total tagihan aktif, disetarakan per bulan" }}
+        supporting={[{ label: "Tagihan aktif", value: subsData.active_count }, { label: "Jatuh tempo pekan ini", value: subsData.upcoming_this_week }]} />
+
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 className="ai7-type-card text-luma-ivory">
+              Daftar tagihan
+            </h3>
+            <p className="text-xs text-luma-smoke mt-0.5">
+              {subsData.items.length} tagihan terdaftar
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="luma-matte p-5 space-y-4"
+              >
+                <div className="flex justify-between items-start">
+                  <div className="space-y-1.5">
+                    <Skeleton className="w-28 h-5 rounded-full" />
+                    <Skeleton className="w-16 h-3 rounded-full" />
+                  </div>
+                  <Skeleton className="w-12 h-5 rounded-full" />
+                </div>
+                <Skeleton className="w-36 h-6 rounded-full" />
+                <div className="pt-2 border-t border-luma-smokeline flex justify-between">
+                  <Skeleton className="w-24 h-4 rounded-full" />
+                  <Skeleton className="w-16 h-4 rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {subsData.items.map((sub) => {
+            const isExact = sub.billing_type === "exact_date";
+            const isYearly = sub.billing_cycle === "yearly";
+            const missingDate = isYearly && !sub.next_billing_date;
+            const days = sub.days_until_due ?? 99;
+            const paymentOverdue = !sub.is_paid && sub.is_active && Boolean(sub.payment_due_date && sub.payment_due_date < today);
+            const isExpired = paymentOverdue || (!sub.is_paid && isExact && days < 0);
+            const isToday = !sub.is_paid && days === 0;
+            const isUpcoming = !sub.is_paid && days <= 3 && days >= 0;
+
+            return (
+              <div
+                key={sub.id}
+                className="luma-matte p-5 space-y-4"
+              >
+                <div className="flex flex-wrap justify-between items-start gap-3">
+                  <div className="min-w-[min(100%,180px)] flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-base font-semibold text-luma-ivory break-words">
+                        {sub.name}
+                      </span>
+                    </div>
+                    <span className="text-xs text-luma-smoke font-sans truncate block mt-0.5">{sub.category}</span>
+                  </div>
+                  <span
+                    className={`ui-badge shrink-0 ${
+                      sub.is_paid ? "ui-badge--positive" : !sub.is_active ? "ui-badge--neutral"
+                        : isExpired ? "ui-badge--negative"
+                        : isToday || isUpcoming ? "ui-badge--warning"
+                        : "ui-badge--neutral"
+                    }`}
+                  >
+                    {sub.is_paid ? "Lunas periode ini" : paymentOverdue ? "Belum dicatat" : !sub.is_active
+                      ? "Dijeda"
+                      : missingDate
+                      ? "Tanggal belum diatur"
+                      : isExpired
+                      ? `Lewat ${Math.abs(days)} hari`
+                      : isToday
+                      ? "Jatuh tempo hari ini"
+                      : `${days} hari lagi`}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="ai7-type-metric text-luma-ivory tracking-tight truncate">
+                    {formatRupiah(sub.amount)}
+                    <span className="text-xs font-normal text-luma-smoke font-sans">
+                      {isExact ? " / periode" : isYearly ? " / tahun" : " / bulan"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-luma-smoke font-sans mt-1 truncate">
+                    {isExact ? (
+                      <>
+                        <Clock className="w-3.5 h-3.5 text-luma-secondary shrink-0" />
+                        <span className="truncate">
+                          Jatuh tempo <strong>{sub.exact_due_date || sub.next_billing_date}</strong>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Calendar className="w-3.5 h-3.5 text-luma-secondary shrink-0" />
+                      <span className="truncate">{isYearly
+                        ? (missingDate ? "Atur tanggal tahunan lewat Ubah" : `Jatuh tempo ${sub.next_billing_date}`)
+                        : `Setiap tanggal ${sub.billing_day} (${sub.next_billing_date})`}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {sub.notes && (
+                  <div className="text-xs text-luma-smoke luma-readout p-2.5 rounded-xl font-sans">
+                    {sub.notes}
+                  </div>
+                )}
+
+                {sub.payment_due_date && <p className="text-xs text-luma-smoke">
+                  Periode jatuh tempo {sub.payment_due_date}{sub.is_paid ? " · Dibayar " + formatRupiah(sub.paid_amount ?? sub.amount) + " pada " + sub.paid_date : " · Belum dicatat pembayarannya"}
+                </p>}
+
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-luma-smokeline">
+                  {sub.is_active && sub.payment_period && !sub.is_paid && onPaymentChanged &&
+                    <Button variant={isToday || paymentOverdue ? "primary" : "secondary"} onClick={() => setPayId(sub.id)}
+                      aria-label={"Catat pembayaran " + sub.name}>Catat pembayaran</Button>}
+                  {onEdit && (
+                    <Button variant="ghost" onClick={() => onEdit(sub)} aria-label={`Ubah tagihan ${sub.name}`}>
+                      <Edit2 size={16} aria-hidden="true" />
+                      <span>Ubah</span>
+                    </Button>
+                  )}
+                  <Button variant="ghost" onClick={() => onToggleActive(sub)} aria-label={`${sub.is_active ? "Jeda" : "Aktifkan"} tagihan ${sub.name}`}>
+                    {sub.is_active ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                    <span>{sub.is_active ? "Jeda" : "Aktifkan"}</span>
+                  </Button>
+                  <Button variant="danger-quiet" className="ml-auto" onClick={() => onDelete(sub.id)} aria-label={`Hapus tagihan ${sub.name}`}>
+                    <Trash2 size={16} aria-hidden="true" />
+                    <span>Hapus</span>
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        )}
+      </div>
+      {payId !== null && <BillPaymentModal key={payId} subscriptionId={payId}
+        onClose={() => setPayId(null)} onChanged={() => onPaymentChanged?.()} />}
+    </div>
+  );
+}

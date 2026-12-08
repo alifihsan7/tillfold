@@ -1,0 +1,455 @@
+import React, { useState } from "react";
+import { CreditCard, Trash2, Edit2 } from "@/components/icons";
+import { Skeleton } from "./ui/Skeleton";
+import { Button, SegmentedControl } from "./ui/controls";
+import { authFetch } from "@/lib/api";
+import { CustomModal } from "./ui/CustomModal";
+import { ConfirmModal } from "./ui/ConfirmModal";
+import { ReconcileAccountModal } from "./ReconcileAccountModal";
+
+export interface AccountItem {
+  id?: number;
+  name: string;
+  type?: string;
+  tag?: string | null;
+  color?: string;
+  initial_balance?: number;
+  current_balance?: number;
+  is_archived?: boolean;
+}
+
+interface AccountGridProps {
+  summary: {
+    expense: number;
+    accounts?: { account: string; balance: number; expense?: number }[];
+    safe_to_spend?: {
+      pocket_spent: number;
+      pocket_remaining: number;
+      cycle_days?: number;
+      pocket_budget?: number;
+      pocket_account?: string;
+    };
+  };
+  customAccounts?: AccountItem[];
+  formatRupiah: (val: number) => string;
+  loading?: boolean;
+  onAccountDeleted?: () => void;
+  onEditAccount?: (acc: AccountItem) => void;
+  onReconciled?: () => void;
+  onArchiveChanged?: () => void;
+}
+
+const ACCOUNT_COLOR_DOTS: Record<string, string> = {
+  amberGold: "bg-amber-500", cyanHub: "bg-cyan-500", teal: "bg-teal-500",
+  purpleLock: "bg-purple-500", blue: "bg-blue-600", coralFall: "bg-rose-500",
+  ember: "bg-luma-ember", sage: "bg-luma-sage", mintRise: "bg-emerald-500",
+};
+
+// Account role is a category, not a financial status: one neutral badge style,
+// so green, coral and transfer blue keep their meaning elsewhere.
+const ROLE_BADGE_CLASS = "ui-badge ui-badge--neutral border-transparent";
+
+export function getAccountRoleBadge(type?: string): { label: string; className: string } {
+  const t = (type || "").toLowerCase().trim();
+  switch (t) {
+    case "gajian":
+      return {
+        label: "Gajian",
+        className: ROLE_BADGE_CLASS,
+      };
+    case "operasional":
+      return {
+        label: "Operasional",
+        className: ROLE_BADGE_CLASS,
+      };
+    case "tagihan":
+      return {
+        label: "Tagihan",
+        className: ROLE_BADGE_CLASS,
+      };
+    case "darurat":
+      return {
+        label: "Dana darurat",
+        className: ROLE_BADGE_CLASS,
+      };
+    case "tabungan":
+      return {
+        label: "Tabungan",
+        className: ROLE_BADGE_CLASS,
+      };
+    case "investasi":
+      return {
+        label: "Investasi",
+        className: ROLE_BADGE_CLASS,
+      };
+    case "ewallet":
+      return {
+        label: "E-wallet",
+        className: ROLE_BADGE_CLASS,
+      };
+    default:
+      return {
+        label: type || "Akun",
+        className: ROLE_BADGE_CLASS,
+      };
+  }
+}
+
+export function getDefaultTagForType(type?: string): string {
+  const t = (type || "").toLowerCase().trim();
+  switch (t) {
+    case "operasional":
+      return "Operasional & saku harian";
+    case "tagihan":
+      return "Tagihan & autodebet";
+    case "gajian":
+      return "Rekening pemasukan utama";
+    case "tabungan":
+      return "Tabungan & simpanan";
+    case "investasi":
+      return "Investasi";
+    case "darurat":
+      return "Dana darurat";
+    case "ewallet":
+      return "Dompet digital";
+    default:
+      return "Rekening aktif";
+  }
+}
+
+export function AccountGrid({ summary, customAccounts = [], formatRupiah, loading, onAccountDeleted, onEditAccount, onReconciled, onArchiveChanged }: AccountGridProps) {
+  const [showArchived, setShowArchived] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<AccountItem | null>(null);
+  const [archivePending, setArchivePending] = useState(false);
+  const [archiveError, setArchiveError] = useState("");
+  const archiveAccount = async () => {
+    if (!archiveTarget?.id || archivePending) return;
+    setArchivePending(true);
+    setArchiveError("");
+    try {
+      const response = await authFetch(`/api/v1/accounts/${archiveTarget.id}/archive`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_archived: !archiveTarget.is_archived }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(typeof data?.detail === "string" ? data.detail : "Status rekening gagal disimpan.");
+      }
+      setArchiveTarget(null);
+      onArchiveChanged?.();
+    } catch (error) {
+      setArchiveError(error instanceof Error ? error.message : "Status rekening gagal disimpan.");
+    } finally { setArchivePending(false); }
+  };
+  const [reconcileId, setReconcileId] = useState<number | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<{ id: number; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteAccount = async () => {
+    if (!confirmDelete) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await authFetch(`/api/v1/accounts/${confirmDelete.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const err = await res.json();
+        setDeleteError(err.detail || "Gagal menghapus rekening");
+        setIsDeleting(false);
+        return;
+      }
+      setConfirmDelete(null);
+      if (onAccountDeleted) onAccountDeleted();
+    } catch {
+      setDeleteError("Terjadi kesalahan jaringan saat menghapus rekening");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const balanceMap = (summary.accounts || []).reduce<Record<string, number>>((acc, item) => {
+    acc[item.account] = item.balance;
+    return acc;
+  }, {});
+
+  const expenseMap = (summary.accounts || []).reduce<Record<string, number>>((acc, item) => {
+    acc[item.account] = item.expense ?? 0;
+    return acc;
+  }, {});
+
+  const pocketSpent = summary.safe_to_spend?.pocket_spent ?? 0;
+  const cycleDays = summary.safe_to_spend?.cycle_days ?? 14;
+  const cycleBadge = `${cycleDays} hari`;
+  const pocketBudget = summary.safe_to_spend?.pocket_budget && summary.safe_to_spend.pocket_budget > 0
+    ? summary.safe_to_spend.pocket_budget
+    : 0;
+
+  const pocketAccountName = (summary.safe_to_spend?.pocket_account || "").toLowerCase();
+  const lumaKeyFor = (color?: string) => {
+    if (color === "teal") return "sage";
+    if (color === "purpleLock" || color === "coralFall") return "coralFall";
+    if (color === "blue" || color === "cyanHub") return "blue";
+    if (color === "amberGold") return "amberGold";
+    return "ember";
+  };
+
+  const allDisplayAccounts = customAccounts.map((ca) => {
+        const colorKey = lumaKeyFor(ca.color);
+        const bal = ca.current_balance ?? balanceMap[ca.name] ?? 0;
+        const isPocket = ca.name.toLowerCase() === pocketAccountName || (pocketAccountName === "" && ca.name.toLowerCase().includes("mandiri"));
+        const roleBadge = getAccountRoleBadge(ca.type);
+        return {
+          id: ca.id,
+          name: ca.name,
+          type: ca.type,
+          tag: ca.tag || getDefaultTagForType(ca.type),
+          balance: bal,
+          spent: isPocket ? pocketSpent : (expenseMap[ca.name] ?? 0),
+          allocated: isPocket ? pocketBudget : 0,
+          colorKey,
+          roleBadge,
+          isPocket,
+          cycleBadge,
+          isCustom: true,
+          is_archived: !!ca.is_archived,
+        };
+      });
+
+  if (loading) {
+    return (
+      <div className="ai7-account-grid">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div
+            key={i}
+            className="ai7-account-card luma-glass p-5 flex flex-col justify-between space-y-4"
+          >
+            <div>
+              <div className="flex justify-between items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="w-9 h-9 rounded-full" />
+                  <Skeleton className="w-20 h-4 rounded-full" />
+                </div>
+                <Skeleton className="w-12 h-4 rounded-full" />
+              </div>
+              <Skeleton className="w-32 h-3 rounded-full mt-2.5" />
+              <div className="mt-4">
+                <Skeleton className="w-28 h-6 rounded-full" />
+                <Skeleton className="w-20 h-3 rounded-full mt-1.5" />
+              </div>
+            </div>
+            <div className="pt-3 border-t border-luma-smokeline">
+              <Skeleton className="w-full h-1.5 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <SegmentedControl label="Status rekening" value={showArchived ? "archived" : "active"}
+        onChange={(value) => setShowArchived(value === "archived")} options={[
+          { value: "active", label: `Aktif (${allDisplayAccounts.filter((account) => !account.is_archived).length})` },
+          { value: "archived", label: `Arsip (${allDisplayAccounts.filter((account) => account.is_archived).length})` },
+        ]} />
+      {showArchived && <p className="text-sm text-luma-smoke">Saldo dan riwayat rekening arsip tetap tersimpan.</p>}
+      {showArchived && !allDisplayAccounts.some((account) => account.is_archived) && <p className="luma-matte p-4 text-sm text-luma-smoke">Belum ada rekening yang diarsipkan.</p>}
+      {allDisplayAccounts.length === 0 && <p className="luma-matte p-4 text-sm text-luma-smoke">Belum ada rekening untuk ditampilkan.</p>}
+      <div className="ai7-account-grid fold-stagger">
+      {allDisplayAccounts.filter((account) => account.is_archived === showArchived).map((acc) => {
+        const hasPlafon = acc.allocated > 0;
+        const pctUsed = hasPlafon ? Math.min(100, Math.round((acc.spent / acc.allocated) * 100)) : 0;
+        const isInvest = (acc.type || "").toLowerCase() === "investasi"
+          || acc.name.toLowerCase().includes("invest")
+          || acc.name.toLowerCase().includes("bibit");
+
+        return (
+          <div
+            key={acc.name}
+            className="ai7-account-card luma-glass p-5 flex flex-col justify-between"
+          >
+            <div className="min-w-0">
+              <div className="ai7-account-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span
+                    aria-hidden="true"
+                    className="ai7-account-icon relative w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span className={`absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full ${ACCOUNT_COLOR_DOTS[acc.colorKey] || "bg-luma-ember"}`} />
+                  </span>
+                  <span className="text-luma-ivory font-semibold text-sm sm:text-base min-w-0 [overflow-wrap:anywhere] leading-snug flex-1">
+                    {acc.name}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0 justify-end">
+                  {acc.id && onEditAccount && (
+                    <button
+                      type="button"
+                      title={`Ubah rekening ${acc.name}`}
+                      aria-label={`Ubah rekening ${acc.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const found = customAccounts.find((c) => c.id === acc.id);
+                        onEditAccount(
+                          found || {
+                            id: acc.id,
+                            name: acc.name,
+                            type: acc.type,
+                            tag: acc.tag,
+                            color: "amberGold",
+                            current_balance: acc.balance,
+                          }
+                        );
+                      }}
+                      className="luma-touch min-w-[44px] inline-flex items-center justify-center text-luma-smoke hover:text-luma-ivory hover:bg-luma-coal transition-colors cursor-pointer"
+                    >
+                      <Edit2 size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                  {acc.id && onAccountDeleted && (
+                    <button
+                      type="button"
+                      title={`Hapus rekening ${acc.name}`}
+                      aria-label={`Hapus rekening ${acc.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setConfirmDelete({ id: acc.id!, name: acc.name });
+                      }}
+                      className="luma-touch min-w-[44px] inline-flex items-center justify-center text-luma-smoke hover:text-luma-coral hover:bg-luma-coral/10 rounded-full transition-colors cursor-pointer"
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="ai7-account-badges flex flex-wrap items-center gap-2 mt-3">
+                <span className={`text-xs font-medium px-2.5 py-1 rounded-badge border ${acc.roleBadge.className}`}>
+                  {acc.roleBadge.label}
+                </span>
+                {acc.isPocket && (
+                  <span className="text-xs font-medium px-2 py-1 rounded-badge bg-white/[0.05] text-luma-smoke border border-luma-smokeline">
+                    {acc.cycleBadge}
+                  </span>
+                )}
+              </div>
+
+              <div className="text-xs text-luma-smoke mt-2 w-full break-words leading-relaxed">
+                {acc.tag}
+              </div>
+
+              <div className="mt-4">
+                <div className="text-xs text-luma-smoke font-semibold ">
+                  Saldo rekening
+                </div>
+                <div className="ai7-type-metric text-luma-ivory mt-1 tracking-tight break-words tabular-nums">
+                  {formatRupiah(acc.balance)}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-luma-smokeline">
+              {acc.is_archived ? <p className="text-xs text-luma-smoke">Diarsipkan · tersedia di riwayat</p> : isInvest ? (
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5 text-xs text-luma-sage font-sans">
+                    <span className="whitespace-nowrap">Target portofolio</span>
+                    <span className="whitespace-nowrap font-semibold tabular-nums">+{formatRupiah(acc.allocated)}/siklus</span>
+                  </div>
+                  <div className="h-1.5 bg-black/25 rounded-full overflow-hidden">
+                    <div style={{ width: "100%" }} className="h-full bg-luma-sage rounded-full"></div>
+                  </div>
+                </div>
+              ) : hasPlafon ? (
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-sans">
+                    <span className="text-luma-smoke whitespace-nowrap">
+                      Terpakai{" "}
+                      <strong
+                        className={
+                          pctUsed > 85
+                            ? "text-luma-coral"
+                            : pctUsed > 60
+                            ? "text-luma-gold"
+                            : "text-luma-ivory"
+                        }
+                      >
+                        {pctUsed}%
+                      </strong>
+                    </span>
+                    <span className="text-luma-smoke whitespace-nowrap text-right tabular-nums">
+                      Plafon:{" "}
+                      <strong className="text-luma-ivory font-medium">
+                        {formatRupiah(acc.allocated)}
+                      </strong>
+                    </span>
+                  </div>
+                  <div
+                    className="h-1.5 bg-black/25 rounded-full overflow-hidden"
+                    role="progressbar"
+                    aria-valuenow={pctUsed}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Pemakaian ${acc.name} ${pctUsed} persen`}
+                  >
+                    <div
+                      style={{ width: `${pctUsed}%` }}
+                      className={`h-full rounded-full ${
+                        pctUsed > 85 ? "bg-luma-coral" : pctUsed > 60 ? "bg-luma-gold" : "bg-luma-ember"
+                      }`}
+                    ></div>
+                  </div>
+                </div>
+              ) : acc.balance <= 0 ? (
+                <div className="flex items-center justify-between text-xs text-luma-smoke font-sans py-1">
+                  <span>Status</span>
+                  <span className={`shrink-0 font-semibold ${acc.balance < 0 ? "text-luma-coral" : "text-luma-smoke"}`}>
+                    {acc.balance < 0 ? "Saldo negatif" : "Saldo kosong"}
+                  </span>
+                </div>
+              ) : null}
+              {acc.id && !acc.is_archived && onReconciled && <Button variant="secondary" onClick={() => setReconcileId(acc.id!)}
+                aria-label={"Cocokkan saldo " + acc.name} className="mt-3 w-full">Cocokkan saldo</Button>}
+              {acc.id && onArchiveChanged && <Button variant="secondary" className="mt-3 w-full"
+                disabled={!acc.is_archived && allDisplayAccounts.filter((account) => !account.is_archived).length <= 1}
+                aria-label={`${acc.is_archived ? "Aktifkan kembali" : "Arsipkan"} rekening ${acc.name}`}
+                onClick={() => { setArchiveError(""); setArchiveTarget({ id: acc.id, name: acc.name, is_archived: acc.is_archived }); }}>
+                {acc.is_archived ? "Aktifkan kembali" : "Arsipkan rekening"}
+              </Button>}
+
+            </div>
+          </div>
+        );
+      })}
+
+      </div>
+      <CustomModal isOpen={!!archiveTarget} onClose={() => { if (!archivePending) setArchiveTarget(null); }}
+        title={archiveTarget?.is_archived ? "Aktifkan rekening?" : "Arsipkan rekening?"} maxWidth="md">
+        <div className="space-y-4">
+          <p className="text-sm"><strong>{archiveTarget?.name}</strong></p>
+          <p className="text-sm text-luma-smoke">{archiveTarget?.is_archived ? "Rekening akan tersedia lagi untuk transaksi baru." : "Rekening disembunyikan dari pilihan transaksi baru. Saldo dan riwayat tetap tersimpan."}</p>
+          {!archiveTarget?.is_archived && <p className="text-sm text-luma-smoke">Jika dipakai sebagai default gaji atau belanja, rekening aktif lain akan menggantikannya.</p>}
+          {archiveError && <p role="alert" className="text-sm text-luma-coral">{archiveError}</p>}
+          <div className="ui-dialog-actions">
+            <Button variant="secondary" disabled={archivePending} onClick={() => setArchiveTarget(null)}>Batal</Button>
+            <Button variant="primary" disabled={archivePending} onClick={() => void archiveAccount()}>{archivePending ? "Menyimpan…" : archiveTarget?.is_archived ? "Aktifkan kembali" : "Arsipkan"}</Button>
+          </div>
+        </div>
+      </CustomModal>
+      {reconcileId !== null && <ReconcileAccountModal key={reconcileId} accountId={reconcileId}
+        onClose={() => setReconcileId(null)} onSuccess={() => onReconciled?.()} />}
+      <ConfirmModal
+        isOpen={!!confirmDelete}
+        onClose={() => { if (!isDeleting) { setConfirmDelete(null); setDeleteError(null); } }}
+        onConfirm={handleDeleteAccount}
+        title="Hapus rekening?"
+        message={<>Rekening <strong className="text-luma-ivory">{confirmDelete?.name}</strong> dan seluruh riwayat transaksinya akan dihapus permanen. Minimal satu rekening aktif harus tersisa.</>}
+        confirmText={isDeleting ? "Menghapus…" : "Hapus rekening"}
+        loading={isDeleting}
+        error={deleteError}
+      />
+    </div>
+  );
+}

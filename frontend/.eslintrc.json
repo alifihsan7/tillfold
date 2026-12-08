@@ -1,0 +1,23 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "no-restricted-syntax": ["error",
+      {
+        "selector": "Literal[value=/(^|[\\s:])(text|bg|border|ring|from|to|via|fill|stroke|divide|placeholder)-(mintRise|coralFall|cyanHub|amberGold|purpleLock|slateText-[a-z]+|obsidian-[a-z]+|white\\b(?!\\x2F))/]",
+        "message": "Legacy color token. Use the luma-* tokens from tailwind.config.ts (sage, coral, gold, ivory, smoke, surface)."
+      },
+      {
+        "selector": "TemplateElement[value.raw=/(^|[\\s:])(text|bg|border|ring|from|to|via|fill|stroke|divide|placeholder)-(mintRise|coralFall|cyanHub|amberGold|purpleLock|slateText-[a-z]+|obsidian-[a-z]+|white\\b(?!\\x2F))/]",
+        "message": "Legacy color token. Use the luma-* tokens from tailwind.config.ts (sage, coral, gold, ivory, smoke, surface)."
+      },
+      {
+        "selector": "Literal[value=/(^|\\s)(shadow-(xs|sm|md|lg|xl)|luma-action|ai7-tab-group)(\\s|$)/]",
+        "message": "Use Button, SegmentedControl or Badge from components/ui/controls instead of one-off button, tab or shadow classes."
+      },
+      {
+        "selector": "TemplateElement[value.raw=/(^|\\s)(shadow-(xs|sm|md|lg|xl)|luma-action|ai7-tab-group)(\\s|$)/]",
+        "message": "Use Button, SegmentedControl or Badge from components/ui/controls instead of one-off button, tab or shadow classes."
+      }
+    ]
+  }
+}

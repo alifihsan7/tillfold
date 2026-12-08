@@ -1,0 +1,79 @@
+export type PocketTone = "safe" | "warning" | "danger" | "neutral";
+
+export interface PocketStatusResult {
+  label: string;
+  tone: PocketTone;
+  percentage: number | null;
+}
+
+/**
+ * Logika status kantong berbasis Saldo Kas Riil (Sub-Account) & Kecukupan Saldo.
+ *
+ * @param target - Target komitmen tagihan / sinking fund (0 jika kantong bebas)
+ * @param isFreePocket - True jika kantong merupakan unallocated pool / kas bebas (cth: Kantong Utama)
+ */
+export function getPocketStatus(
+  balance: number,
+  target: number = 0,
+  isFreePocket: boolean | number = false
+): PocketStatusResult {
+  // Dukungan backward compatibility jika dipanggil dengan tanda tangan lama (target, spent, remaining)
+  let actualBalance = balance;
+  let actualTarget = target;
+  let isFree = false;
+
+  if (typeof isFreePocket === "number") {
+    actualTarget = balance;
+    actualBalance = isFreePocket;
+    isFree = actualTarget <= 0;
+  } else {
+    isFree = Boolean(isFreePocket) || actualTarget <= 0;
+  }
+
+  if (actualBalance < 0) {
+    return {
+      label: "Saldo negatif",
+      tone: "danger",
+      percentage: null,
+    };
+  }
+
+  if (isFree) {
+    if (actualBalance > 0) {
+      return {
+        label: "Kas siap pakai",
+        tone: "safe",
+        percentage: null,
+      };
+    }
+    return {
+      label: "Saldo kosong",
+      tone: "neutral",
+      percentage: null,
+    };
+  }
+
+  const percentage = Math.min(100, Math.max(0, Math.round((actualBalance / actualTarget) * 100)));
+
+  if (actualBalance >= actualTarget) {
+    return {
+      label: "Target terpenuhi",
+      tone: "safe",
+      percentage,
+    };
+  }
+
+  if (actualBalance > 0) {
+    return {
+      label: "Mengisi",
+      tone: "warning",
+      percentage,
+    };
+  }
+
+  return {
+    label: "Belum terisi",
+    tone: "neutral",
+    percentage: 0,
+  };
+}

@@ -1,0 +1,39 @@
+# Environment secrets & tokens
+.env
+*credentials*.json
+service_account.json
+
+# SQLite Databases
+*.db
+*.sqlite3
+*.xlsx
+
+# Backups & SQL dumps
+backups/
+*.sql
+*.sql.gz
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build output served by the web service; built on deploy.
+static/

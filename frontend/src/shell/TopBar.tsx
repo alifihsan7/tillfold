@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "@/ui/useDismiss";
 import type { PeriodOption } from "@/lib/period";
 import { authFetch } from "@/lib/api";
-import { Menu, MenuLink, MenuOption, RoundButton } from "@/ui";
+import { Button, Field, Menu, MenuLink, MenuOption, RoundButton, Toggle } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import styles from "./shell.module.css";
 
@@ -13,10 +13,29 @@ export interface AccountAction { label: string; hint?: string; href?: string; di
 const recent = 3;
 
 
+type PeriodGroup = Exclude<PeriodOption["type"], "custom"> | "custom";
+type PeriodLists = Record<Exclude<PeriodGroup, "custom">, PeriodOption[]>;
+
+const groups: { value: PeriodGroup; label: string }[] = [
+  { value: "cycle", label: "Siklus" },
+  { value: "week", label: "Mingguan" },
+  { value: "month", label: "Bulanan" },
+  { value: "custom", label: "Kustom" },
+];
+
+const shortDate = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+function customPeriod(start: string, end: string): PeriodOption {
+  const label = `${shortDate.format(new Date(`${start}T00:00:00`))} – ${shortDate.format(new Date(`${end}T00:00:00`))}`;
+  return { id: `custom_${start}_${end}`, type: "custom", label, start, end };
+}
+
 export function PeriodMenu({ value, onChange }: { value: PeriodOption; onChange: (period: PeriodOption) => void }) {
   const [open, setOpen] = useState(false);
+  const [group, setGroup] = useState<PeriodGroup>(value.type);
   const [more, setMore] = useState(false);
-  const [lists, setLists] = useState<{ cycles: PeriodOption[]; months: PeriodOption[] }>({ cycles: [], months: [] });
+  const [range, setRange] = useState({ start: value.type === "custom" ? value.start : "", end: value.type === "custom" ? value.end : "" });
+  const [lists, setLists] = useState<PeriodLists>({ cycle: [], week: [], month: [] });
   const latest = useRef({ value, onChange });
   latest.current = { value, onChange };
   const ref = useDismiss(open, () => setOpen(false));
@@ -29,34 +48,54 @@ export function PeriodMenu({ value, onChange }: { value: PeriodOption; onChange:
         if (request.signal.aborted || !data) return;
         const cycles: PeriodOption[] = data.cycles ?? [];
         const current = cycles.find((cycle) => cycle.is_current);
-        setLists({ cycles: current ? [current, ...cycles.filter((cycle) => cycle !== current)] : cycles, months: data.months ?? [] });
+        setLists({
+          cycle: current ? [current, ...cycles.filter((cycle) => cycle !== current)] : cycles,
+          week: data.weeks ?? [],
+          month: data.months ?? [],
+        });
         if (current && latest.current.value.id === "cycle_current") latest.current.onChange(current);
       })
       .catch(() => undefined);
     return () => request.abort();
   }, []);
 
+  const toggle = () => { if (!open) { setGroup(value.type); setMore(false); } setOpen(!open); };
   const pick = (period: PeriodOption) => { onChange(period); setOpen(false); };
-  const cycles = more ? lists.cycles : lists.cycles.slice(0, recent);
-  const months = more ? lists.months : lists.months.slice(0, 2);
+  const options = group === "custom" ? [] : lists[group];
+  const shown = more ? options : options.slice(0, recent);
+  const rangeReady = Boolean(range.start && range.end && range.start <= range.end);
 
   return (
     <div ref={ref} style={{ position: "relative" }}>
-      <button type="button" className={styles.period} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className={styles.period} aria-haspopup="dialog" aria-expanded={open} onClick={toggle}>
         {value.label || "Pilih periode"}
         <Glyph name="chevron" size={14} weight={2.4} />
       </button>
       {open && (
-        <Menu className={styles.periodMenu} role="listbox" aria-label="Periode" label="Siklus gajian">
-          {cycles.map((period) => (
-            <MenuOption key={period.id} selected={period.id === value.id} onClick={() => pick(period)}>{period.label}</MenuOption>
-          ))}
-          {months.length > 0 && <MenuOption disabled aria-hidden="true" style={{ minHeight: 28, fontSize: 12, color: "var(--color-muted)" }}>Bulan</MenuOption>}
-          {months.map((period) => (
-            <MenuOption key={period.id} selected={period.id === value.id} onClick={() => pick(period)}>{period.label}</MenuOption>
-          ))}
-          {(lists.cycles.length > recent || lists.months.length > 2) && (
-            <MenuOption onClick={() => setMore(!more)}>{more ? "Tampilkan lebih sedikit" : "Periode sebelumnya"}</MenuOption>
+        <Menu className={styles.periodMenu} aria-label="Periode">
+          <div className={styles.periodGroups}>
+            <Toggle label="Jenis periode" value={group} options={groups} onChange={(next) => { setGroup(next); setMore(false); }} />
+          </div>
+          {group === "custom" ? (
+            <form className={styles.periodRange} onSubmit={(event) => { event.preventDefault(); if (rangeReady) pick(customPeriod(range.start, range.end)); }}>
+              <div className={styles.periodDates}>
+                <Field label="Dari" type="date" value={range.start} max={range.end || undefined}
+                  onChange={(event) => setRange({ ...range, start: event.target.value })} />
+                <Field label="Sampai" type="date" value={range.end} min={range.start || undefined}
+                  onChange={(event) => setRange({ ...range, end: event.target.value })} />
+              </div>
+              <Button type="submit" variant="ink" disabled={!rangeReady}>Tampilkan</Button>
+            </form>
+          ) : (
+            <div role="listbox" aria-label={groups.find((item) => item.value === group)?.label}>
+              {shown.map((period) => (
+                <MenuOption key={period.id} selected={period.id === value.id} onClick={() => pick(period)}>{period.label}</MenuOption>
+              ))}
+              {options.length === 0 && <p className={styles.periodEmpty}>Belum ada periode.</p>}
+              {options.length > recent && (
+                <MenuOption onClick={() => setMore(!more)}>{more ? "Tampilkan lebih sedikit" : "Periode sebelumnya"}</MenuOption>
+              )}
+            </div>
           )}
         </Menu>
       )}

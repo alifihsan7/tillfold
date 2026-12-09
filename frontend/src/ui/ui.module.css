@@ -58,7 +58,7 @@
   align-items: flex-start;
   justify-content: center;
   overflow-y: auto;
-  padding: 120px 16px 40px;
+  padding: clamp(24px, 10vh, 120px) 16px 40px;
   background: rgb(14 15 12 / 0.42);
   animation: fade-in var(--duration-base) ease both;
 }
@@ -78,6 +78,12 @@
   animation: pop-in var(--duration-base) var(--ease-spring) both;
 }
 .dialog[data-size="sm"] { width: 440px; gap: 16px; }
+.dialog[data-wide="true"] { width: 940px; }
+.dialogBody { display: flex; flex-direction: column; gap: 14px; }
+.dialog[data-size="sm"] .dialogBody { gap: 16px; }
+.dialog[data-wide="true"] .dialogBody { display: block; column-count: 2; column-gap: 32px; }
+.dialog[data-wide="true"] .dialogBody > * { margin: 0 0 14px; break-inside: avoid; }
+.dialog[data-wide="true"] .dialogBody > [data-span="all"] { column-span: all; }
 .dialogHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .dialogTitle { margin: 0; font-size: 20px; font-weight: 800; }
 .dialogSub { margin: 2px 0 0; font-size: 14px; color: var(--color-muted); }

@@ -1,9 +1,10 @@
 "use client";
 
 import {
-  useEffect, useId, useRef, useState,
+  useEffect, useId, useLayoutEffect, useRef, useState,
   type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
+import { withTransition } from "@/lib/motion";
 import type { CategoryItem } from "@/lib/categories";
 import { categoryTone } from "@/lib/categoryTone";
 import { faceVars, findInstitution, initials } from "@/lib/institutions";
@@ -44,8 +45,33 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
 }) {
   const titleId = useId();
   const ref = useRef<HTMLFormElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
+  const backdrop = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+
+  // A form taller than the screen spreads into two columns instead of scrolling; the sum check keeps it from flipping back and forth.
+  useLayoutEffect(() => {
+    const form = ref.current, content = body.current;
+    if (!form || !content) return;
+    const measure = () => {
+      const room = window.innerHeight - 80;
+      if (window.innerWidth < 960) { setWide(false); return; }
+      setWide((current) => current ? form.offsetHeight + content.offsetHeight > room * 0.9 : form.offsetHeight > room);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
+  const dismiss = () => {
+    // Named only while closing, so a confirm dialog stacked on top never shares the name.
+    if (ref.current) ref.current.style.viewTransitionName = "dialog";
+    if (backdrop.current) backdrop.current.style.viewTransitionName = "dialog-backdrop";
+    withTransition(onClose);
+  };
+  const close = useRef(dismiss);
+  close.current = dismiss;
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -61,17 +87,17 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
   }, []);
 
   return (
-    <div className={styles.overlay} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <form ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog} data-size={size}
+    <div ref={backdrop} className={styles.overlay} onMouseDown={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
+      <form ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog} data-size={size} data-wide={wide}
         onSubmit={(event) => { event.preventDefault(); onSubmit?.(event); }}>
         <div className={styles.dialogHead}>
           <div>
             <h2 id={titleId} className={styles.dialogTitle}>{title}</h2>
             {subtitle && <p className={styles.dialogSub}>{subtitle}</p>}
           </div>
-          <RoundButton label="Tutup" variant="soft" size="lg" onClick={onClose}><Glyph name="close" size={16} weight={2.4} /></RoundButton>
+          <RoundButton label="Tutup" variant="soft" size="lg" onClick={dismiss}><Glyph name="close" size={16} weight={2.4} /></RoundButton>
         </div>
-        {children}
+        <div ref={body} className={styles.dialogBody}>{children}</div>
         {error && <p role="alert" className={styles.error}>{error}</p>}
         {footer && <div className={styles.dialogFoot}>{footer}</div>}
       </form>
@@ -127,7 +153,8 @@ export function Toggle<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className={styles.toggle}>
+    <div role="group" aria-label={label} className={styles.toggle}
+      style={{ "--count": options.length, "--index": Math.max(0, options.findIndex((option) => option.value === value)) } as CSSProperties}>
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
           {option.label}

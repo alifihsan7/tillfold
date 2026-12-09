@@ -144,7 +144,7 @@ export function OnboardingDialog({ user, onClose, onComplete }: {
         {step > 0 && <Button className={styles.pushLeft} onClick={() => go((step - 1) as Step)} disabled={busy}>Kembali</Button>}
         <Button type="submit" variant="ink" disabled={busy}>{step === 3 ? (busy ? "Menyimpan…" : "Mulai pakai Tillfold") : "Lanjut"}</Button>
       </>}>
-      <ol className={styles.steps}>
+      <ol className={styles.steps} data-span="all">
         {steps.map((label, index) => (
           <li key={label} aria-current={index === step ? "step" : undefined} data-done={index < step || undefined}>
             <span>{index < step ? <Glyph name="check" size={12} weight={3} /> : index + 1}</span>{label}

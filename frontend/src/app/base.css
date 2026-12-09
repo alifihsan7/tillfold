@@ -37,7 +37,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .fold-icon { display: inline-block; flex-shrink: 0; vertical-align: -0.125em; }
 
 /* View transitions: only named pieces (active tab, account cards, closing dialog) move; the page itself swaps instantly so nothing blinks. */
-::view-transition-group(*) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-out); }
+::view-transition-group(*) { animation-duration: var(--duration-fast); animation-timing-function: var(--ease-out); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 /* The overlay would swallow clicks until it finishes; let them reach the page so the next tap starts right away. */
 ::view-transition { pointer-events: none; }

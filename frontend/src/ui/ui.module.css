@@ -160,7 +160,7 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
   border-radius: var(--radius-pill);
   background: var(--color-ink);
   transform: translateX(calc(var(--index) * (100% + 4px)));
-  transition: transform var(--duration-base) var(--ease-out);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .toggle button[aria-pressed="true"] { color: var(--color-on-ink); }
 

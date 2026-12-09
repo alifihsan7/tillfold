@@ -3,9 +3,9 @@
 import React from "react";
 import { AuthModal } from "@/components/AuthModal";
 import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
-import { GlobalSearchModal } from "@/components/GlobalSearchModal";
 import { BackupDialog } from "@/dialogs/BackupDialog";
 import { ProfileDialog } from "@/dialogs/ProfileDialog";
+import { SearchDialog } from "@/dialogs/SearchDialog";
 import { PaycheckDialog, PaycheckSessionDialog } from "@/dialogs/PaycheckDialogs";
 import { TransferDialog } from "@/dialogs/TransferDialog";
 import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
@@ -66,8 +66,8 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
 
   return (
     <>
-
-      <GlobalSearchModal isOpen={isGlobalSearchOpen && !!currentUser} query={globalSearchQuery} onQueryChange={setGlobalSearchQuery} onClose={() => setIsGlobalSearchOpen(false)} onChoose={chooseSearchResult} />
+      {isGlobalSearchOpen && currentUser && <SearchDialog query={globalSearchQuery} formatRupiah={formatRupiah}
+        onQueryChange={setGlobalSearchQuery} onClose={() => setIsGlobalSearchOpen(false)} onChoose={chooseSearchResult} />}
       {isPaycheckModalOpen && !activePaycheckSession && !isPayrollSettingsOpen && <PaycheckDialog
         accounts={activeAccounts}
         savedSource={savedPayrollSource?.account}

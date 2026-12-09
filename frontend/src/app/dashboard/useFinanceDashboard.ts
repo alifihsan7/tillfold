@@ -12,7 +12,7 @@ import type { CategoryItem } from "@/lib/categories";
 import type { AccountItem } from "@/lib/accounts";
 import { SelectOption } from "@/components/ui/CustomSelect";
 import type { PeriodOption } from "@/lib/period";
-import { SearchResult } from "@/components/GlobalSearchModal";
+import type { SearchResult } from "@/dialogs/SearchDialog";
 import {
   authFetch,
   SESSION_EXPIRED_EVENT,

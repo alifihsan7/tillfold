@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { AuthModal } from "@/components/AuthModal";
-import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
+import { AuthDialog } from "@/dialogs/AuthDialog";
+import { OnboardingDialog } from "@/dialogs/OnboardingDialog";
 import { BackupDialog } from "@/dialogs/BackupDialog";
 import { ProfileDialog } from "@/dialogs/ProfileDialog";
 import { SearchDialog } from "@/dialogs/SearchDialog";
@@ -123,24 +123,19 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         }}
       />}
 
-      <AuthModal
-        isOpen={isAuthModalOpen}
+      {isAuthModalOpen && <AuthDialog
         notice={authNotice}
         onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={(user, isNewUser) => {
+        onSignedIn={(user, isNewUser) => {
           sessionSyncRef.current += 1;
           activeSessionTokenRef.current = getAuthToken();
           setAuthNotice(null);
           resetFinancialState();
           setCurrentUser(user);
-          if (isNewUser || !user.is_onboarded) {
-            setIsOnboardingModalOpen(true);
-          }
+          if (isNewUser || !user.is_onboarded) setIsOnboardingModalOpen(true);
         }}
-      />
-
-      <OnboardingWizardModal
-        isOpen={isOnboardingModalOpen}
+      />}
+      {isOnboardingModalOpen && <OnboardingDialog
         user={currentUser}
         onClose={() => setIsOnboardingModalOpen(false)}
         onComplete={(updatedUser) => {
@@ -148,7 +143,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
           setCurrentUser(updatedUser);
           setStoredUser(updatedUser);
         }}
-      />
+      />}
 
       {currentUser && isBackupModalOpen && <BackupDialog
         formatRupiah={formatRupiah}

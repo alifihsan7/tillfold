@@ -36,13 +36,11 @@ input[type="number"] { -moz-appearance: textfield; }
 
 .fold-icon { display: inline-block; flex-shrink: 0; vertical-align: -0.125em; }
 
-/* View transitions: cross-fade the page, let named pieces (active tab, account cards) glide into place. */
+/* View transitions: only named pieces (active tab, account cards, closing dialog) move; the page itself swaps instantly so nothing blinks. */
 ::view-transition-group(*) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-out); }
-::view-transition-old(root) { animation: 160ms ease both fade-out; }
-::view-transition-new(root) { animation: var(--duration-base) var(--ease-out) both fade-in; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-old(dialog) { animation: 180ms ease-in both dialog-out; }
 ::view-transition-old(dialog-backdrop) { animation: 200ms ease both fade-out; }
 ::view-transition-image-pair(*) { isolation: auto; }
 @keyframes fade-out { to { opacity: 0; } }
-@keyframes fade-in { from { opacity: 0; } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(8px) scale(0.97); } }

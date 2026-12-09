@@ -50,13 +50,15 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
   const [wide, setWide] = useState(false);
 
   // A form taller than the screen spreads into two columns instead of scrolling; the sum check keeps it from flipping back and forth.
+  // A form with tabs stays wide once any tab needed it, so switching tabs never changes the dialog width.
   useLayoutEffect(() => {
     const form = ref.current, content = body.current;
     if (!form || !content) return;
     const measure = () => {
       const room = window.innerHeight - 80;
       if (window.innerWidth < 960) { setWide(false); return; }
-      setWide((current) => current ? form.offsetHeight + content.offsetHeight > room * 0.9 : form.offsetHeight > room);
+      const tabbed = form.querySelector(`.${styles.toggle}`) !== null;
+      setWide((current) => current ? tabbed || form.offsetHeight + content.offsetHeight > room * 0.9 : form.offsetHeight > room);
     };
     measure();
     const observer = new ResizeObserver(measure);

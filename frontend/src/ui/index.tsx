@@ -2,7 +2,7 @@
 
 import {
   useEffect, useId, useLayoutEffect, useRef, useState,
-  type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type FormEvent, type ReactNode,
+  type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode,
 } from "react";
 import { withTransition } from "@/lib/motion";
 import type { CategoryItem } from "@/lib/categories";
@@ -142,10 +142,27 @@ export function ChoiceGroup({ label, children }: { label: string; children: Reac
   );
 }
 
-export function Chip({ selected, lead, solid, children, ...props }:
+// In a pick-one group the selected look slides from the old chip to the new one; multi-pick groups just switch.
+function slideSelection(event: MouseEvent<HTMLButtonElement>, update: () => void) {
+  const chip = event.currentTarget;
+  const pressed = Array.from(chip.parentElement?.querySelectorAll<HTMLElement>(':scope > [aria-pressed="true"]') ?? []);
+  if (chip.getAttribute("aria-pressed") === "true" || pressed.length !== 1) { update(); return; }
+  const [old] = pressed;
+  old.style.viewTransitionName = "chip-active";
+  const transition = withTransition(() => {
+    update();
+    old.style.viewTransitionName = "";
+    chip.style.viewTransitionName = "chip-active";
+  });
+  const clear = () => { old.style.viewTransitionName = ""; chip.style.viewTransitionName = ""; };
+  if (transition) transition.finished.then(clear, clear); else clear();
+}
+
+export function Chip({ selected, lead, solid, children, onClick, ...props }:
   ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; lead?: ReactNode; solid?: boolean }) {
   return (
-    <button type="button" className={styles.chip} aria-pressed={selected} data-plain={!lead} data-solid={solid} {...props}>
+    <button type="button" className={styles.chip} aria-pressed={selected} data-plain={!lead} data-solid={solid} {...props}
+      onClick={onClick && ((event) => slideSelection(event, () => onClick(event)))}>
       {lead}{children}
     </button>
   );

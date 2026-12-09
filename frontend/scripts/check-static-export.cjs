@@ -5,7 +5,7 @@ const path = require("node:path");
 const exportDir = process.argv[2] || path.join(__dirname, "..", "out");
 const pages = ["index.html", "404.html", "landing.html", "dashboard.html"];
 // Utilities the app still uses from Tailwind; a missing one means its content globs stopped matching.
-const requiredUtilities = [".sr-only", ".min-h-screen", ".antialiased"];
+const requiredUtilities = [".sr-only"];
 
 for (const page of pages) {
   const html = fs.readFileSync(path.join(exportDir, page), "utf8");

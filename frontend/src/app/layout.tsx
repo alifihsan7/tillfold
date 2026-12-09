@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import "./globals.css";
-import "./fold2.css";
-import "./hierarchy.css";
+import "./base.css";
 import "./tokens.css";
 import { ChromeColor } from "@/components/ChromeColor";
 import { CHROME_COLOR } from "@/lib/themeDefaults";
@@ -72,8 +70,8 @@ export default function RootLayout({
       <head>
         <script src="https://telegram.org/js/telegram-web-app.js" async />
       </head>
-      <body className="bg-luma-charcoal text-luma-ivory font-sans antialiased min-h-screen">
-        <a className="luma-skip-link" href="#main-content">Langsung ke isi</a>
+      <body>
+        <a className="skip-link" href="#main-content">Langsung ke isi</a>
         <ChromeColor>
           {children}
         </ChromeColor>

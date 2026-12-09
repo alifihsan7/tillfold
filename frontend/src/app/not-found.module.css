@@ -1,0 +1,21 @@
+.page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 100svh;
+  padding: 24px;
+  background: var(--color-canvas);
+  text-align: center;
+}
+.page h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.page p { color: var(--color-muted); font-size: 15px; }
+.code { font-size: 13px; font-weight: 600; }
+.home {
+  margin-top: 12px;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-weight: 600;
+}

@@ -11,7 +11,7 @@
   display: grid;
   justify-items: center;
   gap: 14px;
-  color: var(--slate-primary);
+  color: var(--color-ink);
   font-size: .875rem;
 }
 .sessionTrack {
@@ -20,7 +20,7 @@
   width: 96px;
   height: 4px;
   border-radius: 999px;
-  background: var(--ui-control-bg);
+  background: var(--color-sunken);
 }
 .sessionTrack::after {
   content: "";

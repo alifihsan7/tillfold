@@ -101,6 +101,15 @@ small.sub { margin-top: 2px; font-size: 13px; }
 .estimate { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--color-ink-soft); }
 .estimate span { display: inline-flex; align-items: center; gap: 6px; }
 
+/* Known services get a band in their own colours, so Spotify and Telkomsel are recognisable at a glance. */
+.billBrand {
+  height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 18px; margin: -6px -6px 0; border-radius: 16px;
+  background: var(--service-bg); color: var(--service-ink);
+}
+.billBrand img { height: 30px; width: auto; max-width: 170px; display: block; filter: var(--service-logo-filter); }
+.billBrand img[data-mark] { height: 30px; max-width: 30px; object-fit: contain; }
+.billBrand b { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card[data-paused="true"] .billBrand { filter: grayscale(0.7); }
 .billHead { display: flex; align-items: flex-start; gap: 10px; }
 .billName { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .billName h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

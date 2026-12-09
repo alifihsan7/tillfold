@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import { formatShortDate } from "@/lib/format";
+import { findService, serviceVars } from "@/lib/services";
 import type { SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
 import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button, CategoryTile, RoundButton } from "@/ui";
@@ -99,14 +100,20 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
             const pocket = pocketOf(bill);
             const due = bill.payment_due_date ?? bill.next_billing_date;
             const yearly = bill.billing_cycle === "yearly";
+            const service = findService(bill.name);
             const payLine = bill.is_paid
               ? `Dibayar ${formatRupiah(bill.paid_amount ?? bill.amount)}${bill.paid_date ? ` pada ${formatShortDate(bill.paid_date)}` : ""}.`
               : !bill.is_active ? "Dijeda, tidak dihitung di komitmen bulanan."
                 : `Periode ${due ? formatShortDate(due) : "ini"} belum dicatat pembayarannya.`;
             return (
               <article key={bill.id} className={styles.card} data-paused={!bill.is_active} aria-label={bill.name} style={{ "--i": index } as CSSProperties}>
+                {service && (
+                  <div className={styles.billBrand} style={serviceVars(service) as CSSProperties} aria-hidden="true">
+                    {service.logo ? <img src={service.logo} alt="" /> : <><img src={service.mark} alt="" data-mark /><b>{bill.name}</b></>}
+                  </div>
+                )}
                 <div className={styles.billHead}>
-                  <CategoryTile name={bill.category} categories={categories} size={36} />
+                  {!service && <CategoryTile name={bill.category} categories={categories} size={36} />}
                   <div className={styles.billName}>
                     <h3>{bill.name}</h3>
                     <span>{bill.category}</span>

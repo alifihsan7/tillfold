@@ -172,7 +172,7 @@ export function Overview({ dash, onAdd, onEdit }: { dash: Dashboard; onAdd: () =
           <div className={styles.walletActions}>
             {frontAccount && (
               <Button variant="white" size="md" onClick={() => setWalletReconcileId(frontAccount.id)}>
-                <Glyph name="check" size={15} weight={2.4} />Cocokkan saldo
+                <Glyph name="check" size={15} weight={2.4} />{frontAccount.fund ? "Perbarui NAB" : "Cocokkan saldo"}
               </Button>
             )}
             {activeAccounts.length > 1 && (

@@ -151,6 +151,100 @@ export function ReconcileDialog({ accountId, formatRupiah, onClose, onSaved }: {
   );
 }
 
+// The date input wants the user's own calendar day, not the UTC one.
+const localDateString = (day: Date) =>
+  `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+
+// Reads Indonesian-style decimals such as "1.508,87" as well as "1508.87".
+function parseDecimal(text: string) {
+  const clean = text.trim().replace(/\s/g, "");
+  const normal = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
+  const value = Number(normal);
+  return normal && Number.isFinite(value) ? value : NaN;
+}
+
+const decimalText = (value: number, digits = 4, grouped = false) =>
+  value.toLocaleString("id-ID", { maximumFractionDigits: digits, useGrouping: grouped });
+
+export function FundDialog({ account, formatRupiah, onClose, onSaved }: {
+  account: AccountItem; formatRupiah: (value: number) => string; onClose: () => void; onSaved: (message: string) => void;
+}) {
+  const fund = account.fund;
+  const [name, setName] = useState(fund?.name ?? "");
+  const [units, setUnits] = useState(fund ? decimalText(fund.units) : "");
+  const [nav, setNav] = useState("");
+  const [navDate, setNavDate] = useState(localDateString(new Date()));
+  const [yieldText, setYieldText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const unitValue = parseDecimal(units);
+  const navValue = parseDecimal(nav);
+  const value = unitValue > 0 && navValue > 0 ? Math.round(unitValue * navValue) : null;
+  const balance = fund?.value ?? account.current_balance ?? 0;
+
+  const send = async (method: "PUT" | "DELETE") => {
+    if (!account.id || busy) return;
+    if (method === "PUT") {
+      if (!name.trim()) return setError("Isi nama produk reksa dananya.");
+      if (!(unitValue > 0)) return setError("Isi jumlah unit, misalnya 700,1234.");
+      if (!(navValue > 0)) return setError("Isi NAB per unit, misalnya 1.508,87.");
+      if (!fund && !yieldText.trim()) return setError("Isi perkiraan imbal hasil per tahun.");
+    }
+    const yieldValue = yieldText.trim() ? parseDecimal(yieldText) : null;
+    if (yieldValue !== null && !Number.isFinite(yieldValue)) return setError("Imbal hasil harus berupa angka, misalnya 4,6.");
+    setBusy(true);
+    setError("");
+    try {
+      const response = await authFetch(`/api/v1/accounts/${account.id}/fund`, method === "PUT" ? {
+        method, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), units: unitValue, nav: navValue, nav_date: navDate, annual_yield: yieldValue }),
+      } : { method });
+      if (!response.ok) throw new Error(await errorText(response, "Reksa dana gagal disimpan."));
+      onSaved(method === "PUT" ? `Saldo ${account.name} mengikuti ${name.trim()}.` : `${account.name} tidak lagi mengikuti NAB.`);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Reksa dana gagal disimpan.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog title={fund ? "Perbarui NAB" : "Atur reksa dana"} subtitle={account.name} onClose={onClose}
+      onSubmit={() => send("PUT")} error={error}
+      footer={<>
+        {fund && <Button variant="soft" size="lg" disabled={busy} onClick={() => send("DELETE")}>Lepas reksa dana</Button>}
+        <Button variant="soft" size="lg" onClick={onClose}>Batal</Button>
+        <Button variant="ink" size="lg" type="submit" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</Button>
+      </>}>
+      {fund && (
+        <dl className={styles.preview}>
+          <div><dt>NAB perkiraan hari ini</dt><dd>{decimalText(fund.estimated_nav, 2, true)}</dd></div>
+          <div><dt>Imbal hasil dipakai</dt><dd>{decimalText(fund.annual_yield, 2)}% / tahun</dd></div>
+        </dl>
+      )}
+      <Field label="Nama produk" placeholder="Contoh: Majoris Pasar Uang Syariah Indonesia" value={name}
+        onChange={(event) => { setName(event.target.value); setError(""); }} />
+      <div className={styles.pair}>
+        <Field label="Jumlah unit" inputMode="decimal" placeholder="0,0000" value={units}
+          onChange={(event) => { setUnits(event.target.value); setError(""); }} />
+        <Field label="NAB per unit" inputMode="decimal" placeholder={fund ? decimalText(fund.estimated_nav, 2, true) : "1.508,87"} value={nav}
+          onChange={(event) => { setNav(event.target.value); setError(""); }} />
+      </div>
+      <div className={styles.pair}>
+        <Field label="Tanggal NAB" type="date" max={localDateString(new Date())} value={navDate}
+          onChange={(event) => { setNavDate(event.target.value); setError(""); }} />
+        <Field label="Imbal hasil per tahun (%)" inputMode="decimal" placeholder={fund ? "Hitung otomatis" : "4,6"} value={yieldText}
+          onChange={(event) => { setYieldText(event.target.value); setError(""); }} />
+      </div>
+      <p className={styles.hint}>
+        {value !== null ? `Saldo jadi ${formatRupiah(value)} (sekarang ${formatRupiah(balance)}). ` : ""}
+        Unit dan NAB ada di aplikasi Bibit. Setelah ini saldo naik sendiri tiap hari mengikuti imbal hasil
+        {fund ? ". Kosongkan imbal hasil agar dihitung dari NAB sebelumnya." : ", lalu perbarui NAB sesekali supaya tetap pas."}
+      </p>
+    </Dialog>
+  );
+}
+
 export interface MainAccounts { source_account: string; pocket_account: string }
 
 export function MainAccountsDialog({ accounts, onClose, onSaved }: {

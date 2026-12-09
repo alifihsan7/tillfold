@@ -1,13 +1,12 @@
 "use client";
 
 import React from "react";
-import PaycheckModal from "@/components/PaycheckModal";
-import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
 import { AuthModal } from "@/components/AuthModal";
 import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
 import { UserProfileModal } from "@/components/UserProfileModal";
 import { GlobalSearchModal } from "@/components/GlobalSearchModal";
 import { BackupModal } from "@/components/BackupModal";
+import { PaycheckDialog, PaycheckSessionDialog } from "@/dialogs/PaycheckDialogs";
 import { TransferDialog } from "@/dialogs/TransferDialog";
 import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
 import {
@@ -69,17 +68,13 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     <>
 
       <GlobalSearchModal isOpen={isGlobalSearchOpen && !!currentUser} query={globalSearchQuery} onQueryChange={setGlobalSearchQuery} onClose={() => setIsGlobalSearchOpen(false)} onChoose={chooseSearchResult} />
-      <RecordPaycheckModal
-        isOpen={isPaycheckModalOpen && !activePaycheckSession && !isPayrollSettingsOpen}
-        accounts={activeAccounts.map(({ name }) => name)}
-        savedPayrollSource={savedPayrollSource}
-        allocationAccounts={activeAccounts.flatMap((item) => item.id ? [{ id: item.id, name: item.name }] : [])}
+      {isPaycheckModalOpen && !activePaycheckSession && !isPayrollSettingsOpen && <PaycheckDialog
+        accounts={activeAccounts}
+        savedSource={savedPayrollSource?.account}
+        formatRupiah={formatRupiah}
         onClose={() => setIsPaycheckModalOpen(false)}
-        onSuccess={(cycle) => {
-          if (!cycle) {
-            void fetchData();
-            return;
-          }
+        onRecorded={(cycle) => {
+          if (!cycle) { void fetchData(); return; }
           setSelectedPeriod({
             id: `cycle_${cycle.start}`, type: "cycle",
             label: `Siklus (${cycle.start} – ${cycle.end})`,
@@ -87,7 +82,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
           });
         }}
         onConfigure={() => setIsPayrollSettingsOpen(true)}
-      />
+      />}
       {isPaycheckModalOpen && isPayrollSettingsOpen && <MainAccountsDialog
         accounts={activeAccounts.map(({ name }) => name)}
         onClose={() => setIsPayrollSettingsOpen(false)}
@@ -97,11 +92,11 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
           fetchData();
         }}
       />}
-      <PaycheckModal
-        isOpen={isPaycheckModalOpen && !!activePaycheckSession && !isPayrollSettingsOpen}
+      {isPaycheckModalOpen && !!activePaycheckSession && !isPayrollSettingsOpen && <PaycheckSessionDialog
+        formatRupiah={formatRupiah}
         onClose={() => setIsPaycheckModalOpen(false)}
-        onSuccess={fetchData}
-      />
+        onChanged={fetchData}
+      />}
 
       {isTransferModalOpen && <TransferDialog
         accounts={activeAccounts}

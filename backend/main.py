@@ -24,6 +24,7 @@ import app.models.pocket
 import app.models.sheets_cycle
 import app.models.jago_pocket
 import app.models.internal_loan
+import app.models.fund_holding
 
 from app.db.pocket_schema import ensure_pocket_schema, ensure_pocket_subscription_schema
 from app.db.internal_loan_schema import ensure_internal_loan_schema
@@ -48,6 +49,7 @@ IS_PROD = os.getenv("ENVIRONMENT", "production").lower() == "production"
 async def lifespan(_app: FastAPI):
     from app.services.receipt_gmail import GmailAccessLogFilter, gmail_available, poll_gmail_receipts
     from app.services.sheets_sync import sync_closed_cycles
+    from app.services.fund_value import sync_all_now
 
     access_log = logging.getLogger("uvicorn.access")
     callback_filter = GmailAccessLogFilter()
@@ -61,6 +63,14 @@ async def lifespan(_app: FastAPI):
                 logging.getLogger(__name__).exception("Sheets cycle check failed")
             await asyncio.sleep(3600)
 
+    async def fund_loop():
+        while True:
+            try:
+                await asyncio.to_thread(sync_all_now)
+            except Exception:
+                logging.getLogger(__name__).exception("Fund value update failed")
+            await asyncio.sleep(3600)
+
     async def gmail_loop():
         while True:
             try:
@@ -69,7 +79,7 @@ async def lifespan(_app: FastAPI):
                 logging.getLogger(__name__).warning("Receipt Gmail polling failed (%s)", type(exc).__name__)
             await asyncio.sleep(30)
 
-    tasks = [asyncio.create_task(sync_loop())]
+    tasks = [asyncio.create_task(sync_loop()), asyncio.create_task(fund_loop())]
     if gmail_available():
         tasks.append(asyncio.create_task(gmail_loop()))
     try:

@@ -1,5 +1,5 @@
 from typing import Optional, Set, List
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SUPPORTED_ACCOUNT_TYPES: Set[str] = {
@@ -70,8 +70,28 @@ class AccountUpdate(BaseModel):
         return str(v).strip().lower()
 
 
+class FundView(BaseModel):
+    name: str
+    units: float
+    nav: float
+    nav_date: date
+    annual_yield: float
+    estimated_nav: float
+    value: int
+
+
+class FundUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    units: float = Field(gt=0, lt=1e12)
+    nav: float = Field(gt=0, lt=1e9)
+    nav_date: date
+    # Left out on a NAB update, it is worked out from the previous NAB when enough days have passed.
+    annual_yield: Optional[float] = Field(default=None, ge=-50, le=50)
+
+
 class AccountResponse(AccountBase):
     is_archived: bool = False
+    fund: Optional[FundView] = None
     id: int
     current_balance: int = 0
     created_at: datetime

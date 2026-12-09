@@ -22,6 +22,7 @@ from app.models.paycheck import (
 from app.models.subscription import Subscription, SubscriptionPayment
 from app.models.spending_budget import SpendingBudgetTopUp
 from app.models.transaction import Transaction
+from app.models.fund_holding import FundHolding
 from app.models.user import User
 from app.schemas.paycheck import PaycheckStep
 from pydantic import ValidationError
@@ -37,6 +38,7 @@ MODELS = {
     "internal_loans": InternalLoan, "pocket_mutations": PocketMutation,
     "spending_budget_top_ups": SpendingBudgetTopUp,
     "paycheck_template_allocations": PaycheckTemplateAllocation,
+    "fund_holdings": FundHolding,
 }
 MAX_BYTES = 25 * 1024 * 1024
 TAG = re.compile(r"\[(pair_id|paycheck_receipt):(\d+)\]")
@@ -55,6 +57,8 @@ POCKET_FIELDS = (
     ("pocket_mutations", "pocket_id", "pockets"),
     ("pocket_mutations", "counterpart_pocket_id", "pockets"),
     ("pocket_mutations", "transaction_id", "transactions"),
+    ("fund_holdings", "account_id", "accounts"),
+    ("fund_holdings", "anchor_tx_id", "transactions"),
 )
 
 
@@ -97,7 +101,7 @@ def export_backup(db: Session, user_id: int):
                         row["raw_text"] = f"[pair_id:{pair.id}] {raw}"
             rows.append(row)
         data[name] = rows
-    return {"format": "tillfold-backup", "version": 12,
+    return {"format": "tillfold-backup", "version": 13,
             "exported_at": datetime.now(timezone.utc).isoformat(), "data": data}
 
 
@@ -169,10 +173,14 @@ def legacy_bill_links(data):
 
 
 def validate_backup(payload):
-    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 13):
+    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 14):
         invalid()
     version = payload["version"]
     data = payload.get("data")
+    if isinstance(data, dict) and version < 13:
+        if data.get("fund_holdings"):
+            invalid()
+        data = {**data, "fund_holdings": []}
     if isinstance(data, dict) and version < 9:
         if data.get("paycheck_template_allocations"):
             invalid()
@@ -251,6 +259,10 @@ def validate_backup(payload):
     template = parsed["paycheck_template_allocations"]
     if (len(template) > 100 or any(row["amount"] <= 0 for row in template)
             or sum(row["amount"] for row in template) > 9_000_000_000_000_000):
+        invalid()
+    funds = parsed["fund_holdings"]
+    if (len({row["account_id"] for row in funds}) != len(funds)
+            or any(not (row["units"] > 0 and row["nav"] > 0 and -50 <= row["annual_yield"] <= 50) for row in funds)):
         invalid()
     request_ids = set()
     for row in parsed["spending_budget_top_ups"]:
@@ -364,7 +376,7 @@ def restore_backup(db: Session, user: User, data):
     db.query(User).filter(User.id == user.id).with_for_update().one()
     populated = any(scoped(db, model, user.id).first() is not None for model in (
         Transaction, Subscription, Goal, PaycheckSession, PaycheckReceipt, LegacyPaycheckCycle, SubscriptionPayment,
-        InternalLoan, PocketMutation, SpendingBudgetTopUp,
+        InternalLoan, PocketMutation, SpendingBudgetTopUp, FundHolding,
     ))
     from app.api.v1.endpoints.accounts import DEFAULT_ACCOUNTS
     from app.api.v1.endpoints.pockets import DEFAULT_POCKET_SPECS

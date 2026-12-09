@@ -88,7 +88,7 @@ def test_backup_round_trip_keeps_link(client):
     api, db = client
     api.put("/categories/1", json={"pocket_id": 1})
     payload = export_backup(db, 1)
-    assert payload["version"] == 12
+    assert payload["version"] == 13
     restore_backup(db, db.get(User, 3), validate_backup(payload))
     db.commit()
     restored = db.query(Category).filter(Category.user_id == 3, Category.name == "Makan").one()

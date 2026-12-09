@@ -7,6 +7,7 @@ import type { SubscriptionItem } from "@/lib/subscriptions";
 import { todayWib } from "@/lib/transactionCalendar";
 import { Button, Dialog, Field, Toggle } from "@/ui";
 import { errorText } from "./amount";
+import { Bone } from "@/ui/Skeleton";
 import styles from "./dialogs.module.css";
 
 interface PaymentPreview {
@@ -68,8 +69,9 @@ export function BillPaymentDialog({ bill, pocketName, formatRupiah, onClose, onS
   };
 
   return (
-    <Dialog title="Catat pembayaran" subtitle={preview?.name ?? "Memuat tagihan…"} onClose={onClose} onSubmit={submit} error={error}
+    <Dialog title="Catat pembayaran" subtitle={preview?.name ?? bill.name} onClose={onClose} onSubmit={submit} error={error}
       footer={<><Button onClick={onClose}>Batal</Button>{ready && <Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : "Simpan pembayaran"}</Button>}</>}>
+      {!preview && !error && <><Bone h={84} r={18} /><Bone h={46} round /><Bone h={52} r={14} /></>}
       {preview && <>
         <dl className={styles.facts}>
           <div><dt>Nominal</dt><dd>{formatRupiah(preview.amount)}</dd></div>

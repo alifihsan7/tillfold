@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonRows } from "@/ui/Skeleton";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import type { Transaction } from "@/lib/transactions";
@@ -246,7 +247,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
               <Button variant="ink" size="md" onClick={() => setRetry((value) => value + 1)}>Coba lagi</Button>
             </div>
           ) : loading ? (
-            <div className={styles.loading} aria-hidden="true">{[1, 2, 3, 4, 5].map((item) => <span key={item} />)}</div>
+            <SkeletonRows count={6} />
           ) : history.items.length === 0 ? (
             <div className={styles.empty}>
               <p>Tidak ada transaksi yang cocok.</p>

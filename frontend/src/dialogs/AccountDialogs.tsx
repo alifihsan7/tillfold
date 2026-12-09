@@ -5,6 +5,7 @@ import type { AccountItem } from "@/lib/accounts";
 import { authFetch } from "@/lib/api";
 import { Button, ChoiceGroup, Chip, Dialog, Field } from "@/ui";
 import { errorText, groupDigits, parseAmount } from "./amount";
+import { Bone } from "@/ui/Skeleton";
 import styles from "./dialogs.module.css";
 
 export const accountPurposes = [
@@ -133,7 +134,7 @@ export function ReconcileDialog({ accountId, formatRupiah, onClose, onSaved }: {
         <Button variant="ink" size="lg" type="submit" disabled={!snapshot || busy}>{difference ? "Simpan penyesuaian" : "Selesai"}</Button>
       </>}>
       <dl className={styles.preview}>
-        <div><dt>Saldo di Tillfold</dt><dd>{snapshot ? formatRupiah(snapshot.balance) : "…"}</dd></div>
+        <div><dt>Saldo di Tillfold</dt><dd>{snapshot ? formatRupiah(snapshot.balance) : <Bone w={110} h={18} />}</dd></div>
         <div><dt>Selisih</dt><dd data-tone={difference < 0 ? "negative" : difference > 0 ? "positive" : undefined}>
           {difference ? `${difference > 0 ? "+" : "-"}${formatRupiah(Math.abs(difference))}` : "Sudah cocok"}
         </dd></div>

@@ -36,9 +36,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .chipCount { font-size: 12px; font-weight: 500; opacity: 0.7; }
 
-.pocketLoading { grid-column: 1 / -1; height: 72px; border-radius: 22px; background: var(--color-control); animation: pocket-pulse 1.2s ease-in-out infinite alternate; }
-.pocketLoading + .pocketLoading { grid-column: auto; height: 180px; }
-@keyframes pocket-pulse { to { opacity: 0.5; } }
+.pocketLoading:first-child { grid-column: 1 / -1; }
 .pockets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .pocket {
   min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: #f4f4f0;
@@ -131,7 +129,7 @@
 .marks > span + span { margin-left: -8px; }
 .count { padding: 3px 8px; border-radius: var(--radius-pill); background: var(--color-control); font-size: 11px; font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) { .segments, .pocket, .meter span, .loan, .pocketLoading { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .segments, .pocket, .meter span, .loan { animation: none; } }
 
 /* Brand marks of the bills a pocket pays for, so a pocket of subscriptions reads at a glance. */
 .billMark { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--service-bg); box-shadow: 0 0 0 2px var(--color-surface); }

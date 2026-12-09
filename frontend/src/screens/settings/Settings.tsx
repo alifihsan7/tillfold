@@ -17,7 +17,7 @@ const tabHash: Record<Tab, string> = { rekening: "#/settings", kantong: "#/pocke
 
 // The tab bar sits in the top bar on wide screens and above the page on phones, where the title row is too narrow.
 export function SettingsTabs({ dash, placement = "bar" }: { dash: Dashboard; placement?: "bar" | "page" }) {
-  const { settingsSubTab, setSettingsSubTab, activeAccounts, categories, pocketsRefreshSignal } = dash;
+  const { settingsSubTab, setSettingsSubTab, activeAccounts, categories, pocketsRefreshSignal, dataReady } = dash;
   const { pockets } = usePocketList(pocketsRefreshSignal);
   const activeIds = new Set(activeAccounts.map((account) => account.id));
   const pocketCount = pockets.filter((pocket) => activeIds.has(pocket.account_id ?? undefined) && !pocket.uses_unallocated_cash).length;
@@ -34,7 +34,7 @@ export function SettingsTabs({ dash, placement = "bar" }: { dash: Dashboard; pla
       {tabs.map((tab) => (
         <button key={tab.value} type="button" role="tab" id={`settings-${placement}-tab-${tab.value}`} aria-selected={settingsSubTab === tab.value}
           style={settingsSubTab === tab.value ? { viewTransitionName: `settings-tab-${placement}` } : undefined} aria-controls="settings-panel" onClick={() => pick(tab.value)}>
-          {tab.label}{tab.count != null && <span>{tab.count}</span>}
+          {tab.label}{dataReady && tab.count != null && <span>{tab.count}</span>}
         </button>
       ))}
     </div>

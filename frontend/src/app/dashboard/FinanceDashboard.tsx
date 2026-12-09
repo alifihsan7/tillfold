@@ -5,6 +5,7 @@ import { Overview } from "@/screens/overview/Overview";
 import { Transactions } from "@/screens/transactions/Transactions";
 import { Budget } from "@/screens/budget/Budget";
 import { Plan, PlanTabs } from "@/screens/plan/Plan";
+import { PageSkeleton } from "@/screens/shared/PageSkeleton";
 import { SignInPrompt } from "@/screens/shared/SignInPrompt";
 import { Sidebar } from "@/shell/Sidebar";
 import { PeriodMenu, TopBar, type AccountAction } from "@/shell/TopBar";
@@ -39,7 +40,7 @@ function accountActions(dash: Dashboard): AccountAction[] {
 export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }) {
   const dash = useFinanceDashboard();
   const {
-    activeNav, mainContentRef, loading, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
+    activeNav, mainContentRef, loading, dataReady, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
     selectedPeriod, setSelectedPeriod, setIsGlobalSearchOpen, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
     customAccounts, activeAccounts, categories, overviewAccount, fetchData, showToast, toastMessage, overviewError,
     planSubTab, setIsAddGoalModalOpen, setIsSubModalOpen, txToDelete, setTxToDelete, deleteTxError, setDeleteTxError,
@@ -78,10 +79,14 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         />
 
         <div key={activeNav} className={shell.view}>
-          {!currentUser ? (
-            <SignInPrompt page={activeNav} loading={loading} onSignIn={() => setIsAuthModalOpen(true)} />
+          {!currentUser && loading ? (
+            <PageSkeleton page={activeNav} />
+          ) : !currentUser ? (
+            <SignInPrompt page={activeNav} onSignIn={() => setIsAuthModalOpen(true)} />
           ) : overviewError && activeNav === "Ringkasan" ? (
             <SignInPrompt page={activeNav} error={overviewError} onRetry={fetchData} />
+          ) : !dataReady && !overviewError ? (
+            <PageSkeleton page={activeNav} />
           ) : <>
             {activeNav === "Ringkasan" && <Overview dash={dash} onAdd={() => setIsModalOpen(true)} onEdit={setTxToEdit} />}
             {activeNav === "Transaksi" && <Transactions dash={dash} onEdit={setTxToEdit} />}

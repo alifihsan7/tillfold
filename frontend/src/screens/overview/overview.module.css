@@ -61,3 +61,4 @@
 @media (prefers-reduced-motion: reduce) {
   .fold, .flow { animation: none; }
 }
+.gaugeBone { align-self: center; width: 220px; height: 110px; box-sizing: border-box; margin: 8px 0; border: 16px solid var(--color-control); border-bottom: 0; border-radius: 110px 110px 0 0; background: none !important; }

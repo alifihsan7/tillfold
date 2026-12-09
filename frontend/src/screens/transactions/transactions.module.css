@@ -65,9 +65,6 @@
 .empty p:first-child { font-size: 16px; font-weight: 700; color: var(--color-ink); }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--color-line); font-size: 13px; color: var(--color-muted); }
 .pager div { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--color-ink); }
-.loading { display: flex; flex-direction: column; gap: 10px; }
-.loading span { height: 52px; border-radius: 14px; background: var(--color-control); animation: pulse 1.2s ease-in-out infinite alternate; }
-@keyframes pulse { to { opacity: 0.5; } }
 .error { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-negative); }
 
 .calendarLayout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
@@ -112,4 +109,4 @@
   .cell { height: 52px; padding: 6px; }
   .cell span:last-child { font-size: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .fold, .bar, .tile, .loading span { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fold, .bar, .tile { animation: none; } }

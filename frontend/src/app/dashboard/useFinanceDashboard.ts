@@ -102,6 +102,8 @@ export function useFinanceDashboard() {
   const [customAccounts, setCustomAccounts] = useState<AccountItem[]>([]);
   const activeAccounts = useMemo(() => customAccounts.filter((account) => !account.is_archived), [customAccounts]);
   const [loading, setLoading] = useState(true);
+  // False until the first dashboard load for this session ends, so pages show a skeleton instead of empty numbers.
+  const [dataReady, setDataReady] = useState(false);
 
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodOption>({
@@ -308,6 +310,7 @@ export function useFinanceDashboard() {
   const resetFinancialState = useCallback(() => {
     dashboardRequestRef.current += 1;
     dashboardBusyRef.current = false;
+    setDataReady(false);
     setReportFilter(null);
     setTransactions([]); setCategories([]); setCustomAccounts([]); setGoals([]);
     setSummary({ month: "", income: 0, expense: 0, net: 0, savings_rate: 0, total_balance: 0, accounts: [], categories: [] });
@@ -485,6 +488,7 @@ export function useFinanceDashboard() {
       setGoals([]);
       setActivePaycheckSession(null);
       setLoading(false);
+      setDataReady(true);
       dashboardBusyRef.current = false;
       return;
     }
@@ -527,7 +531,7 @@ export function useFinanceDashboard() {
       if (!background) setOverviewError(err instanceof Error ? err.message : "Koneksi terputus. Coba muat ulang ringkasan.");
       console.error("Fetch error:", err);
     } finally {
-      if (requestId === dashboardRequestRef.current) { setLoading(false); dashboardBusyRef.current = false; }
+      if (requestId === dashboardRequestRef.current) { setLoading(false); setDataReady(true); dashboardBusyRef.current = false; }
     }
   };
 
@@ -724,6 +728,7 @@ export function useFinanceDashboard() {
     customAccounts,
     activeAccounts,
     loading,
+    dataReady,
     isBackupModalOpen,
     setIsBackupModalOpen,
     selectedPeriod,

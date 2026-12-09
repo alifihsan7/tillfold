@@ -79,3 +79,18 @@
 .fold { position: absolute; top: 0; right: 0; width: 72px; height: 72px; border-bottom-left-radius: 18px; background: linear-gradient(to bottom left, transparent 50%, var(--color-night-fold) 50%); animation: pop-in var(--duration-slow) var(--ease-spring) both; animation-delay: 200ms; }
 @media (max-width: 560px) { .folded { padding: 22px 20px; } }
 @media (prefers-reduced-motion: reduce) { .fold { animation: none; } }
+
+/* Page skeletons: plain blocks laid out like each page, used only on its first load. */
+.skStack { display: flex; flex-direction: column; gap: 18px; }
+.skeletonPanel { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 28px; background: var(--color-surface); }
+.skBanner { height: auto; gap: 14px; padding: 22px 28px; }
+.skBannerRow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px; }
+.skFigure { display: flex; flex-direction: column; gap: 8px; }
+.skGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--min), 100%), 1fr)); gap: 14px; }
+.skCard { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 24px; background: var(--color-surface); }
+.skeletonPanel .skCard { background: var(--color-inset); }
+.skCardHead { display: flex; align-items: center; gap: 10px; }
+.skChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.skTwo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 18px; align-items: center; }
+.skTwo[data-flip] { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+@media (max-width: 860px) { .skTwo, .skTwo[data-flip] { grid-template-columns: minmax(0, 1fr); } }

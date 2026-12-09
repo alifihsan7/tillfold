@@ -15,7 +15,7 @@ import { GoalBoard } from "./GoalBoard";
 import styles from "./plan.module.css";
 
 export function PlanTabs({ dash }: { dash: Dashboard }) {
-  const { planSubTab, setPlanSubTab, goals, subsData } = dash;
+  const { planSubTab, setPlanSubTab, goals, subsData, dataReady } = dash;
   const tabs = [
     { value: "target" as const, label: "Target tabungan", count: goals.length, hash: "#/plan" },
     { value: "tagihan" as const, label: "Tagihan", count: subsData.items.length, hash: "#/tagihan" },
@@ -26,7 +26,7 @@ export function PlanTabs({ dash }: { dash: Dashboard }) {
         <button key={tab.value} type="button" role="tab" aria-selected={planSubTab === tab.value} aria-controls="plan-panel"
           style={planSubTab === tab.value ? { viewTransitionName: "plan-tab" } : undefined}
           onClick={() => withTransition(() => { setPlanSubTab(tab.value); window.location.hash = tab.hash; })}>
-          {tab.label}<span>{tab.count}</span>
+          {tab.label}{dataReady && <span>{tab.count}</span>}
         </button>
       ))}
     </div>

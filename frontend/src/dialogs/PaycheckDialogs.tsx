@@ -7,6 +7,7 @@ import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button, ChoiceGroup, Chip, ConfirmDialog, Dialog, Dropdown, Field, RoundButton } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { errorText, groupDigits, parseAmount } from "./amount";
+import { Bone } from "@/ui/Skeleton";
 import styles from "./dialogs.module.css";
 
 interface Allocation { account_id: number; account: string | null; amount: number; transfer_id: number | null; account_archived?: boolean }
@@ -360,6 +361,7 @@ export function PaycheckSessionDialog({ formatRupiah, onClose, onChanged }: {
           : <Button type="submit" variant="ink" disabled={busy}>{busy ? "Menyimpan…" : "Tandai semua selesai"}</Button>}
       </>}>
       {finished && <p className={styles.note}>Semua transfer sudah tercatat ke saldo rekening.</p>}
+      {!session && !error && <div className={styles.radios}>{[0, 1, 2].map((item) => <Bone key={item} h={64} r={18} />)}</div>}
       <div className={styles.radios}>
         {session?.steps.map((step) => (
           <button key={step.id} type="button" role="checkbox" aria-checked={step.is_done} className={styles.radio}

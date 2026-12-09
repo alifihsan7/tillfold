@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/ui/Skeleton";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { AccountItem } from "@/lib/accounts";
 import type { GoalItem } from "@/lib/goals";
@@ -69,9 +70,9 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
         <div className={styles.boardTitle}>
           <div><AccountMark name={selected.name} type={selected.type} size={34} /><h2 id="pocket-title">Kantong {selected.name}</h2></div>
           <dl className={styles.totals}>
-            <div><dt>Total saldo</dt><dd>{pending ? "…" : formatRupiah(total)}</dd></div>
-            <div><dt>Kas bebas</dt><dd>{pending ? "…" : formatRupiah(freeBalance)}</dd></div>
-            <div><dt>Saldo di kantong</dt><dd>{pending ? "…" : formatRupiah(allocatedBalance)}</dd></div>
+            <div><dt>Total saldo</dt><dd>{pending ? <Bone w={96} h={18} /> : formatRupiah(total)}</dd></div>
+            <div><dt>Kas bebas</dt><dd>{pending ? <Bone w={96} h={18} /> : formatRupiah(freeBalance)}</dd></div>
+            <div><dt>Saldo di kantong</dt><dd>{pending ? <Bone w={96} h={18} /> : formatRupiah(allocatedBalance)}</dd></div>
           </dl>
         </div>
         <div className={styles.actions}>
@@ -97,7 +98,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
         <div className={styles.loanEmpty}><p>Kantong gagal dimuat</p><p>{error}</p><Button size="sm" onClick={() => void load()}>Coba lagi</Button></div>
       ) : pending ? (
         <div className={styles.pockets} aria-busy="true" aria-label="Memuat kantong">
-          <span className={styles.pocketLoading} /><span className={styles.pocketLoading} />
+          <Bone h={72} r={22} className={styles.pocketLoading} /><Bone h={180} r={22} className={styles.pocketLoading} /><Bone h={180} r={22} className={styles.pocketLoading} />
         </div>
       ) : (
         <div className={styles.pockets}>

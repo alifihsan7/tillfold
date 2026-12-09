@@ -51,11 +51,6 @@ def ensure_pocket_schema(engine):
                     if {"slug", "target_amount"} <= current_columns:
                         connection.execute(text(f"UPDATE {target_table} SET allocation_amount = {LEGACY_ALLOCATION_SQL}"))
         with engine.begin() as connection:
-            if "subscription_id" not in columns:
-                connection.execute(text(
-                    f"ALTER TABLE {target_table} ADD COLUMN subscription_id INTEGER "
-                    "REFERENCES subscriptions(id) ON DELETE RESTRICT"
-                ))
             if "balance" not in columns:
                 connection.execute(text(
                     f"ALTER TABLE {target_table} ADD COLUMN balance BIGINT DEFAULT 0 NOT NULL"
@@ -68,12 +63,6 @@ def ensure_pocket_schema(engine):
             if "role" not in columns:
                 connection.execute(text(
                     f"ALTER TABLE {target_table} ADD COLUMN role VARCHAR(30) DEFAULT 'operasional' NOT NULL"
-                ))
-            indexes = {idx["name"] for idx in inspector.get_indexes(target_table)}
-            if "uq_pocket_subscription" not in indexes:
-                connection.execute(text(
-                    f"CREATE UNIQUE INDEX IF NOT EXISTS uq_pocket_subscription "
-                    f"ON {target_table} (user_id, subscription_id)"
                 ))
 
     if "transactions" in tables:

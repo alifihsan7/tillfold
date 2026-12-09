@@ -219,9 +219,9 @@ def test_subscription_schema_upgrade_is_idempotent():
         assert connection.execute(text("SELECT allocation_amount FROM pockets ORDER BY id")).scalars().all() == [None, 500000]
         connection.execute(text("UPDATE pockets SET target_amount = 700000 WHERE id = 2"))
     ensure_pocket_subscription_schema(engine)
-    assert "subscription_id" in {column["name"] for column in inspect(engine).get_columns("pockets")}
-    assert any(index["name"] == "uq_pocket_subscription" and index["unique"] for index in inspect(engine).get_indexes("pockets"))
+    # Bills now hold the pocket link, so the old pocket column is no longer created.
+    assert "subscription_id" not in {column["name"] for column in inspect(engine).get_columns("pockets")}
+    assert not any(index["name"] == "uq_pocket_subscription" for index in inspect(engine).get_indexes("pockets"))
     with engine.connect() as connection:
-        assert connection.execute(text("SELECT COUNT(*) FROM pockets WHERE subscription_id IS NULL")).scalar() == 2
         assert connection.execute(text("SELECT allocation_amount FROM pockets WHERE id = 2")).scalar() == 500000
     engine.dispose()

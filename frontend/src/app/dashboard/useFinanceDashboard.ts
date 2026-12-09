@@ -681,24 +681,6 @@ export function useFinanceDashboard() {
     }).format(val);
   };
 
-  const availableAccountOptions = useMemo(() => {
-    if (activeAccounts.length > 0) {
-      return activeAccounts.map((ca) => ({
-        value: ca.name,
-        label: ca.name,
-      }));
-    }
-    return [];
-  }, [activeAccounts]);
-
-  const allAccountTabs = useMemo(() => {
-    const tabs = [{ id: "all", label: "Semua" }];
-    customAccounts.forEach((ca) => {
-      tabs.push({ id: ca.name, label: ca.is_archived ? `${ca.name} (arsip)` : ca.name });
-    });
-    return tabs;
-  }, [customAccounts]);
-
   const pocketAccountName = (summary.safe_to_spend?.pocket_account || "").toLowerCase();
   const overviewAccount = activeAccounts.find((account) => account.name.toLowerCase() === pocketAccountName)
     ?? activeAccounts.find((account) => account.type === "operasional")
@@ -992,8 +974,6 @@ export function useFinanceDashboard() {
     fetchData,
     chooseSearchResult,
     formatRupiah,
-    availableAccountOptions,
-    allAccountTabs,
     overviewAccount,
     overviewPockets,
     totalInvestasiReal,

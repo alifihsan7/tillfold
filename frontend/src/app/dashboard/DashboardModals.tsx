@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { TransferModal } from "@/components/TransferModal";
 import PaycheckModal from "@/components/PaycheckModal";
 import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
 import { AuthModal } from "@/components/AuthModal";
@@ -9,6 +8,7 @@ import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
 import { UserProfileModal } from "@/components/UserProfileModal";
 import { GlobalSearchModal } from "@/components/GlobalSearchModal";
 import { BackupModal } from "@/components/BackupModal";
+import { TransferDialog } from "@/dialogs/TransferDialog";
 import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
 import {
   getAuthToken,
@@ -60,7 +60,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     endSession,
     fetchData,
     chooseSearchResult,
-    availableAccountOptions,
     handleAccountEditSuccess,
     showToast,
     formatRupiah,
@@ -104,18 +103,14 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         onSuccess={fetchData}
       />
 
-      <TransferModal
-        key={walletTransferSource ? `wallet:${walletTransferSource}` : "transfer"}
-        isOpen={isTransferModalOpen}
-        initialFromAccount={walletTransferSource}
+      {isTransferModalOpen && <TransferDialog
+        accounts={activeAccounts}
+        initialFrom={walletTransferSource}
         spendingAccount={summary.safe_to_spend?.pocket_account}
-        onClose={() => {
-          setIsTransferModalOpen(false);
-          setWalletTransferSource(undefined);
-        }}
-        accountOptions={availableAccountOptions}
-        onSuccess={fetchData}
-      />
+        formatRupiah={formatRupiah}
+        onClose={() => { setIsTransferModalOpen(false); setWalletTransferSource(undefined); }}
+        onSaved={() => { setIsTransferModalOpen(false); setWalletTransferSource(undefined); showToast("Transfer tercatat."); fetchData(); }}
+      />}
       {walletReconcileId !== undefined && <ReconcileDialog
         accountId={walletReconcileId}
         formatRupiah={formatRupiah}

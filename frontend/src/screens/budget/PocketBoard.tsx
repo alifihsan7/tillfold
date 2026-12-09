@@ -28,7 +28,8 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
   const choices = accounts.filter((account): account is AccountItem & { id: number } => typeof account.id === "number");
   const [selectedId, setSelectedId] = useState(choices[0]?.id);
   const selected = choices.find((account) => account.id === selectedId) ?? choices[0];
-  const [data, setData] = useState<PocketsSummaryResponse | null>(null);
+  // Remembers which account the response belongs to, so a switch never shows the previous account's pockets.
+  const [loaded, setLoaded] = useState<{ accountId: number; result: PocketsSummaryResponse } | null>(null);
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
@@ -38,7 +39,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
     try {
       const result = await getPockets(selected.id, cycleStart, cycleEnd, signal);
       if (signal?.aborted) return;
-      setData(result);
+      setLoaded({ accountId: selected.id, result });
     } catch (cause) {
       if (!signal?.aborted) setError(cause instanceof Error ? cause.message : "Kantong gagal dimuat.");
     }
@@ -54,6 +55,8 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
     <section className={styles.board}><div className={styles.loanEmpty}><p>Belum ada rekening</p><p>Tambahkan rekening dulu sebelum membuat kantong.</p></div></section>
   );
 
+  const data = loaded?.accountId === selected.id ? loaded.result : null;
+  const pending = !data && !error;
   const pockets = [...(data?.pockets ?? data?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name, "id"));
   const { freePocket, freeBalance, allocatedPockets, allocatedBalance } = summarizePocketCash(pockets);
   const total = data?.total_balance ?? freeBalance + allocatedBalance;
@@ -65,9 +68,9 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
         <div className={styles.boardTitle}>
           <div><AccountMark name={selected.name} type={selected.type} size={34} /><h2 id="pocket-title">Kantong {selected.name}</h2></div>
           <dl className={styles.totals}>
-            <div><dt>Total saldo</dt><dd>{formatRupiah(total)}</dd></div>
-            <div><dt>Kas bebas</dt><dd>{formatRupiah(freeBalance)}</dd></div>
-            <div><dt>Saldo di kantong</dt><dd>{formatRupiah(allocatedBalance)}</dd></div>
+            <div><dt>Total saldo</dt><dd>{pending ? "…" : formatRupiah(total)}</dd></div>
+            <div><dt>Kas bebas</dt><dd>{pending ? "…" : formatRupiah(freeBalance)}</dd></div>
+            <div><dt>Saldo di kantong</dt><dd>{pending ? "…" : formatRupiah(allocatedBalance)}</dd></div>
           </dl>
         </div>
         <div className={styles.actions}>
@@ -91,6 +94,10 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
 
       {error ? (
         <div className={styles.loanEmpty}><p>Kantong gagal dimuat</p><p>{error}</p><Button size="sm" onClick={() => void load()}>Coba lagi</Button></div>
+      ) : pending ? (
+        <div className={styles.pockets} aria-busy="true" aria-label="Memuat kantong">
+          <span className={styles.pocketLoading} /><span className={styles.pocketLoading} />
+        </div>
       ) : (
         <div className={styles.pockets}>
           {freePocket && (

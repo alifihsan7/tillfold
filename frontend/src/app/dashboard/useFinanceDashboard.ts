@@ -60,7 +60,6 @@ export function useFinanceDashboard() {
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [walletTransferSource, setWalletTransferSource] = useState<string>();
   const [walletReconcileId, setWalletReconcileId] = useState<number>();
-  const [walletFundId, setWalletFundId] = useState<number>();
   const [isAddAccountModalOpen, setIsAddAccountModalOpen] = useState(false);
   const [isAddCategoryOpen, setIsAddCategoryOpen] = useState(false);
   const [accountToEdit, setAccountToEdit] = useState<AccountItem | null>(null);
@@ -318,7 +317,7 @@ export function useFinanceDashboard() {
     observeTransactions([], "guest");
     setOverviewError(null); setLoading(false); setToastMessage(null);
     setIsModalOpen(false); setIsGlobalSearchOpen(false); setGlobalSearchQuery(""); setIsPaycheckModalOpen(false); setIsPayrollSettingsOpen(false);
-    setIsSubModalOpen(false); setIsTransferModalOpen(false); setWalletTransferSource(undefined); setWalletReconcileId(undefined); setWalletFundId(undefined);
+    setIsSubModalOpen(false); setIsTransferModalOpen(false); setWalletTransferSource(undefined); setWalletReconcileId(undefined);
     setIsAddAccountModalOpen(false); setAccountToEdit(null); setSubToDelete(null); setSubToEdit(null);
     setTxToDelete(null); setTxToEdit(null); setDeleteTxError(""); setDeleteLoading(false);
     setIsAddGoalModalOpen(false); setGoalToEdit(null); setGoalToDelete(null);
@@ -712,8 +711,6 @@ export function useFinanceDashboard() {
     setWalletTransferSource,
     walletReconcileId,
     setWalletReconcileId,
-    walletFundId,
-    setWalletFundId,
     isAddAccountModalOpen,
     isAddCategoryOpen,
     setIsAddCategoryOpen,

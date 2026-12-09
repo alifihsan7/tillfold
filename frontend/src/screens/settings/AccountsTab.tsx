@@ -16,7 +16,7 @@ import styles from "./settings.module.css";
 type Pending = { kind: "archive" | "delete"; account: AccountItem };
 
 export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (accountId?: number) => AccountPockets }) {
-  const { customAccounts, summary, setAccountToEdit, setWalletReconcileId, setWalletFundId, fetchData, showToast, formatRupiah } = dash;
+  const { customAccounts, summary, setAccountToEdit, setWalletReconcileId, fetchData, showToast, formatRupiah } = dash;
   const [showArchived, setShowArchived] = useState(false);
   const [main, setMain] = useState<MainAccounts | null>(null);
   const [editingMain, setEditingMain] = useState(false);
@@ -126,8 +126,7 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
                 <div>
                   <p className={styles.balance} data-negative={balance < 0 || undefined}>{formatRupiah(balance)}</p>
                   <p className={styles.pocketLine}>
-                    {account.fund ? `${account.fund.name} · ${account.fund.units.toLocaleString("id-ID", { maximumFractionDigits: 4 })} unit`
-                      : account.is_archived ? "Diarsipkan · riwayat tetap tersimpan"
+                    {account.is_archived ? "Diarsipkan · riwayat tetap tersimpan"
                       : pockets.length ? `${pockets.length} kantong · kas bebas ${formatRupiah(freeBalance)}` : "Tanpa kantong"}
                   </p>
                 </div>
@@ -138,14 +137,8 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
                 )}
                 <div className={styles.cardActions}>
                   {!account.is_archived && account.id && (
-                    <Button variant="ink" size="md" aria-label={`${account.fund ? "Perbarui NAB" : "Cocokkan saldo"} ${account.name}`}
-                      onClick={() => account.fund ? setWalletFundId(account.id) : setWalletReconcileId(account.id)}>
-                      {account.fund ? "Perbarui NAB" : "Cocokkan saldo"}
-                    </Button>
-                  )}
-                  {!account.is_archived && account.id && account.type === "investasi" && !account.fund && (
-                    <Button size="md" aria-label={`Atur reksa dana ${account.name}`} onClick={() => setWalletFundId(account.id)}>
-                      Reksa dana
+                    <Button variant="ink" size="md" aria-label={`Cocokkan saldo ${account.name}`} onClick={() => setWalletReconcileId(account.id)}>
+                      Cocokkan saldo
                     </Button>
                   )}
                   <Button size="md" aria-label={`${account.is_archived ? "Aktifkan kembali" : "Arsipkan"} rekening ${account.name}`}

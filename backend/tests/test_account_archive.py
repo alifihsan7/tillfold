@@ -155,7 +155,7 @@ def test_backup_preserves_archive_status_and_balances(recovery):
     bank.is_archived = True
     db.commit()
     payload = download(client)
-    assert payload["version"] == 13
+    assert payload["version"] == 12
     current[0] = users[1]
     response = client.post("/backup/restore", json=payload)
     assert response.status_code == 200, response.text

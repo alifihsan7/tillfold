@@ -8,7 +8,7 @@ import { ProfileDialog } from "@/dialogs/ProfileDialog";
 import { SearchDialog } from "@/dialogs/SearchDialog";
 import { PaycheckDialog, PaycheckSessionDialog } from "@/dialogs/PaycheckDialogs";
 import { TransferDialog } from "@/dialogs/TransferDialog";
-import { AccountDialog, FundDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
+import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
 import {
   getAuthToken,
   setStoredUser,
@@ -34,9 +34,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     setWalletTransferSource,
     walletReconcileId,
     setWalletReconcileId,
-    walletFundId,
-    setWalletFundId,
-    customAccounts,
     isAddAccountModalOpen,
     setIsAddAccountModalOpen,
     accountToEdit,
@@ -66,10 +63,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     showToast,
     formatRupiah,
   } = dash;
-
-  // An account that follows a fund is matched by updating its NAB, not by an adjustment.
-  const reconcileFund = customAccounts.find((account) => account.id === walletReconcileId && account.fund);
-  const fundAccount = customAccounts.find((account) => account.id === (walletFundId ?? reconcileFund?.id));
 
   return (
     <>
@@ -113,13 +106,7 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         onClose={() => { setIsTransferModalOpen(false); setWalletTransferSource(undefined); }}
         onSaved={() => { setIsTransferModalOpen(false); setWalletTransferSource(undefined); showToast("Transfer tercatat."); fetchData(); }}
       />}
-      {fundAccount && <FundDialog
-        account={fundAccount}
-        formatRupiah={formatRupiah}
-        onClose={() => { setWalletFundId(undefined); setWalletReconcileId(undefined); }}
-        onSaved={(message) => { setWalletFundId(undefined); setWalletReconcileId(undefined); showToast(message); fetchData(); }}
-      />}
-      {walletReconcileId !== undefined && !reconcileFund && <ReconcileDialog
+      {walletReconcileId !== undefined && <ReconcileDialog
         accountId={walletReconcileId}
         formatRupiah={formatRupiah}
         onClose={() => setWalletReconcileId(undefined)}

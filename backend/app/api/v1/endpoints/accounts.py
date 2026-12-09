@@ -14,9 +14,7 @@ from app.core.ledger import POSITIVE_TYPES, NEGATIVE_TYPES
 from app.models.user import User
 from app.models.subscription import Subscription, SubscriptionPayment
 from app.models.paycheck import PaycheckConfig, PaycheckBucket, PaycheckTemplateAllocation
-from app.schemas.account import AccountCreate, AccountResponse, AccountUpdate, FundUpdate, FundView, PocketBreakdownItem
-from app.models.fund_holding import FundHolding
-from app.services.fund_value import holding_view, sync_holding, today as fund_today
+from app.schemas.account import AccountCreate, AccountResponse, AccountUpdate, PocketBreakdownItem
 from app.schemas.pocket import PocketSummaryResponse
 from app.api.deps import get_current_user
 from app.core.config import settings
@@ -61,8 +59,6 @@ def reconcile_account(account_id: int, payload: ReconcileRequest,
         raise HTTPException(404, "Rekening tidak ditemukan.")
     if account.is_archived:
         raise HTTPException(409, "Aktifkan kembali rekening sebelum mencatat penyesuaian saldo.")
-    if db.query(FundHolding.id).filter(FundHolding.account_id == account.id).first():
-        raise HTTPException(409, "Saldo rekening ini mengikuti reksa dana. Perbarui unit dan NAB-nya saja.")
     marker = f"reconciliation:{payload.request_key}"
     existing = db.query(Transaction).filter(
         Transaction.user_id == current_user.id, Transaction.account == account.name,
@@ -92,51 +88,6 @@ def reconcile_account(account_id: int, payload: ReconcileRequest,
     db.commit()
     db.refresh(tx)
     return {"transaction_id": tx.id, "difference": difference}
-
-
-def owned_account(db: Session, user_id: int, account_id: int) -> Account:
-    account = db.query(Account).filter(Account.id == account_id, Account.user_id == user_id).with_for_update().first()
-    if account is None:
-        raise HTTPException(404, "Rekening tidak ditemukan.")
-    return account
-
-
-@router.put("/{account_id}/fund", response_model=FundView)
-def save_fund(account_id: int, payload: FundUpdate,
-              current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    account = owned_account(db, current_user.id, account_id)
-    if account.is_archived:
-        raise HTTPException(409, "Aktifkan kembali rekening sebelum mengatur reksa dana.")
-    if payload.nav_date > fund_today():
-        raise HTTPException(400, "Tanggal NAB tidak boleh di masa depan.")
-    holding = db.query(FundHolding).filter(FundHolding.account_id == account.id).with_for_update().first()
-    annual_yield = payload.annual_yield
-    if annual_yield is None and holding is not None:
-        days = (payload.nav_date - holding.nav_date).days
-        # A real NAB some weeks after the last one gives a truer yield than the old guess.
-        annual_yield = round(((payload.nav / holding.nav) ** (365 / days) - 1) * 100, 3) if days >= 14 else holding.annual_yield
-    if annual_yield is None:
-        raise HTTPException(400, "Isi perkiraan imbal hasil per tahun.")
-    latest = db.query(func.coalesce(func.max(Transaction.id), 0)).filter(
-        Transaction.user_id == current_user.id, Transaction.account == account.name,
-    ).scalar()
-    if holding is None:
-        holding = FundHolding(user_id=current_user.id, account_id=account.id)
-        db.add(holding)
-    holding.name, holding.units, holding.nav, holding.nav_date = payload.name.strip(), payload.units, payload.nav, payload.nav_date
-    holding.annual_yield = max(-50.0, min(50.0, annual_yield))
-    holding.anchor_tx_id = int(latest) or None
-    db.flush()
-    sync_holding(db, holding)
-    db.commit()
-    return holding_view(db, holding, account.name)
-
-
-@router.delete("/{account_id}/fund", status_code=status.HTTP_204_NO_CONTENT)
-def remove_fund(account_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    account = owned_account(db, current_user.id, account_id)
-    db.query(FundHolding).filter(FundHolding.account_id == account.id).delete()
-    db.commit()
 
 DEFAULT_ACCOUNTS = [
     {"name": "Rekening Utama", "type": "operasional", "tag": "Saku Operasional", "color": "amberGold", "initial_balance": 0},
@@ -194,7 +145,6 @@ def get_accounts(
         Pocket.is_active == True,
     ).all()
 
-    holdings = {h.account_id: h for h in db.query(FundHolding).filter(FundHolding.user_id == current_user.id)}
     pocket_by_account: dict[int, list[Pocket]] = {}
     for p in all_user_pockets:
         if p.account_id:
@@ -224,7 +174,6 @@ def get_accounts(
             current_balance=curr_bal,
             created_at=acc.created_at,
             pockets=pockets_breakdown,
-            fund=holding_view(db, holdings[acc.id], acc.name) if acc.id in holdings else None,
         ))
     return results
 

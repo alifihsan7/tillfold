@@ -1,18 +1,15 @@
 "use client";
 
 import React from "react";
-import { ReconcileAccountModal } from "@/components/ReconcileAccountModal";
 import { TransferModal } from "@/components/TransferModal";
-import { AddAccountModal } from "@/components/AddAccountModal";
-import { EditAccountModal } from "@/components/EditAccountModal";
 import PaycheckModal from "@/components/PaycheckModal";
-import { PayrollAccountsModal } from "@/components/PayrollAccountsModal";
 import { RecordPaycheckModal } from "@/components/RecordPaycheckModal";
 import { AuthModal } from "@/components/AuthModal";
 import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
 import { UserProfileModal } from "@/components/UserProfileModal";
 import { GlobalSearchModal } from "@/components/GlobalSearchModal";
 import { BackupModal } from "@/components/BackupModal";
+import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
 import {
   getAuthToken,
   setStoredUser,
@@ -65,11 +62,12 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     chooseSearchResult,
     availableAccountOptions,
     handleAccountEditSuccess,
+    showToast,
+    formatRupiah,
   } = dash;
 
   return (
     <>
-
 
       <GlobalSearchModal isOpen={isGlobalSearchOpen && !!currentUser} query={globalSearchQuery} onQueryChange={setGlobalSearchQuery} onClose={() => setIsGlobalSearchOpen(false)} onChoose={chooseSearchResult} />
       <RecordPaycheckModal
@@ -91,11 +89,11 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         }}
         onConfigure={() => setIsPayrollSettingsOpen(true)}
       />
-      {isPaycheckModalOpen && isPayrollSettingsOpen && <PayrollAccountsModal
+      {isPaycheckModalOpen && isPayrollSettingsOpen && <MainAccountsDialog
         accounts={activeAccounts.map(({ name }) => name)}
         onClose={() => setIsPayrollSettingsOpen(false)}
-        onSaved={(account) => {
-          setSavedPayrollSource({ account });
+        onSaved={(choice) => {
+          setSavedPayrollSource({ account: choice.source_account });
           setIsPayrollSettingsOpen(false);
           fetchData();
         }}
@@ -118,31 +116,22 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         accountOptions={availableAccountOptions}
         onSuccess={fetchData}
       />
-      {walletReconcileId !== undefined && <ReconcileAccountModal
+      {walletReconcileId !== undefined && <ReconcileDialog
         accountId={walletReconcileId}
+        formatRupiah={formatRupiah}
         onClose={() => setWalletReconcileId(undefined)}
-        onSuccess={fetchData}
+        onSaved={() => { setWalletReconcileId(undefined); showToast("Saldo dicocokkan."); fetchData(); }}
       />}
-
-      <AddAccountModal
-        isOpen={isAddAccountModalOpen}
-        onClose={() => setIsAddAccountModalOpen(false)}
-        onSuccess={fetchData}
-      />
-
-      <EditAccountModal
-        isOpen={accountToEdit !== null}
-        onClose={() => setAccountToEdit(null)}
+      {(isAddAccountModalOpen || accountToEdit) && <AccountDialog
         account={accountToEdit}
-        onSuccess={handleAccountEditSuccess}
-      />
-
-
-
-
-
-
-
+        onClose={() => { setIsAddAccountModalOpen(false); setAccountToEdit(null); }}
+        onSaved={(updated) => {
+          setIsAddAccountModalOpen(false);
+          setAccountToEdit(null);
+          if (updated) handleAccountEditSuccess(updated);
+          else { showToast("Rekening ditambahkan."); fetchData(); }
+        }}
+      />}
 
       <AuthModal
         isOpen={isAuthModalOpen}

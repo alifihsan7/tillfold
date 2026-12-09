@@ -13,7 +13,7 @@ import { Button, ConfirmDialog, Toast } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
 import { Reports } from "@/screens/reports/Reports";
-import { SettingsView } from "./SettingsView";
+import { Settings, SettingsActions, SettingsTabs } from "@/screens/settings/Settings";
 import { DashboardModals } from "./DashboardModals";
 
 function accountActions(dash: Dashboard): AccountAction[] {
@@ -63,9 +63,9 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
       <main id="main-content" data-view={activeNav} ref={mainContentRef} className={shell.main}>
         <TopBar
           title={activeNav}
-          period={currentUser && (activeNav === "Rencana" ? <PlanTabs dash={dash} />
+          period={currentUser && (activeNav === "Rencana" ? <PlanTabs dash={dash} /> : activeNav === "Pengaturan" ? <SettingsTabs dash={dash} />
             : <PeriodMenu key={currentUser.id} value={selectedPeriod} onChange={setSelectedPeriod} />)}
-          action={currentUser && activeNav !== "Ringkasan" && (
+          action={currentUser && activeNav === "Pengaturan" ? <SettingsActions dash={dash} className={shell.action} /> : currentUser && activeNav !== "Ringkasan" && (
             <Button variant="ink" size="md" aria-label={addLabel} className={shell.action} onClick={add}>
               <Glyph name="plus" size={16} weight={2.4} /><span>{addLabel}</span>
             </Button>
@@ -88,7 +88,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             {activeNav === "Anggaran" && <Budget dash={dash} />}
             {activeNav === "Rencana" && <Plan dash={dash} />}
             {activeNav === "Laporan" && <Reports dash={dash} />}
-            {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
+            {activeNav === "Pengaturan" && <Settings dash={dash} />}
           </>}
         </div>
       </main>

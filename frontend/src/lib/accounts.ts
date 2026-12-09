@@ -14,3 +14,14 @@ export function accountRole(type?: string) {
   const key = (type ?? "").toLowerCase().trim();
   return roles[key] ?? (type || "Rekening");
 }
+
+export interface AccountItem {
+  id?: number;
+  name: string;
+  type?: string;
+  tag?: string | null;
+  color?: string;
+  initial_balance?: number;
+  current_balance?: number;
+  is_archived?: boolean;
+}

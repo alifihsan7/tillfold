@@ -9,7 +9,7 @@ import { CashFlowRange } from "@/lib/dailyCashFlow";
 import { SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
 import { GoalItem } from "@/lib/goals";
 import type { CategoryItem } from "@/lib/categories";
-import { AccountItem } from "@/components/AccountGrid";
+import type { AccountItem } from "@/lib/accounts";
 import { SelectOption } from "@/components/ui/CustomSelect";
 import type { PeriodOption } from "@/lib/period";
 import { SearchResult } from "@/components/GlobalSearchModal";
@@ -64,6 +64,7 @@ export function useFinanceDashboard() {
   const [walletTransferSource, setWalletTransferSource] = useState<string>();
   const [walletReconcileId, setWalletReconcileId] = useState<number>();
   const [isAddAccountModalOpen, setIsAddAccountModalOpen] = useState(false);
+  const [isAddCategoryOpen, setIsAddCategoryOpen] = useState(false);
   const [accountToEdit, setAccountToEdit] = useState<AccountItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -898,6 +899,8 @@ export function useFinanceDashboard() {
     walletReconcileId,
     setWalletReconcileId,
     isAddAccountModalOpen,
+    isAddCategoryOpen,
+    setIsAddCategoryOpen,
     setIsAddAccountModalOpen,
     accountToEdit,
     setAccountToEdit,

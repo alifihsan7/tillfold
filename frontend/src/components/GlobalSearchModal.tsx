@@ -6,7 +6,7 @@ import { Search, X } from "@/components/icons";
 import { authFetch } from "@/lib/api";
 import { CustomModal } from "./ui/CustomModal";
 import type { Transaction } from "./TransactionTable";
-import type { AccountItem } from "./AccountGrid";
+import type { AccountItem } from "@/lib/accounts";
 import type { SubscriptionItem } from "@/lib/subscriptions";
 import type { GoalItem } from "@/lib/goals";
 import { Button } from "./ui/controls";

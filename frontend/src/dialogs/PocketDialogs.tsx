@@ -250,3 +250,23 @@ export function PocketTargetsDialog({ accountId, pockets, formatRupiah, onClose,
     </Dialog>
   );
 }
+
+export function PocketNameDialog({ pocket, accountName, onClose, onSaved }: {
+  pocket: PocketItem; accountName: string; onClose: () => void; onSaved: (message: string) => void;
+}) {
+  const [name, setName] = useState(pocket.name);
+  const { saving, error, setError, save } = useSave(async () => {
+    const response = await authFetch(`/api/v1/pockets/${pocket.id}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim() }),
+    });
+    if (!response.ok) throw new Error(await errorText(response, "Nama kantong belum tersimpan."));
+    onSaved(`Kantong diganti jadi ${name.trim()}.`);
+  });
+  return (
+    <Dialog title="Ubah nama kantong" subtitle={`Di rekening ${accountName}`} onClose={onClose}
+      onSubmit={() => name.trim() ? void save("Nama kantong belum tersimpan.") : setError("Beri nama kantong dulu.")} error={error}
+      footer={<><Button onClick={onClose}>Batal</Button><Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : "Simpan"}</Button></>}>
+      <Field label="Nama kantong" placeholder="Contoh: Servis motor" value={name} onChange={(event) => { setName(event.target.value); setError(""); }} />
+    </Dialog>
+  );
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { AccountItem } from "@/components/AccountGrid";
+import type { AccountItem } from "@/lib/accounts";
 import { LoanDialog, LoanSettleDialog } from "@/dialogs/LoanDialogs";
 import { cancelInternalLoan, getInternalLoans, type InternalLoan } from "@/lib/api";
 import { formatShortDate } from "@/lib/format";

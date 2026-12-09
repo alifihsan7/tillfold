@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import type { AccountItem } from "@/components/AccountGrid";
+import type { AccountItem } from "@/lib/accounts";
 import type { GoalItem } from "@/lib/goals";
 import { PocketCreateDialog, PocketLinkDialog, PocketMoveDialog, PocketTargetsDialog, RoleTile, roleOf } from "@/dialogs/PocketDialogs";
 import { getPockets, type PocketItem, type PocketsSummaryResponse } from "@/lib/api";

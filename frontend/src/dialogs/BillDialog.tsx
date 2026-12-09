@@ -5,12 +5,26 @@ import type { GoalItem } from "@/lib/goals";
 import { authFetch, setBillPocket, type PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import type { SubscriptionItem } from "@/lib/subscriptions";
-import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Field, Toggle } from "@/ui";
+import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Dropdown, Field, Toggle } from "@/ui";
 import { errorText, groupDigits, parseAmount } from "./amount";
 import type { DialogAccount } from "./TransactionDialog";
 import styles from "./dialogs.module.css";
 
-type Cycle = "monthly" | "yearly";
+type Cycle = "monthly" | "yearly" | "once";
+
+const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+  .map((label, index) => ({ value: String(index + 1).padStart(2, "0"), label }));
+
+// The next date this day and month comes around, used as the yearly bill's anchor.
+function nextYearly(day: number, month: string) {
+  const today = new Date();
+  const build = (year: number) => {
+    const last = new Date(Date.UTC(year, Number(month), 0)).getUTCDate();
+    return `${year}-${month}-${String(Math.min(day, last)).padStart(2, "0")}`;
+  };
+  const thisYear = build(today.getFullYear());
+  return thisYear >= today.toISOString().slice(0, 10) ? thisYear : build(today.getFullYear() + 1);
+}
 
 export function BillDialog({ bill, accounts, categories, pockets, goals, onClose, onSaved }: {
   bill?: SubscriptionItem | null; accounts: DialogAccount[]; categories: CategoryItem[]; pockets: PocketItem[]; goals: GoalItem[];
@@ -20,16 +34,17 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
   const [name, setName] = useState(bill?.name ?? "");
   const [amount, setAmount] = useState(bill ? groupDigits(bill.amount) : "");
   const [category, setCategory] = useState(bill?.category ?? "");
-  const [cycle, setCycle] = useState<Cycle>(bill?.billing_cycle === "yearly" ? "yearly" : "monthly");
-  const [day, setDay] = useState(String(bill?.billing_day ?? ""));
+  const [cycle, setCycle] = useState<Cycle>(bill?.billing_type === "exact_date" ? "once" : bill?.billing_cycle === "yearly" ? "yearly" : "monthly");
+  const anchor = bill?.exact_due_date ?? bill?.next_billing_date ?? "";
+  const [month, setMonth] = useState(anchor.slice(5, 7) || String(new Date().getMonth() + 1).padStart(2, "0"));
+  const [day, setDay] = useState(String(bill?.billing_day ?? (anchor ? Number(anchor.slice(8, 10)) : "")));
   const [date, setDate] = useState(bill?.exact_due_date ?? bill?.next_billing_date ?? "");
   const [account, setAccount] = useState(bill?.account ?? accounts[0]?.name ?? "");
   const [pocketId, setPocketId] = useState(linked?.id);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Monthly bills saved with one exact date keep that date instead of turning into a day-of-month rule.
-  const byDate = cycle === "yearly" || bill?.billing_type === "exact_date";
+  const once = cycle === "once";
   const expense = categories.filter((item) => item.type === "expense");
   const accountPockets = pockets.filter((pocket) => pocket.account_name === account);
   // A pocket can carry many bills, but one saving toward a goal stays with that goal.
@@ -42,8 +57,9 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
     if (!name.trim()) return setError("Isi nama tagihan dulu.");
     if (!value) return setError("Isi nominal dulu.");
     if (!category) return setError("Pilih kategorinya dulu.");
-    if (byDate && !date) return setError("Pilih tanggal jatuh temponya.");
-    if (!byDate && !(dayValue >= 1 && dayValue <= 31)) return setError("Isi tanggal 1 sampai 31.");
+    if (once && !date) return setError("Pilih tanggal jatuh temponya.");
+    if (!once && !(dayValue >= 1 && dayValue <= 31)) return setError("Isi tanggal 1 sampai 31.");
+    const dueDate = once ? date : cycle === "yearly" ? nextYearly(dayValue, month) : null;
     setSaving(true);
     setError("");
     try {
@@ -53,10 +69,10 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
         method: bill ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(), amount: value, category, account, billing_cycle: cycle,
-          billing_type: bill?.billing_type === "exact_date" && cycle === "monthly" ? "exact_date" : "fixed_day",
-          billing_day: byDate ? Number(date.slice(8, 10)) : dayValue,
-          exact_due_date: byDate ? date : null,
+          name: name.trim(), amount: value, category, account, billing_cycle: cycle === "yearly" ? "yearly" : "monthly",
+          billing_type: once ? "exact_date" : "fixed_day",
+          billing_day: once ? Number(date.slice(8, 10)) : dayValue,
+          exact_due_date: dueDate,
           notes: bill?.notes ?? null,
         }),
       });
@@ -74,7 +90,7 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
   };
 
   return (
-    <Dialog title={bill ? "Ubah tagihan" : "Tagihan baru"} onClose={onClose} onSubmit={submit} error={error}
+    <Dialog title={bill ? "Ubah tagihan" : "Tagihan baru"} size="wide" onClose={onClose} onSubmit={submit} error={error}
       footer={<><Button onClick={onClose}>Batal</Button><Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : bill ? "Simpan" : "Tambah tagihan"}</Button></>}>
       <div className={styles.pair}>
         <Field label="Nama tagihan" placeholder="Contoh: Sewa kos" value={name} onChange={(event) => { setName(event.target.value); setError(""); }} />
@@ -87,15 +103,27 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
             onClick={() => { setCategory(item.name); setError(""); }}>{item.name}</Chip>
         ))}
       </ChoiceGroup>
-      <div className={styles.pair}>
-        <div className={styles.group}>
-          <span className={styles.label}>Siklus</span>
-          <Toggle label="Siklus" value={cycle} onChange={setCycle} options={[{ value: "monthly", label: "Bulanan" }, { value: "yearly", label: "Tahunan" }]} />
+      <div className={styles.group}>
+        <span className={styles.label}>Siklus</span>
+        <Toggle label="Siklus" value={cycle} onChange={(next) => { setCycle(next); setError(""); }}
+          options={[{ value: "monthly", label: "Tiap bulan" }, { value: "yearly", label: "Tiap tahun" }, { value: "once", label: "Tanggal tertentu" }]} />
+      {once ? (
+        <Field label="Jatuh tempo" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} />
+      ) : (
+        <div className={styles.pair}>
+          <Field label={cycle === "yearly" ? "Tanggal" : "Tanggal tiap bulan"} inputMode="numeric" placeholder="1–31" value={day}
+            onChange={(event) => { setDay(event.target.value.replace(/\D/g, "").slice(0, 2)); setError(""); }} />
+          {cycle === "yearly" && (
+            <div className={styles.group}>
+              <span className={styles.label}>Bulan</span>
+              <Dropdown label="Bulan" value={month} options={months} onChange={setMonth} />
+            </div>
+          )}
         </div>
-        {byDate
-          ? <Field label="Jatuh tempo" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} />
-          : <Field label="Tanggal tiap bulan" inputMode="numeric" placeholder="1–31" value={day}
-            onChange={(event) => { setDay(event.target.value.replace(/\D/g, "").slice(0, 2)); setError(""); }} />}
+      )}
+      <p className={styles.hint}>{once ? "Ditagih sekali di tanggal itu, cocok untuk cicilan terakhir atau perpanjangan."
+        : cycle === "yearly" ? `Ditagih tiap ${Number(day) || "…"} ${months.find((item) => item.value === month)?.label} setiap tahun.`
+          : `Ditagih tiap tanggal ${Number(day) || "…"} setiap bulan.`}</p>
       </div>
       <div className={styles.group}>
         <span className={styles.label}>Dibayar dari</span>

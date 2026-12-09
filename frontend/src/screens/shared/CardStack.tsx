@@ -62,6 +62,9 @@ export function CardStack({ accounts, front, onFront, show }: {
     const cards = () => Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
     const before = new Map(cards().map((card) => [card.dataset.card, card.getBoundingClientRect()]));
     const previous = current.name;
+    // A full-size copy of the old front card, so it sinks whole instead of snapping to a thin sheet.
+    const oldFace = root.querySelector<HTMLElement>(`[data-card="${CSS.escape(previous)}"]`);
+    const ghost = oldFace?.cloneNode(true) as HTMLElement | undefined;
     flushSync(() => { onFront(name); alongside?.(); });
     for (const card of cards()) {
       const from = before.get(card.dataset.card);
@@ -77,12 +80,22 @@ export function CardStack({ accounts, front, onFront, show }: {
           { transform: "translate(0, -14px) rotate(-1deg) scale(1.02)", boxShadow: "0 22px 40px rgb(14 15 12 / 0.28)", offset: 0.75 },
           { transform: "none", clipPath: "inset(0 round 18px)", boxShadow: "0 10px 22px rgb(14 15 12 / 0.18)" },
         ], { duration: 680, easing: "cubic-bezier(0.33, 1, 0.68, 1)" });
-      } else if (card.dataset.card === previous) {
-        // The old front card sinks back into the stack once the new one has cleared it.
-        card.animate([
-          { transform: `translateY(${from.bottom - to.bottom}px)`, opacity: 0.5 },
-          { transform: "none", opacity: 1 },
-        ], { duration: 420, delay: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+      } else if (card.dataset.card === previous && ghost && card.parentElement === root) {
+        // The copy sinks into the sheet's spot and trims down to its strip; the real sheet shows once it lands.
+        const base = root.getBoundingClientRect();
+        ghost.removeAttribute("data-card");
+        ghost.removeAttribute("role");
+        ghost.removeAttribute("aria-label");
+        ghost.setAttribute("aria-hidden", "true");
+        Object.assign(ghost.style, { position: "absolute", left: `${from.left - base.left}px`, top: `${from.top - base.top}px`,
+          width: `${from.width}px`, height: `${from.height}px`, margin: "0", zIndex: "4", pointerEvents: "none" });
+        root.appendChild(ghost);
+        const timing = { duration: 520, delay: 120, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" as const };
+        ghost.animate([
+          { transform: "none", clipPath: "inset(0 round 18px)" },
+          { transform: `translateY(${to.bottom - from.bottom}px)`, clipPath: `inset(${Math.max(0, from.height - to.height)}px 0 0 0 round 0 0 18px 18px)` },
+        ], timing).finished.then(() => ghost.remove(), () => ghost.remove());
+        card.animate([{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], timing);
       } else if (dx || dy) {
         card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
           { duration: 420, delay: 120, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });

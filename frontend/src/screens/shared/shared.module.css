@@ -23,7 +23,7 @@
   .rowActions { grid-area: actions; align-self: center; }
 }
 
-.stack { display: flex; flex-direction: column; }
+.stack { position: relative; display: flex; flex-direction: column; }
 .face {
   position: relative; z-index: 5; overflow: hidden; aspect-ratio: 1.586; box-sizing: border-box;
   display: flex; flex-direction: column; justify-content: space-between;

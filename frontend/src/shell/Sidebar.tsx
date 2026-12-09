@@ -2,6 +2,7 @@
 
 import { RoundButton } from "@/ui";
 import { Glyph, type GlyphName } from "@/ui/glyphs";
+import { withTransition } from "@/lib/motion";
 import styles from "./shell.module.css";
 
 export const destinations: { name: string; glyph: GlyphName }[] = [
@@ -29,7 +30,8 @@ export function Sidebar({ active, collapsed, onNavigate, onToggle }: {
       </div>
       {destinations.map((item) => (
         <button key={item.name} type="button" className={styles.link} aria-current={active === item.name ? "page" : undefined}
-          title={item.name} onClick={() => onNavigate(item.name)}>
+          style={active === item.name ? { viewTransitionName: "nav-active" } : undefined}
+          title={item.name} onClick={() => withTransition(() => onNavigate(item.name))}>
           <Glyph name={item.glyph} />
           <span>{item.name}</span>
         </button>

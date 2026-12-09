@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { accountRole } from "@/lib/accounts";
 import { faceVars, findInstitution, initials } from "@/lib/institutions";
+import { withTransition } from "@/lib/motion";
 import { AccountMark } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import styles from "./shared.module.css";
@@ -11,13 +12,13 @@ export interface StackAccount { name: string; type?: string; balance: number }
 
 const visibleSheets = 3;
 
-function CardFace({ account, amount }: { account: StackAccount; amount: string }) {
+function CardFace({ account, amount, morph }: { account: StackAccount; amount: string; morph: string }) {
   const institution = findInstitution(account.name, account.type);
   const role = accountRole(account.type);
   const showName = !institution.logo || /\d/.test(account.name);
   return (
-    <div role="group" aria-label={`Kartu ${account.name}, ${institution.kind}`} className={styles.face} key={account.name}
-      style={faceVars(institution) as CSSProperties}>
+    <div role="group" aria-label={`Kartu ${account.name}, ${institution.kind}`} className={styles.face}
+      style={{ ...faceVars(institution), viewTransitionName: morph } as CSSProperties}>
       <div className={styles.faceTop}>
         {institution.logo ? <img src={institution.logo} alt={account.name} className={styles.faceLogo} /> : <span className={styles.faceName}>{account.name}</span>}
         <span className={styles.faceSub}>{showName && institution.logo ? `${account.name} · ${role}` : role}</span>
@@ -48,17 +49,19 @@ export function CardStack({ accounts, front, onFront, show }: {
   const others = accounts.filter((account) => account !== current).sort((a, b) => b.balance - a.balance);
   const sheets = others.length > visibleSheets ? others.slice(0, visibleSheets) : others;
   const rest = others.slice(sheets.length);
+  // Same name before and after a swap lets the picked sheet grow into the front card.
+  const morph = (account: StackAccount) => `account-card-${accounts.indexOf(account)}`;
 
   return (
     <div className={styles.stack}>
-      <CardFace account={current} amount={show(current.balance)} />
+      <CardFace account={current} amount={show(current.balance)} morph={morph(current)} />
       {sheets.map((account, index) => {
         const institution = findInstitution(account.name, account.type);
         const showName = !institution.logo || /\d/.test(account.name);
         return (
           <button key={account.name} type="button" className={styles.sheet} aria-label={`Lihat rekening ${account.name}`}
-            style={{ ...faceVars(institution), zIndex: 4 - index, "--shade": 0.04 + index * 0.05 } as CSSProperties}
-            onClick={() => onFront(account.name)}>
+            style={{ ...faceVars(institution), zIndex: 4 - index, "--shade": 0.04 + index * 0.05, viewTransitionName: morph(account) } as CSSProperties}
+            onClick={() => withTransition(() => onFront(account.name))}>
             {institution.logo ? <img src={institution.logo} alt="" className={styles.sheetLogo} /> : <span className={styles.sheetMono} aria-hidden="true">{initials(account.name)}</span>}
             <span className={styles.sheetText}>
               {showName && <strong>{account.name}</strong>}

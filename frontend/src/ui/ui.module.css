@@ -142,7 +142,21 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
   font-weight: 700;
   transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
 }
-.toggle button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); }
+.toggle { position: relative; isolation: isolate; }
+.toggle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--count) - 1) * 4px) / var(--count));
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  transform: translateX(calc(var(--index) * (100% + 4px)));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.toggle button[aria-pressed="true"] { color: var(--color-on-ink); }
 
 .tile {
   width: var(--tile, 36px);

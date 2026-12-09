@@ -23,42 +23,40 @@
   .rowActions { grid-area: actions; align-self: center; }
 }
 
-.stack { position: relative; display: flex; flex-direction: column; }
-.face {
-  position: relative; z-index: 5; overflow: hidden; aspect-ratio: 1.586; box-sizing: border-box;
+.stack { display: flex; flex-direction: column; gap: 10px; --peek: 50px; }
+.deck { display: grid; padding-bottom: calc(var(--slots) * var(--peek)); }
+.card {
+  grid-area: 1 / 1; position: relative; overflow: hidden; aspect-ratio: 1.586; box-sizing: border-box;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 18px 20px; border-radius: 18px;
+  padding: 14px 20px 18px; border: 0; border-radius: 18px; text-align: left;
   background: var(--card-bg); color: var(--card-ink);
-  box-shadow: 0 10px 22px rgb(14 15 12 / 0.18);
-  animation: pop-in var(--duration-base) var(--ease-out) both;
+  translate: 0 calc(var(--slot) * var(--peek));
+  box-shadow: 0 -2px 10px rgb(14 15 12 / 0.16);
+  transition: translate 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow var(--duration-base) var(--ease-out);
 }
-.faceTop { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.faceLogo { height: 26px; width: auto; max-width: 130px; align-self: flex-start; display: block; filter: var(--logo-filter); }
-.faceName { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-.faceSub { margin-top: 4px; font-size: 12px; opacity: 0.9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Cards further back sit slightly darker, the way a real stack catches less light. */
+.card::after { content: ""; position: absolute; inset: 0; background: rgb(10 11 9); opacity: 0.1; pointer-events: none; transition: opacity var(--duration-base) var(--ease-out); }
+.card[data-front] { cursor: default; box-shadow: 0 10px 22px rgb(14 15 12 / 0.18); animation: card-settle 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+.card[data-front]::after { opacity: 0; }
+.card:not([data-front]):hover { translate: 0 calc(var(--slot) * var(--peek) - 4px); }
+@keyframes card-settle { 45% { scale: 1.03; box-shadow: 0 22px 40px rgb(14 15 12 / 0.28); } }
+.cardHead { display: flex; align-items: center; gap: 10px; min-height: 26px; min-width: 0; }
+.cardRole { flex: 1; min-width: 0; font-size: 12px; opacity: 0.88; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cardPeek { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; transition: opacity var(--duration-base) var(--ease-out); }
+.card[data-front] .cardPeek { opacity: 0; }
+.faceLogo { height: 24px; width: auto; max-width: 120px; flex: none; display: block; filter: var(--logo-filter); }
+.faceName { flex: none; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .faceMid { display: flex; align-items: center; gap: 10px; }
 .faceBottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .faceBottom small { display: block; font-size: 12px; opacity: 0.85; }
 .faceBalance { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .faceKind { font-size: 12px; opacity: 0.85; }
 
-.sheet {
-  position: relative; margin-top: -22px;
-  display: flex; align-items: center; gap: 12px;
-  padding: 34px 20px 12px; border: 0; border-radius: 0 0 18px 18px;
-  text-align: left; color: var(--card-ink);
-  background: linear-gradient(rgb(10 11 9 / var(--shade)), rgb(10 11 9 / var(--shade))), var(--card-bg);
-  box-shadow: inset 0 22px 14px -10px rgb(10 11 9 / 0.38), 0 6px 14px rgb(14 15 12 / 0.12);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-.sheet:hover { transform: translateY(2px); }
-.sheetLogo { height: 18px; width: auto; max-width: 86px; flex: none; display: block; filter: var(--logo-filter); }
-.sheetMono { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; background: rgb(255 255 255 / 0.18); font-size: 11px; font-weight: 800; }
-.sheetText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sheetText strong { font-size: 14px; }
-.sheetText small { font-size: 12px; opacity: 0.88; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sheetAmount { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.more { --card-ink: var(--color-ink); background: #d5d7cf; box-shadow: 0 6px 14px rgb(14 15 12 / 0.08); padding: 30px 18px 12px; border-radius: 0 0 24px 24px; }
+.more { display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; border: 0; border-radius: 20px; background: #d5d7cf; text-align: left; color: var(--color-ink); }
+.moreText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.moreText strong { font-size: 14px; }
+.moreText small { font-size: 12px; opacity: 0.88; }
+.moreAmount { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .moreCount { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); font-size: 13px; font-weight: 700; }
 .moreList { margin: 0; padding: 6px; list-style: none; max-height: 232px; overflow-y: auto; display: flex; flex-direction: column; border-radius: 20px; background: var(--color-surface); animation: pop-in var(--duration-fast) var(--ease-out) both; }
 .moreItem { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 0; border-radius: 14px; background: transparent; text-align: left; color: var(--color-ink); }
@@ -67,7 +65,7 @@
 .moreItem strong { font-size: 14px; }
 .moreItem small { font-size: 12px; color: var(--color-muted); }
 
-@media (prefers-reduced-motion: reduce) { .face, .moreList { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .moreList { animation: none; transition: none; } }
 
 .prompt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px; border-radius: 28px; background: var(--color-surface); animation: rise-in var(--duration-base) var(--ease-out) both; }
 .prompt h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }

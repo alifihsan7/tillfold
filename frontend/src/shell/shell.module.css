@@ -54,7 +54,16 @@
 .nav[data-collapsed="true"] .link { width: 48px; height: 48px; align-self: center; justify-content: center; padding: 0; }
 .nav[data-collapsed="true"] .link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; max-width: 1320px; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; max-width: 1840px; margin-inline: auto; }
+
+/* Laptops and tablets in landscape get the icon rail so the content keeps its columns. */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .nav { width: 76px; }
+  .nav .brand { flex-direction: column; gap: 12px; padding: 0 0 18px; }
+  .nav .brand > span, .nav .collapse { display: none; }
+  .nav .link { width: 48px; height: 48px; align-self: center; justify-content: center; padding: 0; }
+  .nav .link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 6px 4px 0; }
 .titleRow { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }

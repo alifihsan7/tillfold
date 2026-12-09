@@ -1,7 +1,7 @@
 .page { display: flex; flex-direction: column; gap: 18px; }
 .bento { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 18px; }
 .span2 { grid-column: span 2; }
-@media (max-width: 1100px) { .bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 1100px) { .bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; } }
 @media (max-width: 720px) { .bento { grid-template-columns: minmax(0, 1fr); } .span2 { grid-column: auto; } }
 
 .banner {

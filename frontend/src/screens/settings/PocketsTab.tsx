@@ -27,7 +27,7 @@ export function PocketsTab({ dash, pocketsOf, onChanged }: {
   const without = groups.filter((group) => group.pockets.length === 0);
 
   const linkOf = (pocket: PocketItem) => {
-    if (pocket.subscription_name) return `Tagihan · ${pocket.subscription_name}`;
+    if (pocket.bills?.length) return `Tagihan · ${pocket.bills.map((bill) => bill.name).join(", ")}`;
     const goal = goals.find((item) => item.pocket_id === pocket.id);
     if (goal) return `Target · ${goal.name}`;
     const names = categories.filter((category) => category.pocket_id === pocket.id).map((category) => category.name);

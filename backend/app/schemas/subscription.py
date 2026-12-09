@@ -40,6 +40,7 @@ class SubscriptionResponse(SubscriptionBase):
     paid_date: Optional[date] = None
     payment_transaction_id: Optional[int] = None
     paid_amount: Optional[int] = None
+    pocket_id: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
 

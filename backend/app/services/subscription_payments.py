@@ -1,7 +1,7 @@
 from calendar import monthrange
 from datetime import date
 
-from app.models.subscription import SubscriptionPayment
+from app.models.subscription import Subscription, SubscriptionPayment
 from app.models.transaction import Transaction
 
 
@@ -40,10 +40,10 @@ def payment_status(db, sub, today):
 
 
 def payment_pocket_slugs(db, user_id, pockets):
-    by_subscription = {p.subscription_id: p.slug for p in pockets if p.subscription_id}
-    if not by_subscription:
+    slug_by_id = {p.id: p.slug for p in pockets}
+    if not slug_by_id:
         return {}
-    payments = db.query(SubscriptionPayment.transaction_id, SubscriptionPayment.subscription_id).filter(
-        SubscriptionPayment.user_id == user_id, SubscriptionPayment.subscription_id.in_(by_subscription),
-    ).all()
-    return {row.transaction_id: by_subscription[row.subscription_id] for row in payments}
+    payments = db.query(SubscriptionPayment.transaction_id, Subscription.pocket_id).join(
+        Subscription, Subscription.id == SubscriptionPayment.subscription_id,
+    ).filter(SubscriptionPayment.user_id == user_id, Subscription.pocket_id.in_(slug_by_id)).all()
+    return {row.transaction_id: slug_by_id[row.pocket_id] for row in payments}

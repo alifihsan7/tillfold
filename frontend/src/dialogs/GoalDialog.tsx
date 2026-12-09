@@ -35,7 +35,7 @@ export function GoalDialog({ goal, accounts, pockets, goals, onClose, onSaved }:
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const takenBy = (pocket: PocketItem) => pocket.subscription_name
+  const takenBy = (pocket: PocketItem) => (pocket.bills?.length ? pocket.bills.map((bill) => bill.name).join(", ") : undefined)
     ?? goals.find((other) => other.id !== goal?.id && other.pocket_id === pocket.id)?.name;
   const picked = pockets.find((pocket) => pocket.id === pocketId);
   const hint = source === "pocket" ? (picked ? `Progres ikut saldo kantong ${picked.name}. Isi kantongnya untuk menambah progres.` : "Pilih kantong yang menampung tabungan ini.")

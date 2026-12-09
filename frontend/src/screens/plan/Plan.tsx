@@ -85,7 +85,7 @@ export function Plan({ dash }: { dash: Dashboard }) {
           onClose={closeBill} onSaved={saved} />
       )}
       {paying && (
-        <BillPaymentDialog bill={paying} pocketName={pockets.find((pocket) => pocket.subscription_id === paying.id)?.name}
+        <BillPaymentDialog bill={paying} pocketName={pockets.find((pocket) => pocket.id === paying.pocket_id)?.name}
           formatRupiah={formatRupiah} onClose={() => setPaying(null)} onSaved={saved} />
       )}
       {goalGone && (

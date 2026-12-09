@@ -167,7 +167,7 @@ def test_pockets_do_not_guess_subscription_links(db_session, test_user):
 
     assert slugs["gym"]["target_amount"] == 225_000
     assert slugs["claude"]["target_amount"] == 75_000
-    assert slugs["gym"]["subscription_id"] is None
+    assert slugs["gym"]["bills"] == []
     assert slugs["kuota"]["target_amount"] == 50_000  # Default fallback
     assert slugs["visa"]["target_amount"] == 50_000   # Default fallback
 

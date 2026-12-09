@@ -17,6 +17,8 @@ class Subscription(Base):
     exact_due_date = Column(Date, nullable=True)  # One-time expiry or annual billing anchor
     is_active = Column(Boolean, nullable=False, default=True)
     notes = Column(String(255), nullable=True)
+    # Several bills can share one pocket; the pocket target is the sum of its active bills.
+    pocket_id = Column(Integer, ForeignKey("pockets.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { GoalItem } from "@/lib/goals";
-import { authFetch, linkPocketBill, type PocketItem } from "@/lib/api";
+import { authFetch, setBillPocket, type PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import type { SubscriptionItem } from "@/lib/subscriptions";
 import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Field, Toggle } from "@/ui";
@@ -16,7 +16,7 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
   bill?: SubscriptionItem | null; accounts: DialogAccount[]; categories: CategoryItem[]; pockets: PocketItem[]; goals: GoalItem[];
   onClose: () => void; onSaved: (message: string) => void;
 }) {
-  const linked = bill ? pockets.find((pocket) => pocket.subscription_id === bill.id) : undefined;
+  const linked = bill?.pocket_id != null ? pockets.find((pocket) => pocket.id === bill.pocket_id) : undefined;
   const [name, setName] = useState(bill?.name ?? "");
   const [amount, setAmount] = useState(bill ? groupDigits(bill.amount) : "");
   const [category, setCategory] = useState(bill?.category ?? "");
@@ -32,8 +32,8 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
   const byDate = cycle === "yearly" || bill?.billing_type === "exact_date";
   const expense = categories.filter((item) => item.type === "expense");
   const accountPockets = pockets.filter((pocket) => pocket.account_name === account);
-  const takenBy = (pocket: PocketItem) => (pocket.subscription_id && pocket.subscription_id !== bill?.id ? pocket.subscription_name : null)
-    ?? goals.find((goal) => goal.pocket_id === pocket.id)?.name;
+  // A pocket can carry many bills, but one saving toward a goal stays with that goal.
+  const takenBy = (pocket: PocketItem) => goals.find((goal) => goal.pocket_id === pocket.id)?.name;
   const picked = accountPockets.find((pocket) => pocket.id === pocketId);
 
   const submit = async () => {
@@ -47,6 +47,8 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
     setSaving(true);
     setError("");
     try {
+      // A linked bill cannot change account, so it leaves its pocket first.
+      if (bill && linked && account !== bill.account) await setBillPocket(bill.id, null);
       const response = await authFetch(bill ? `/api/v1/subscriptions/${bill.id}` : "/api/v1/subscriptions", {
         method: bill ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -60,9 +62,9 @@ export function BillDialog({ bill, accounts, categories, pockets, goals, onClose
       });
       if (!response.ok) throw new Error(await errorText(response, "Tagihan belum tersimpan. Coba lagi."));
       const saved: SubscriptionItem = await response.json();
-      const nextPocket = picked?.id;
-      if (linked && linked.id !== nextPocket) await linkPocketBill(linked.id, null);
-      if (nextPocket && nextPocket !== linked?.id) await linkPocketBill(nextPocket, saved.id);
+      const nextPocket = picked?.id ?? null;
+      const stillLinked = linked && account === bill?.account ? linked.id : null;
+      if (nextPocket !== stillLinked) await setBillPocket(saved.id, nextPocket);
       onSaved(bill ? `${name.trim()} diperbarui.` : `Tagihan ${name.trim()} ditambahkan.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Tagihan belum tersimpan. Coba lagi.");

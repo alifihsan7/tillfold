@@ -242,7 +242,7 @@ def sync_report(db, user_id, spreadsheet_id, cycle_start, cycle_end, now, workbo
             pocket_rows.extend([
                 account.name, pocket.name, ROLES.get(pocket.role, pocket.role),
                 pocket.target_amount, pocket.allocation_amount, pocket.spent_amount, pocket.remaining_amount,
-                pocket.subscription_name,
+                ", ".join(bill.name for bill in pocket.bills) or None,
             ] for pocket in summary.pockets)
         if cycle_end == now.date() - timedelta(days=1):
             state.closed_pockets = pocket_rows

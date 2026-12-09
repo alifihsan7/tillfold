@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { AccountItem } from "@/lib/accounts";
 import type { GoalItem } from "@/lib/goals";
 import { PocketCreateDialog, PocketLinkDialog, PocketMoveDialog, PocketTargetsDialog, RoleTile, roleOf } from "@/dialogs/PocketDialogs";
+import { findService, serviceVars } from "@/lib/services";
 import { getPockets, type PocketItem, type PocketsSummaryResponse } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import { summarizePocketCash } from "@/lib/pocketCashSummary";
@@ -123,7 +124,9 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
             const short = Math.max(0, target - balance);
             const linkedCategories = categories.filter((item) => item.pocket_id === pocket.id);
             const goal = goals.find((item) => item.pocket_id === pocket.id);
-            const billOff = pocket.subscription_id && pocket.subscription_status !== "active";
+            const bills = pocket.bills ?? [];
+            const billsOff = bills.filter((bill) => bill.status !== "active").length;
+            const billMarks = bills.map((bill) => ({ bill, service: findService(bill.name) })).filter(({ service }) => service?.mark).slice(0, 3);
             const fill = target > 0 ? Math.min(100, Math.round(balance / target * 100)) : 0;
             return (
               <article key={pocket.id} className={styles.pocket} aria-label={pocket.name} style={{ "--order": index } as CSSProperties}>
@@ -132,10 +135,15 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
                   <div>
                     <h3>{pocket.name}</h3>
                     <span className={styles.sub}>{roleOf(pocket.role).label}</span>
-                    {pocket.subscription_id ? (
-                      <button type="button" className={styles.pill} data-linked="true" data-kind="bill" data-off={Boolean(billOff)}
+                    {bills.length ? (
+                      <button type="button" className={styles.pill} data-linked="true" data-kind="bill" data-off={billsOff === bills.length}
                         aria-label={`Atur kantong ${pocket.name}`} onClick={() => setDialog({ kind: "link", pocket })}>
-                        <Glyph name="link" size={12} /><span>{pocket.subscription_name ?? "Tagihan"}{billOff ? " · tidak aktif" : ""}</span>
+                        {billMarks.length ? (
+                          <span className={styles.tiles}>{billMarks.map(({ bill, service }) => (
+                            <span key={bill.id} className={styles.billMark} style={serviceVars(service!) as CSSProperties}><img src={service!.mark} alt="" /></span>
+                          ))}</span>
+                        ) : <Glyph name="link" size={12} />}
+                        <span>{bills.map((bill) => bill.name).join(", ")}{billsOff ? ` · ${billsOff === bills.length ? "tidak aktif" : `${billsOff} tidak aktif`}` : ""}</span>
                       </button>
                     ) : goal && (
                       <button type="button" className={styles.pill} data-linked="true" data-kind="goal"
@@ -164,7 +172,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
                 )}
                 {target > 0 && (
                   <div className={styles.target}>
-                    <div><span>{pocket.subscription_id ? "Target tagihan" : goal?.target_date ? `Target · ${goal.target_date}` : "Target"}</span><span>{formatRupiah(target)}</span></div>
+                    <div><span>{bills.length ? (bills.length > 1 ? `Target ${bills.length} tagihan` : "Target tagihan") : goal?.target_date ? `Target · ${goal.target_date}` : "Target"}</span><span>{formatRupiah(target)}</span></div>
                     <div className={styles.meter} role="progressbar" aria-label={`Kecukupan ${pocket.name}`} aria-valuenow={fill} aria-valuemin={0} aria-valuemax={100}>
                       <span data-met={short === 0} style={{ width: `${fill}%` }} />
                     </div>

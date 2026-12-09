@@ -115,16 +115,21 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
 
 // Account pockets: /api/v1/pockets
 
+export interface PocketBill {
+  id: number;
+  name: string;
+  amount: number;
+  billing_cycle: string;
+  status: "active" | "inactive" | "account_mismatch";
+}
+
 export interface PocketItem {
   id: number;
   user_id: number;
   account_id?: number | null;
   account_name?: string | null;
   role?: string;
-  subscription_id?: number | null;
-  subscription_name?: string | null;
-  subscription_status?: "active" | "inactive" | "missing" | "account_mismatch" | null;
-  subscription_billing_cycle?: string | null;
+  bills?: PocketBill[];
   name: string;
   slug: string;
   balance?: number;
@@ -246,13 +251,25 @@ export async function getPocketBills(): Promise<PocketBill[]> {
   return body.items;
 }
 
-export async function linkPocketBill(pocketId: number, subscriptionId: number | null): Promise<PocketsSummaryResponse> {
-  const res = await authFetch(`/api/v1/pockets/${pocketId}/subscription`, {
+export async function setPocketBills(pocketId: number, subscriptionIds: number[]): Promise<PocketsSummaryResponse> {
+  const res = await authFetch(`/api/v1/pockets/${pocketId}/bills`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ subscription_id: subscriptionId }),
+    body: JSON.stringify({ subscription_ids: subscriptionIds }),
   });
   return parsePocketResponse(res, "menghubungkan tagihan ke");
+}
+
+export async function setBillPocket(subscriptionId: number, pocketId: number | null) {
+  const res = await authFetch(`/api/v1/subscriptions/${subscriptionId}/pocket`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pocket_id: pocketId }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(typeof body?.detail === "string" ? body.detail : "Tagihan belum terhubung ke kantong. Coba lagi.");
+  }
 }
 
 export async function createAccountPocket(payload: {

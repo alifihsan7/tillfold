@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_current_user
 from app.api.v1.endpoints import pockets, subscriptions, transactions
+from app.db.pocket_link_schema import ensure_subscription_pocket_schema
 from app.db.pocket_schema import ensure_pocket_subscription_schema
 from app.db.session import Base, get_db
 from app.models.account import Account
@@ -66,26 +67,59 @@ def test_yearly_due_clamps_leap_day_without_losing_original_date():
     assert subscriptions.compute_due_info(bill, date(2025, 3, 1))[1] == "2024-02-29"
 
 
+def link(client, pocket, *bills):
+    return client.put(f"/pockets/{pocket}/bills", json={"subscription_ids": list(bills)})
+
+
 def test_explicit_link_follows_amount_and_unlink_keeps_last_target(linked_client):
     client, db = linked_client
-    response = client.put("/pockets/1/subscription", json={"subscription_id": 1})
-    assert response.status_code == 200
+    assert link(client, 1, 1).status_code == 200
     assert pocket_summary(client)[1]["target_amount"] == 300000
     assert pocket_summary(client)[1]["allocation_amount"] == 700000
     assert pocket_summary(client)[2]["target_amount"] == 700000
     assert client.put("/subscriptions/1", json={"amount": 450000, "billing_cycle": "yearly"}).status_code == 200
     assert db.get(Pocket, 1).target_amount == 450000
     item = pocket_summary(client)[1]
-    assert (item["target_amount"], item["subscription_billing_cycle"], item["subscription_status"]) == (450000, "yearly", "active")
+    assert item["target_amount"] == 450000
+    assert [(bill["id"], bill["billing_cycle"], bill["status"]) for bill in item["bills"]] == [(1, "yearly", "active")]
     assert item["allocation_amount"] == 700000
     assert client.put("/pockets?account_id=1", json=[{"id": 1, "target_amount": 999999}]).status_code == 200
     assert pocket_summary(client)[1]["target_amount"] == 450000
-    assert client.put("/pockets/1/subscription", json={"subscription_id": None}).status_code == 200
+    assert link(client, 1).status_code == 200
     item = pocket_summary(client)[1]
-    assert item["subscription_id"] is None
+    assert item["bills"] == []
     assert item["target_amount"] == 450000
     assert client.put("/pockets/1", json={"target_amount": 500000}).status_code == 200
     assert db.get(Pocket, 1).target_amount == 500000
+
+
+def test_one_pocket_holds_several_bills_and_sums_their_amounts(linked_client):
+    client, db = linked_client
+    db.add(Subscription(id=5, user_id=1, name="Spotify", account="Bank A", amount=55000, category="Hiburan", is_active=True))
+    db.commit()
+    assert link(client, 1, 1, 5).status_code == 200
+    item = pocket_summary(client)[1]
+    assert item["target_amount"] == 355000
+    assert sorted(bill["id"] for bill in item["bills"]) == [1, 5]
+    assert {bill["id"]: bill["pocket_id"] for bill in client.get("/subscriptions").json()["items"]}[5] == 1
+    assert client.put("/subscriptions/5", json={"is_active": False}).status_code == 200
+    assert pocket_summary(client)[1]["target_amount"] == 300000
+    assert client.delete("/subscriptions/1").status_code == 200
+    assert pocket_summary(client)[1]["target_amount"] == 0
+    assert [bill["status"] for bill in pocket_summary(client)[1]["bills"]] == ["inactive"]
+
+
+def test_bill_moves_between_pockets_from_either_side(linked_client):
+    client, db = linked_client
+    assert link(client, 1, 1).status_code == 200
+    assert link(client, 2, 1).status_code == 200
+    assert pocket_summary(client)[1]["bills"] == []
+    assert [bill["id"] for bill in pocket_summary(client)[2]["bills"]] == [1]
+    assert client.put("/subscriptions/1/pocket", json={"pocket_id": 1}).status_code == 200
+    assert db.get(Subscription, 1).pocket_id == 1
+    assert pocket_summary(client)[2]["bills"] == []
+    assert client.put("/subscriptions/1/pocket", json={"pocket_id": None}).status_code == 200
+    assert db.get(Subscription, 1).pocket_id is None
 
 
 def test_linked_bill_payment_and_operating_expense_are_each_deducted_once(linked_client):
@@ -96,7 +130,7 @@ def test_linked_bill_payment_and_operating_expense_are_each_deducted_once(linked
     db.add(Pocket(user_id=1, account_id=1, name="Kantong Utama", slug="utama", target_amount=0))
     db.commit()
 
-    assert client.put("/pockets/1/subscription", json={"subscription_id": 1}).status_code == 200
+    assert link(client, 1, 1).status_code == 200
     assert client.put("/subscriptions/1", json={"amount": 450_000}).status_code == 200
     today = date.today().isoformat()
 
@@ -132,31 +166,46 @@ def test_linked_bill_payment_and_operating_expense_are_each_deducted_once(linked
 @pytest.mark.parametrize("pocket_id,bill_id,expected", [(1, 2, 400), (1, 3, 404), (1, 4, 400), (4, 1, 404), (999, 1, 404), (1, 999, 404), (1, -1, 422)])
 def test_link_rejects_other_account_tenant_inactive_and_missing(linked_client, pocket_id, bill_id, expected):
     client, db = linked_client
-    assert client.put(f"/pockets/{pocket_id}/subscription", json={"subscription_id": bill_id}).status_code == expected
-    assert db.get(Pocket, 1).subscription_id is None
+    assert link(client, pocket_id, bill_id).status_code == expected
+    assert db.query(Subscription).filter(Subscription.pocket_id.isnot(None)).count() == 0
 
 
-def test_duplicate_link_and_moving_or_deleting_linked_bill_are_blocked(linked_client):
-    client, _ = linked_client
-    assert client.put("/pockets/1/subscription", json={"subscription_id": 1}).status_code == 200
-    assert client.put("/pockets/2/subscription", json={"subscription_id": 1}).status_code == 409
+def test_moving_linked_bill_or_pocket_is_blocked_but_deleting_bill_is_fine(linked_client):
+    client, db = linked_client
+    assert link(client, 1, 1).status_code == 200
     assert client.put("/subscriptions/1", json={"account": "Bank B"}).status_code == 409
     assert client.put("/pockets/1", json={"account_id": 2}).status_code == 409
-    assert client.delete("/subscriptions/1").status_code == 409
-    assert client.put("/pockets/1/subscription", json={"subscription_id": None}).status_code == 200
+    assert client.put("/subscriptions/2/pocket", json={"pocket_id": 1}).status_code == 400
     assert client.delete("/subscriptions/1").status_code == 200
+    assert pocket_summary(client)[1]["bills"] == []
+    assert db.get(Pocket, 1).target_amount == 300000
 
 
 def test_inactive_bill_has_zero_commitment_and_manual_pockets_stay_manual(linked_client):
     client, _ = linked_client
-    assert client.put("/pockets/1/subscription", json={"subscription_id": 1}).status_code == 200
+    assert link(client, 1, 1).status_code == 200
     assert client.put("/subscriptions/1", json={"is_active": False}).status_code == 200
     item = pocket_summary(client)[1]
-    assert (item["target_amount"], item["subscription_status"]) == (0, "inactive")
+    assert (item["target_amount"], [bill["status"] for bill in item["bills"]]) == (0, ["inactive"])
     assert client.post("/pockets/sync-commitments?account_id=1").status_code == 200
     assert pocket_summary(client)[2]["target_amount"] == 700000
-    assert client.put("/pockets/1/subscription", json={"subscription_id": None}).status_code == 200
+    assert link(client, 1).status_code == 200
     assert pocket_summary(client)[1]["target_amount"] == 0
+
+
+def test_bill_links_move_from_pockets_to_bills_on_upgrade():
+    engine = create_engine("sqlite://")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE pockets (id INTEGER PRIMARY KEY, user_id INTEGER, subscription_id INTEGER)"))
+        connection.execute(text("CREATE TABLE subscriptions (id INTEGER PRIMARY KEY, user_id INTEGER)"))
+        connection.execute(text("INSERT INTO subscriptions VALUES (1, 1), (2, 1), (3, 2)"))
+        connection.execute(text("INSERT INTO pockets VALUES (10, 1, 2), (11, 1, NULL), (12, 2, 1)"))
+    ensure_subscription_pocket_schema(engine)
+    ensure_subscription_pocket_schema(engine)
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT id, pocket_id FROM subscriptions ORDER BY id")).all() == [(1, None), (2, 10), (3, None)]
+        assert connection.execute(text("SELECT COUNT(*) FROM pockets WHERE subscription_id IS NOT NULL")).scalar() == 0
+    engine.dispose()
 
 
 def test_subscription_schema_upgrade_is_idempotent():

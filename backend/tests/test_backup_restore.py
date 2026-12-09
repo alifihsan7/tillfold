@@ -69,7 +69,9 @@ def recovery():
                               cycle_end=date(2026, 11, 15), allocations_json=json.dumps([
                                   {"account_id": 102, "amount": 200_000, "transfer_id": 103},
                               ])))
-        db.add(Pocket(user_id=1, account_id=102, subscription_id=101, name="Tagihan", slug="tagihan", role="tagihan", target_amount=100_000, allocation_amount=100_000))
+        db.add(Pocket(id=101, user_id=1, account_id=102, name="Tagihan", slug="tagihan", role="tagihan", target_amount=100_000, allocation_amount=100_000))
+        db.flush()
+        db.get(Subscription, 101).pocket_id = 101
         db.commit()
         app = FastAPI()
         app.include_router(backup.router, prefix="/backup")
@@ -137,7 +139,7 @@ def test_full_restore_to_empty_account_preserves_balances_and_relationships(reco
     assert {row["name"]: row["current_balance"] for row in client.get("/accounts").json()} == expected["balances"]
     pocket = db.query(Pocket).filter_by(user_id=2).one()
     assert db.get(Account, pocket.account_id).user_id == 2
-    assert db.get(Subscription, pocket.subscription_id).user_id == 2
+    assert db.query(Subscription).filter_by(user_id=2).one().pocket_id == pocket.id
     receipt = db.query(PaycheckReceipt).filter_by(user_id=2).one()
     allocation = json.loads(receipt.allocations_json)[0]
     transfer = db.get(Transaction, allocation["transfer_id"])
@@ -325,13 +327,20 @@ def test_backup_restore_preserves_reconciliation_records(recovery, kind, expecte
     assert client.delete(f"/transactions/{adjustment.id}").status_code == 409
 
 
-@pytest.mark.parametrize("version", range(1, 11))
+@pytest.mark.parametrize("version", range(1, 12))
 def test_previous_backup_format_still_restores(recovery, version):
     client, db, users, current = recovery
     payload = download(client)
     payload["version"] = version
-    for goal in payload["data"]["goals"]:
-        goal.pop("pocket_id")
+    # Before version 12 the pocket held the bill link.
+    bills = payload["data"]["subscriptions"]
+    for pocket in payload["data"]["pockets"]:
+        pocket["subscription_id"] = next((bill["id"] for bill in bills if bill["pocket_id"] == pocket["id"]), None)
+    for bill in bills:
+        bill.pop("pocket_id")
+    if version < 11:
+        for goal in payload["data"]["goals"]:
+            goal.pop("pocket_id")
     if version < 10:
         for category in payload["data"]["categories"]:
             category.pop("pocket_id")
@@ -353,3 +362,4 @@ def test_previous_backup_format_still_restores(recovery, version):
     assert client.post("/backup/restore", json=payload).status_code == 200
     restored_pocket = db.query(Pocket).filter_by(user_id=users[1].id, slug="tagihan").one()
     assert restored_pocket.allocation_amount == 100_000
+    assert db.query(Subscription).filter_by(user_id=users[1].id).one().pocket_id == restored_pocket.id

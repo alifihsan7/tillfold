@@ -18,6 +18,7 @@ export interface SubscriptionItem {
   paid_date?: string | null;
   payment_transaction_id?: number | null;
   paid_amount?: number | null;
+  pocket_id?: number | null;
 }
 
 export interface SubscriptionsData {

@@ -132,3 +132,7 @@
 .count { padding: 3px 8px; border-radius: var(--radius-pill); background: var(--color-control); font-size: 11px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { .segments, .pocket, .meter span, .loan, .pocketLoading { animation: none; } }
+
+/* Brand marks of the bills a pocket pays for, so a pocket of subscriptions reads at a glance. */
+.billMark { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--service-bg); box-shadow: 0 0 0 2px var(--color-surface); }
+.billMark img { width: 14px; height: 14px; object-fit: contain; display: block; filter: var(--service-logo-filter); }

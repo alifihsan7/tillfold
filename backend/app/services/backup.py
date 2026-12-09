@@ -46,6 +46,7 @@ POCKET_FIELDS = (
     ("transactions", "pocket_id", "pockets"),
     ("categories", "pocket_id", "pockets"),
     ("goals", "pocket_id", "pockets"),
+    ("subscriptions", "pocket_id", "pockets"),
     ("internal_loans", "source_account_id", "accounts"),
     ("internal_loans", "target_account_id", "accounts"),
     ("internal_loans", "source_pocket_id", "pockets"),
@@ -96,7 +97,7 @@ def export_backup(db: Session, user_id: int):
                         row["raw_text"] = f"[pair_id:{pair.id}] {raw}"
             rows.append(row)
         data[name] = rows
-    return {"format": "tillfold-backup", "version": 11,
+    return {"format": "tillfold-backup", "version": 12,
             "exported_at": datetime.now(timezone.utc).isoformat(), "data": data}
 
 
@@ -147,8 +148,28 @@ def json_rows(value):
     return rows
 
 
+def legacy_bill_links(data):
+    """Before version 12 a pocket pointed at one bill; newer backups store the pocket on each bill instead."""
+    pockets, bills = data["pockets"], data["subscriptions"]
+    if not isinstance(pockets, list) or not isinstance(bills, list):
+        invalid()
+    links, moved_pockets = {}, []
+    for row in pockets:
+        if not isinstance(row, dict):
+            invalid()
+        row = dict(row)
+        bill_id = row.pop("subscription_id", None)
+        if bill_id is not None:
+            if type(bill_id) is not int or bill_id in links:
+                invalid()
+            links[bill_id] = row.get("id")
+        moved_pockets.append(row)
+    moved_bills = [{**row, "pocket_id": links.get(row.get("id"))} if isinstance(row, dict) else row for row in bills]
+    return {**data, "pockets": moved_pockets, "subscriptions": moved_bills}
+
+
 def validate_backup(payload):
-    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 12):
+    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 13):
         invalid()
     version = payload["version"]
     data = payload.get("data")
@@ -171,6 +192,8 @@ def validate_backup(payload):
             invalid()
     if not isinstance(data, dict) or set(data) != set(MODELS):
         invalid()
+    if version < 12:
+        data = legacy_bill_links(data)
     parsed = {}
     count = 0
     for name, model in MODELS.items():
@@ -215,7 +238,7 @@ def validate_backup(payload):
         ("paycheck_buckets", "config_id", "paycheck_configs"),
         ("paycheck_cycles", "session_id", "paycheck_sessions"),
         ("paycheck_receipts", "transaction_id", "transactions"),
-        ("pockets", "account_id", "accounts"), ("pockets", "subscription_id", "subscriptions"),
+        ("pockets", "account_id", "accounts"),
         ("subscription_payments", "subscription_id", "subscriptions"),
         ("subscription_payments", "transaction_id", "transactions"),
         ("spending_budget_top_ups", "account_id", "accounts"),
@@ -259,9 +282,6 @@ def validate_backup(payload):
     if len({(row["name"], row["type"]) for row in parsed["categories"]}) != len(parsed["categories"]):
         invalid()
     if len({row["slug"] for row in parsed["pockets"]}) != len(parsed["pockets"]):
-        invalid()
-    linked = [row["subscription_id"] for row in parsed["pockets"] if row["subscription_id"] is not None]
-    if len(linked) != len(set(linked)):
         invalid()
     paid_transactions, paid_periods = set(), set()
     for payment in parsed["subscription_payments"]:
@@ -361,7 +381,7 @@ def restore_backup(db: Session, user: User, data):
         spec = defaults.get(pocket.slug)
         if pocket.account_id in seeded_accounts and pocket.slug == f"utama-{pocket.account_id}":
             spec = defaults.get("utama")
-        if (not spec or (pocket.account_id is not None and pocket.account_id not in seeded_accounts) or pocket.subscription_id is not None
+        if (not spec or (pocket.account_id is not None and pocket.account_id not in seeded_accounts)
                 or pocket.name != spec["name"] or pocket.role != spec.get("role", "operasional")
                 or pocket.target_amount != spec["default_target"] or (pocket.allocation_amount or 0) != spec["default_target"]
                 or not pocket.is_active):
@@ -402,8 +422,6 @@ def restore_backup(db: Session, user: User, data):
             elif name == "pockets":
                 if row["account_id"] is not None:
                     row["account_id"] = maps["accounts"][row["account_id"]]
-                if row["subscription_id"] is not None:
-                    row["subscription_id"] = maps["subscriptions"][row["subscription_id"]]
             elif name == "subscription_payments":
                 row["transaction_id"] = maps["transactions"][row["transaction_id"]]
                 if row["subscription_id"] is not None:
@@ -418,8 +436,8 @@ def restore_backup(db: Session, user: User, data):
             db.flush()
             if old_id is not None:
                 maps[name][old_id] = obj.id
-    # Categories and goals are restored before pockets, so their links are filled in afterwards.
-    for name, model in (("categories", Category), ("goals", Goal)):
+    # Categories, goals and bills are restored before pockets, so their links are filled in afterwards.
+    for name, model in (("categories", Category), ("goals", Goal), ("subscriptions", Subscription)):
         for original in data[name]:
             if original["pocket_id"] is not None:
                 db.get(model, maps[name][original["id"]]).pocket_id = maps["pockets"].get(original["pocket_id"])

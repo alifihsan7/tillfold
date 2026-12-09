@@ -112,15 +112,20 @@ class PocketMutationItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PocketBillResponse(BaseModel):
+    id: int
+    name: str
+    amount: int
+    billing_cycle: str
+    status: str
+
+
 class PocketItemResponse(BaseModel):
     id: int
     user_id: int
     account_id: Optional[int] = None
     account_name: Optional[str] = None
-    subscription_id: Optional[int] = None
-    subscription_name: Optional[str] = None
-    subscription_status: Optional[str] = None
-    subscription_billing_cycle: Optional[str] = None
+    bills: List[PocketBillResponse] = Field(default_factory=list)
     name: str
     slug: str
     role: str = "operasional"
@@ -141,8 +146,12 @@ class PocketItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class PocketSubscriptionLink(BaseModel):
-    subscription_id: Optional[int] = Field(..., gt=0)
+class PocketBillsLink(BaseModel):
+    subscription_ids: List[int] = Field(default_factory=list, max_length=100)
+
+
+class BillPocketLink(BaseModel):
+    pocket_id: Optional[int] = Field(..., gt=0)
 
 
 class PocketTransferRequest(BaseModel):

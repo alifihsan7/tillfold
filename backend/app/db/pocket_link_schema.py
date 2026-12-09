@@ -14,6 +14,28 @@ def ensure_pocket_link_column(engine, table: str):
         connection.execute(text(f"CREATE INDEX IF NOT EXISTS ix_{table}_pocket_id ON {table} (pocket_id)"))
 
 
+def ensure_subscription_pocket_schema(engine):
+    """Moves the bill link from pockets.subscription_id to subscriptions.pocket_id so one pocket can hold many bills."""
+    inspector = inspect(engine)
+    tables = inspector.get_table_names()
+    if "subscriptions" not in tables or "pockets" not in tables:
+        return
+    if "pocket_id" in {column["name"] for column in inspector.get_columns("subscriptions")}:
+        return
+    legacy = "subscription_id" in {column["name"] for column in inspector.get_columns("pockets")}
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE subscriptions ADD COLUMN pocket_id INTEGER REFERENCES pockets(id) ON DELETE SET NULL"))
+        connection.execute(text("CREATE INDEX IF NOT EXISTS ix_subscriptions_pocket_id ON subscriptions (pocket_id)"))
+        if legacy:
+            connection.execute(text(
+                "UPDATE subscriptions SET pocket_id = (SELECT pockets.id FROM pockets WHERE pockets.subscription_id = subscriptions.id "
+                "AND pockets.user_id = subscriptions.user_id) WHERE EXISTS (SELECT 1 FROM pockets WHERE pockets.subscription_id = subscriptions.id "
+                "AND pockets.user_id = subscriptions.user_id)"
+            ))
+            # The old column stays for rollback safety but is emptied so nothing reads a stale link.
+            connection.execute(text("UPDATE pockets SET subscription_id = NULL WHERE subscription_id IS NOT NULL"))
+
+
 def ensure_category_pocket_schema(engine):
     ensure_pocket_link_column(engine, "categories")
 

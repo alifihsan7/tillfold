@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { GoalItem } from "@/lib/goals";
 import {
-  authFetch, createAccountPocket, linkPocketBill, transferPocketBalance, updatePockets, type PocketItem,
+  authFetch, createAccountPocket, setPocketBills, transferPocketBalance, updatePockets, type PocketItem,
 } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import type { SubscriptionItem } from "@/lib/subscriptions";
@@ -99,12 +99,13 @@ export function PocketLinkDialog({ pocket, pockets, accountName, categories, bil
   const linkedGoal = goals.find((goal) => goal.pocket_id === pocket.id);
   const [picked, setPicked] = useState(() => new Set(expense.filter((item) => item.pocket_id === pocket.id).map((item) => item.id)));
   const [kind, setKind] = useState<"bill" | "goal">(linkedGoal ? "goal" : "bill");
-  const [bill, setBill] = useState<number | null>(pocket.subscription_id ?? null);
+  const currentBills = (pocket.bills ?? []).map((item) => item.id);
+  const [chosenBills, setChosenBills] = useState(() => new Set(currentBills));
   const [goal, setGoal] = useState<number | null>(linkedGoal?.id ?? null);
-  const ownBills = bills.filter((item) => item.is_active && item.account.toLowerCase() === accountName.toLowerCase());
-  const billTaken = (id: number) => pockets.some((other) => other.id !== pocket.id && other.subscription_id === id);
+  const ownBills = bills.filter((item) => (item.is_active || currentBills.includes(item.id)) && item.account.toLowerCase() === accountName.toLowerCase());
+  const billHome = (item: SubscriptionItem) => item.pocket_id != null && item.pocket_id !== pocket.id ? pockets.find((other) => other.id === item.pocket_id)?.name : undefined;
   const goalTaken = (item: GoalItem) => item.pocket_id != null && item.pocket_id !== pocket.id;
-  const linked = Boolean(pocket.subscription_id || linkedGoal);
+  const linked = Boolean(currentBills.length || linkedGoal);
 
   const { saving, error, save } = useSave(async () => {
     const changed = expense.filter((item) => (item.pocket_id === pocket.id) !== picked.has(item.id));
@@ -115,8 +116,9 @@ export function PocketLinkDialog({ pocket, pockets, accountName, categories, bil
       });
       if (!response.ok) throw new Error(await errorText(response, `Kategori ${item.name} belum tersimpan.`));
     }
-    const nextBill = kind === "bill" ? bill : null;
-    if ((pocket.subscription_id ?? null) !== nextBill) await linkPocketBill(pocket.id, nextBill);
+    const nextBills = kind === "bill" ? Array.from(chosenBills) : [];
+    const sameBills = nextBills.length === currentBills.length && nextBills.every((id) => currentBills.includes(id));
+    if (!sameBills) await setPocketBills(pocket.id, nextBills);
     const nextGoal = kind === "goal" ? goal : null;
     if ((linkedGoal?.id ?? null) !== nextGoal) {
       if (linkedGoal) await setGoalPocket(linkedGoal.id, null);
@@ -125,7 +127,12 @@ export function PocketLinkDialog({ pocket, pockets, accountName, categories, bil
     onSaved(`Kantong ${pocket.name} diperbarui.`);
   });
 
-  const unlink = () => { setBill(null); setGoal(null); };
+  const unlink = () => { setChosenBills(new Set()); setGoal(null); };
+  const toggleBill = (id: number) => setChosenBills((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const toggleCategory = (id: number) => setPicked((current) => {
     const next = new Set(current);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -136,7 +143,7 @@ export function PocketLinkDialog({ pocket, pockets, accountName, categories, bil
     <Dialog title={`Atur kantong ${pocket.name}`} subtitle={`Rekening induk: ${accountName}`} onClose={onClose}
       onSubmit={() => void save("Perubahan belum tersimpan. Coba lagi.")} error={error}
       footer={<>
-        {linked && (bill || goal) && <Button onClick={unlink}>Lepas tautan</Button>}
+        {linked && (chosenBills.size > 0 || goal) && <Button onClick={unlink}>Lepas tautan</Button>}
         <span style={{ flex: 1 }} />
         <Button onClick={onClose}>Batal</Button>
         <Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : "Simpan"}</Button>
@@ -159,17 +166,20 @@ export function PocketLinkDialog({ pocket, pockets, accountName, categories, bil
           options={[{ value: "bill", label: "Tagihan" }, { value: "goal", label: "Target tabungan" }]} />
       </div>
       {kind === "bill" ? (
-        <div role="radiogroup" aria-label="Tagihan" className={styles.radios}>
+        <div role="group" aria-label="Tagihan" className={styles.radios}>
           {ownBills.length === 0 && <p className={styles.note}>Belum ada tagihan aktif dari {accountName}. Tambahkan di Rencana › Tagihan.</p>}
-          {ownBills.map((item) => (
-            <button key={item.id} type="button" role="radio" aria-checked={bill === item.id} disabled={billTaken(item.id)}
-              className={styles.radio} onClick={() => setBill(bill === item.id ? null : item.id)}>
-              <span className={styles.dot} aria-hidden="true" />
-              <span><strong>{item.name}</strong><small>{billTaken(item.id) ? "Sudah dipakai kantong lain" : item.category}</small></span>
-              <strong>{formatRupiah(item.amount)}</strong>
-            </button>
-          ))}
-          <p className={styles.hint}>Satu tagihan untuk satu kantong. Target kantong ikut nominal tagihan.</p>
+          {ownBills.map((item) => {
+            const home = billHome(item);
+            return (
+              <button key={item.id} type="button" role="checkbox" aria-checked={chosenBills.has(item.id)} data-pick
+                className={styles.radio} onClick={() => toggleBill(item.id)}>
+                <span className={styles.check} aria-hidden="true">{chosenBills.has(item.id) && <Glyph name="check" size={12} weight={3} />}</span>
+                <span><strong>{item.name}</strong><small>{home && !chosenBills.has(item.id) ? `Sekarang di kantong ${home}` : home ? `Pindah dari kantong ${home}` : !item.is_active ? "Dijeda" : item.category}</small></span>
+                <strong>{formatRupiah(item.amount)}</strong>
+              </button>
+            );
+          })}
+          <p className={styles.hint}>Bisa pilih beberapa tagihan. Target kantong jadi jumlah semua tagihan aktif di dalamnya.</p>
         </div>
       ) : (
         <div role="radiogroup" aria-label="Target tabungan" className={styles.radios}>
@@ -241,9 +251,9 @@ export function PocketTargetsDialog({ accountId, pockets, formatRupiah, onClose,
       {pockets.map((pocket) => (
         <div key={pocket.id} className={styles.targetRow}>
           <RoleTile role={pocket.role} size={34} />
-          <span><strong>{pocket.name}</strong><small>Saldo {formatRupiah(balanceOf(pocket))}{pocket.subscription_id ? " · ikut tagihan" : ""}</small></span>
+          <span><strong>{pocket.name}</strong><small>Saldo {formatRupiah(balanceOf(pocket))}{pocket.bills?.length ? " · ikut tagihan" : ""}</small></span>
           <input className={styles.targetInput} inputMode="numeric" aria-label={`Target ${pocket.name}`} placeholder="0"
-            disabled={Boolean(pocket.subscription_id)} value={targets[pocket.id] ?? ""}
+            disabled={Boolean(pocket.bills?.length)} value={targets[pocket.id] ?? ""}
             onChange={(event) => setTargets((current) => ({ ...current, [pocket.id]: groupDigits(event.target.value) }))} />
         </div>
       ))}

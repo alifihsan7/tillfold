@@ -7,7 +7,6 @@ from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy import case, func
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -20,6 +19,7 @@ from app.models.subscription import Subscription
 from app.models.transaction import Transaction
 from app.core.ledger import POSITIVE_TYPES, NEGATIVE_TYPES
 from app.models.user import User
+from app.services.pocket_bills import bill_state, bill_target, bills_by_pocket, has_bills, sync_bill_target
 from app.schemas.pocket import (
     PocketCreate,
     PocketItemResponse,
@@ -28,7 +28,8 @@ from app.schemas.pocket import (
     PocketTargetUpdate,
     PocketUpdate,
     VALID_POCKET_ROLES,
-    PocketSubscriptionLink,
+    PocketBillsLink,
+    PocketBillResponse,
     PocketTransferRequest,
     PocketTransferResponse,
     PocketMutationItemResponse,
@@ -498,23 +499,12 @@ def compute_pockets_summary(
         if cycle_start <= tx.date <= cycle_end:
             spent_by_slug[slug] += int(tx.amount)
 
-    linked_ids = [p.subscription_id for p in ordered_pockets if p.subscription_id]
-    linked_subscriptions = {sub.id: sub for sub in db.query(Subscription).filter(
-        Subscription.user_id == user_id, Subscription.id.in_(linked_ids),
-    ).all()} if linked_ids else {}
-    account_names = {account.id: account.name.strip().casefold() for account in db.query(Account).filter(Account.user_id == user_id).all()}
+    pocket_bills = bills_by_pocket(db, user_id, [p.id for p in ordered_pockets])
+    account_names = {account.id: account.name for account in db.query(Account).filter(Account.user_id == user_id).all()}
     targets = {}
-    link_states = {}
     for pocket in ordered_pockets:
-        target = int(pocket.target_amount)
-        if pocket.subscription_id:
-            sub = linked_subscriptions.get(pocket.subscription_id)
-            state = "missing" if not sub else "inactive" if not sub.is_active else "active"
-            if sub and sub.account.strip().casefold() != account_names.get(pocket.account_id):
-                state = "account_mismatch"
-            target = int(sub.amount) if state == "active" else 0
-            link_states[pocket.id] = state
-        targets[pocket.id] = target
+        bills = pocket_bills.get(pocket.id)
+        targets[pocket.id] = bill_target(bills, account_names.get(pocket.account_id)) if bills else int(pocket.target_amount)
     fixed_remaining = sum(
         (p.allocation_amount or 0) - lifetime_spent.get(p.slug, 0)
         for p in ordered_pockets if not p.uses_unallocated_cash
@@ -570,10 +560,10 @@ def compute_pockets_summary(
             user_id=p.user_id,
             account_id=p.account_id or (acc.id if acc else None),
             account_name=p_acc.name if p_acc else None,
-            subscription_id=p.subscription_id,
-            subscription_name=linked_subscriptions[p.subscription_id].name if p.subscription_id in linked_subscriptions else None,
-            subscription_status=link_states.get(p.id),
-            subscription_billing_cycle=linked_subscriptions[p.subscription_id].billing_cycle if p.subscription_id in linked_subscriptions else None,
+            bills=[PocketBillResponse(
+                id=bill.id, name=bill.name, amount=int(bill.amount), billing_cycle=bill.billing_cycle,
+                status=bill_state(bill, account_names.get(p.account_id)),
+            ) for bill in pocket_bills.get(p.id, [])],
             name=p.name,
             slug=p.slug,
             role=p.role,
@@ -839,7 +829,7 @@ def update_pockets_batch(
             ).first()
 
         if pocket:
-            if target_amount is not None and not pocket.subscription_id:
+            if target_amount is not None and not has_bills(db, pocket.id):
                 pocket.target_amount = max(0, int(target_amount))
             if allocation_amount is not None:
                 pocket.allocation_amount = max(0, int(allocation_amount))
@@ -848,7 +838,7 @@ def update_pockets_batch(
             if is_active is not None:
                 pocket.is_active = bool(is_active)
             if item_acc_id is not None:
-                if pocket.subscription_id and item_acc_id != pocket.account_id:
+                if item_acc_id != pocket.account_id and has_bills(db, pocket.id):
                     raise HTTPException(status_code=409, detail="Lepaskan hubungan tagihan sebelum memindahkan kantong")
                 acc_exists = db.query(Account).filter(Account.id == item_acc_id, Account.user_id == current_user.id, Account.is_archived == False).first()
                 if acc_exists:
@@ -1072,40 +1062,44 @@ def get_all_pocket_mutations(
     ]
 
 
-@router.put("/{pocket_id}/subscription", response_model=PocketSummaryResponse)
-def link_pocket_subscription(
+@router.put("/{pocket_id}/bills", response_model=PocketSummaryResponse)
+def set_pocket_bills(
     pocket_id: int,
-    payload: PocketSubscriptionLink,
+    payload: PocketBillsLink,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Sets which bills this pocket pays for; a bill picked here moves out of any other pocket."""
     pocket = db.query(Pocket).filter(Pocket.id == pocket_id, Pocket.user_id == current_user.id).first()
     if not pocket:
         raise HTTPException(status_code=404, detail="Kantong tidak ditemukan")
     account = db.query(Account).filter(Account.id == pocket.account_id, Account.user_id == current_user.id).first()
     if not account:
         raise HTTPException(status_code=400, detail="Kantong harus memiliki rekening induk")
-    if payload.subscription_id is not None:
-        sub = db.query(Subscription).filter(Subscription.id == payload.subscription_id, Subscription.user_id == current_user.id).first()
-        if not sub:
-            raise HTTPException(status_code=404, detail="Tagihan tidak ditemukan")
-        if not sub.is_active:
-            raise HTTPException(status_code=400, detail="Pilih tagihan yang masih aktif")
-        if sub.account.strip().casefold() != account.name.strip().casefold():
-            raise HTTPException(status_code=400, detail="Tagihan harus berasal dari rekening induk yang sama")
-        existing = db.query(Pocket).filter(Pocket.user_id == current_user.id, Pocket.subscription_id == sub.id, Pocket.id != pocket.id).first()
-        if existing:
-            raise HTTPException(status_code=409, detail=f"Tagihan sudah terhubung ke kantong {existing.name}")
-        if pocket.subscription_id != sub.id:
-            pocket.subscription_id = sub.id
-            pocket.target_amount = int(sub.amount)
-    else:
-        pocket.subscription_id = None
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code=409, detail="Tagihan sudah terhubung ke kantong lain")
+    wanted = set(payload.subscription_ids)
+    if any(bill_id <= 0 for bill_id in wanted):
+        raise HTTPException(status_code=422, detail="Tagihan tidak valid")
+    bills = db.query(Subscription).filter(Subscription.user_id == current_user.id, Subscription.id.in_(wanted)).all() if wanted else []
+    if len(bills) != len(wanted):
+        raise HTTPException(status_code=404, detail="Tagihan tidak ditemukan")
+    for bill in bills:
+        if bill.pocket_id == pocket.id:
+            continue
+        if not bill.is_active:
+            raise HTTPException(status_code=400, detail=f"Tagihan {bill.name} sedang dijeda")
+        if bill.account.strip().casefold() != account.name.strip().casefold():
+            raise HTTPException(status_code=400, detail=f"Tagihan {bill.name} harus dari rekening {account.name}")
+    touched = {pocket.id}
+    for bill in db.query(Subscription).filter(Subscription.pocket_id == pocket.id).all():
+        if bill.id not in wanted:
+            bill.pocket_id = None
+    for bill in bills:
+        if bill.pocket_id is not None:
+            touched.add(bill.pocket_id)
+        bill.pocket_id = pocket.id
+    for touched_id in touched:
+        sync_bill_target(db, db.get(Pocket, touched_id))
+    db.commit()
     return compute_pockets_summary(db=db, user_id=current_user.id, account_id=account.id)
 
 
@@ -1170,7 +1164,7 @@ def update_single_pocket(
             detail=f"Kantong '{pocket_id_or_slug}' tidak ditemukan",
         )
 
-    if payload.target_amount is not None and not pocket.subscription_id:
+    if payload.target_amount is not None and not has_bills(db, pocket.id):
         pocket.target_amount = max(0, int(payload.target_amount))
     if payload.balance is not None:
         pocket.allocation_amount = payload.balance
@@ -1179,7 +1173,7 @@ def update_single_pocket(
     if payload.role is not None:
         pocket.role = payload.role
     if payload.account_id is not None:
-        if pocket.subscription_id and payload.account_id != pocket.account_id:
+        if payload.account_id != pocket.account_id and has_bills(db, pocket.id):
             raise HTTPException(status_code=409, detail="Lepaskan hubungan tagihan sebelum memindahkan kantong")
         acc = db.query(Account).filter(Account.id == payload.account_id, Account.user_id == current_user.id, Account.is_archived == False).first()
         if not acc:

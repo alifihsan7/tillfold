@@ -187,7 +187,7 @@ def test_payments_survive_backup_restore_and_account_rename(bills):
     assert client.put("/accounts/1", json={"name": "Bank baru"}).status_code == 200
     exported = client.get("/backup/export")
     assert exported.status_code == 200, exported.text
-    assert exported.json()["version"] == 11
+    assert exported.json()["version"] == 12
     current[0] = users[2]
     restored = client.post("/backup/restore", json=exported.json())
     assert restored.status_code == 200, restored.text
@@ -211,9 +211,11 @@ def test_bill_payment_uses_its_linked_pocket_instead_of_first_matching_role(bill
     client, db, users, current = bills
     db.add_all([
         Pocket(user_id=1, account_id=1, name="Tagihan lain", slug="lain", role="tagihan", target_amount=100_000),
-        Pocket(user_id=1, account_id=1, name="Keperluan rutin", slug="rutin", role="tagihan", target_amount=50_000, subscription_id=1),
+        Pocket(user_id=1, account_id=1, name="Keperluan rutin", slug="rutin", role="tagihan", target_amount=50_000),
         Pocket(user_id=1, account_id=1, name="Utama", slug="utama-1", role="operasional", target_amount=0),
     ])
+    db.flush()
+    db.get(Subscription, 1).pocket_id = db.query(Pocket).filter_by(slug="rutin").one().id
     db.commit()
     assert client.post("/subscriptions/1/payment", json=request(client)).status_code == 200
     response = client.get("/accounts/1/pockets", params={"cycle_start": "2026-11-01", "cycle_end": "2026-11-30"})

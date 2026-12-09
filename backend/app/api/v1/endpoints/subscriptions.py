@@ -15,6 +15,8 @@ from app.services.subscription_payments import billing_period, payment_for_perio
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from app.models.pocket import Pocket
+from app.schemas.pocket import BillPocketLink
+from app.services.pocket_bills import sync_bill_target
 from app.models.user import User
 from app.api.deps import get_current_user
 from app.schemas.subscription import (
@@ -210,6 +212,7 @@ def get_subscriptions(
             created_at=s.created_at,
             days_until_due=days_until,
             next_billing_date=next_date,
+            pocket_id=s.pocket_id,
             **paid_status,
         ))
 
@@ -274,6 +277,7 @@ def create_subscription(
         created_at=sub.created_at,
         days_until_due=days_until,
         next_billing_date=next_date,
+        pocket_id=sub.pocket_id,
         **payment_status(db, sub, now_date),
     )
 
@@ -295,13 +299,12 @@ def update_subscription(
     if "account" in update_data and (not update_data["account"] or not update_data["account"].strip()):
         raise HTTPException(status_code=400, detail="Rekening tagihan tidak boleh kosong")
     if "account" in update_data and update_data["account"].strip().casefold() != sub.account.strip().casefold():
-        if db.query(Pocket.id).filter(Pocket.subscription_id == sub.id).first():
+        if sub.pocket_id is not None:
             raise HTTPException(status_code=409, detail="Lepaskan hubungan kantong sebelum memindahkan rekening tagihan")
     for field, value in update_data.items():
         setattr(sub, field, value)
-    if "amount" in update_data or "is_active" in update_data:
-        for pocket in db.query(Pocket).filter(Pocket.user_id == current_user.id, Pocket.subscription_id == sub.id).all():
-            pocket.target_amount = int(sub.amount) if sub.is_active else 0
+    if sub.pocket_id is not None and ("amount" in update_data or "is_active" in update_data):
+        sync_bill_target(db, db.get(Pocket, sub.pocket_id))
 
     db.commit()
     db.refresh(sub)
@@ -324,6 +327,7 @@ def update_subscription(
         created_at=sub.created_at,
         days_until_due=days_until,
         next_billing_date=next_date,
+        pocket_id=sub.pocket_id,
         **payment_status(db, sub, now_date),
     )
 
@@ -337,11 +341,43 @@ def delete_subscription(
     if not sub:
         raise HTTPException(status_code=404, detail="Langganan tidak ditemukan")
 
-    if db.query(Pocket.id).filter(Pocket.subscription_id == sub.id).first():
-        raise HTTPException(status_code=409, detail="Lepaskan hubungan kantong sebelum menghapus tagihan")
+    pocket = db.get(Pocket, sub.pocket_id) if sub.pocket_id is not None else None
     db.query(SubscriptionPayment).filter(
         SubscriptionPayment.user_id == current_user.id, SubscriptionPayment.subscription_id == sub.id,
     ).update({"subscription_id": None}, synchronize_session=False)
     db.delete(sub)
+    sync_bill_target(db, pocket)
     db.commit()
     return {"status": "success", "message": f"Langganan '{sub.name}' berhasil dihapus"}
+
+
+@router.put("/{sub_id}/pocket")
+def set_bill_pocket(
+    sub_id: int,
+    payload: BillPocketLink,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Moves one bill into a pocket of its own account, or back to free cash with pocket_id null."""
+    sub = db.query(Subscription).filter(Subscription.id == sub_id, Subscription.user_id == current_user.id).first()
+    if not sub:
+        raise HTTPException(status_code=404, detail="Tagihan tidak ditemukan")
+    previous = db.get(Pocket, sub.pocket_id) if sub.pocket_id is not None else None
+    if payload.pocket_id is not None and payload.pocket_id != sub.pocket_id:
+        pocket = db.query(Pocket).filter(Pocket.id == payload.pocket_id, Pocket.user_id == current_user.id).first()
+        if not pocket:
+            raise HTTPException(status_code=404, detail="Kantong tidak ditemukan")
+        account = db.query(Account).filter(Account.id == pocket.account_id, Account.user_id == current_user.id).first()
+        if not account:
+            raise HTTPException(status_code=400, detail="Kantong harus memiliki rekening induk")
+        if not sub.is_active:
+            raise HTTPException(status_code=400, detail="Pilih tagihan yang masih aktif")
+        if sub.account.strip().casefold() != account.name.strip().casefold():
+            raise HTTPException(status_code=400, detail="Tagihan harus berasal dari rekening induk yang sama")
+        sub.pocket_id = pocket.id
+        sync_bill_target(db, pocket)
+    elif payload.pocket_id is None:
+        sub.pocket_id = None
+    sync_bill_target(db, previous)
+    db.commit()
+    return {"status": "success", "pocket_id": sub.pocket_id}

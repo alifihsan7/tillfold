@@ -36,7 +36,7 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
   const bills = data.items.map((bill) => ({ bill, status: statusOf(bill, today) })).sort((a, b) => a.status.rank - b.status.rank);
   const active = data.items.filter((bill) => bill.is_active);
   const lateCount = bills.filter(({ status }) => status.late).length;
-  const pocketOf = (bill: SubscriptionItem) => pockets.find((pocket) => pocket.subscription_id === bill.id);
+  const pocketOf = (bill: SubscriptionItem) => pockets.find((pocket) => pocket.id === bill.pocket_id);
 
   const days = Array.from({ length: daysInMonth }, (_, index) => {
     const day = index + 1;

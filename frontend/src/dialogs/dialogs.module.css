@@ -52,8 +52,9 @@
   border: 2px solid #8c8f84; border-radius: 6px; color: var(--color-on-ink);
 }
 .radio[aria-checked="true"] .check { border-color: var(--color-ink); background: var(--color-ink); }
-.radio[role="checkbox"][aria-checked="true"] { border-color: #d4d5cc; }
-.radio[role="checkbox"][aria-checked="true"] strong { text-decoration: line-through; color: var(--color-muted); }
+/* Done steps fade and strike through; a plain multi-pick list (data-pick) keeps picked rows bold. */
+.radio[role="checkbox"]:not([data-pick])[aria-checked="true"] { border-color: #d4d5cc; }
+.radio[role="checkbox"]:not([data-pick])[aria-checked="true"] strong { text-decoration: line-through; color: var(--color-muted); }
 .pushLeft { margin-right: auto; }
 @media (max-width: 520px) { .targetRow { flex-wrap: wrap; } .targetRow .targetInput { flex: 1; } }
 .success { margin: 0; font-size: 13px; font-weight: 600; color: #1f6b40; }

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, BigInteger, String, Boolean, Date, DateTime, ForeignKey, UniqueConstraint, Index, func
+from sqlalchemy import Column, Integer, BigInteger, String, Boolean, Date, DateTime, ForeignKey, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 from app.db.session import Base
 
@@ -9,7 +9,6 @@ class Pocket(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, default=1, index=True)
     account_id = Column(Integer, ForeignKey("accounts.id", ondelete="CASCADE"), nullable=True, index=True)
-    subscription_id = Column(Integer, ForeignKey("subscriptions.id", ondelete="RESTRICT"), nullable=True)
     name = Column(String(100), nullable=False)
     slug = Column(String(50), nullable=False, index=True)
     role = Column(String(30), nullable=False, default="operasional")  # operasional, tagihan, darurat, tabungan, investasi
@@ -32,7 +31,6 @@ class Pocket(Base):
 
     __table_args__ = (
         UniqueConstraint("user_id", "slug", name="uq_pockets_user_slug"),
-        Index("uq_pocket_subscription", "user_id", "subscription_id", unique=True),
     )
 
     @property

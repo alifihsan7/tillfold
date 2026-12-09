@@ -36,7 +36,8 @@ export function RoundButton({ label, variant = "white", size, className, ...prop
 export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error, children }: {
   title: string;
   subtitle?: ReactNode;
-  size?: "sm";
+  // "wide" opens in two columns on desktop from the start, for long forms that would otherwise grow tall.
+  size?: "sm" | "wide";
   onClose: () => void;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   footer?: ReactNode;
@@ -57,6 +58,7 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
     const measure = () => {
       const room = window.innerHeight - 80;
       if (window.innerWidth < 960) { setWide(false); return; }
+      if (size === "wide") { setWide(true); return; }
       const tabbed = form.querySelector(`.${styles.toggle}`) !== null;
       setWide((current) => current ? tabbed || form.offsetHeight + content.offsetHeight > room * 0.9 : form.offsetHeight > room);
     };
@@ -65,7 +67,7 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
     observer.observe(content);
     window.addEventListener("resize", measure);
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
-  }, []);
+  }, [size]);
   const dismiss = () => {
     // Named only while closing, so a confirm dialog stacked on top never shares the name.
     if (ref.current) ref.current.style.viewTransitionName = "dialog";
@@ -90,7 +92,7 @@ export function Dialog({ title, subtitle, size, onClose, onSubmit, footer, error
 
   return (
     <div ref={backdrop} className={styles.overlay} onMouseDown={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
-      <form ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog} data-size={size} data-wide={wide}
+      <form ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog} data-size={size === "sm" ? size : undefined} data-wide={wide}
         onSubmit={(event) => { event.preventDefault(); onSubmit?.(event); }}>
         <div className={styles.dialogHead}>
           <div>

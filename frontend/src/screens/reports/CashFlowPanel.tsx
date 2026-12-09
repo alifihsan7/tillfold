@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import { cashFlowDays, type CashFlowDay, type CashFlowRange } from "@/lib/dailyCashFlow";
 import { Button } from "@/ui";
 import { dayLabel, spanLabel, spanTick } from "./reportDates";

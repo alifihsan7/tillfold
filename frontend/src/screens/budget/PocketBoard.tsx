@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { AccountItem } from "@/lib/accounts";
 import type { GoalItem } from "@/lib/goals";
 import { PocketCreateDialog, PocketLinkDialog, PocketMoveDialog, PocketTargetsDialog, RoleTile, roleOf } from "@/dialogs/PocketDialogs";
@@ -20,10 +20,10 @@ type Dialog =
 
 const balanceOf = (pocket: PocketItem) => pocket.balance ?? pocket.remaining_amount ?? 0;
 
-export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cycleEnd, refreshSignal, formatRupiah, onToast, onDataLoaded, onChanged }: {
+export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cycleEnd, refreshSignal, formatRupiah, onToast, onChanged }: {
   accounts: AccountItem[]; categories: CategoryItem[]; bills: SubscriptionItem[]; goals: GoalItem[];
   cycleStart?: string; cycleEnd?: string; refreshSignal: number; formatRupiah: (value: number) => string;
-  onToast: (message: string) => void; onDataLoaded: (data: PocketsSummaryResponse) => void; onChanged: () => void;
+  onToast: (message: string) => void; onChanged: () => void;
 }) {
   const choices = accounts.filter((account): account is AccountItem & { id: number } => typeof account.id === "number");
   const [selectedId, setSelectedId] = useState(choices[0]?.id);
@@ -31,8 +31,6 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
   const [data, setData] = useState<PocketsSummaryResponse | null>(null);
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const loaded = useRef(onDataLoaded);
-  loaded.current = onDataLoaded;
 
   const load = useCallback(async (signal?: AbortSignal) => {
     if (!selected) return;
@@ -41,7 +39,6 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
       const result = await getPockets(selected.id, cycleStart, cycleEnd, signal);
       if (signal?.aborted) return;
       setData(result);
-      loaded.current(result);
     } catch (cause) {
       if (!signal?.aborted) setError(cause instanceof Error ? cause.message : "Kantong gagal dimuat.");
     }

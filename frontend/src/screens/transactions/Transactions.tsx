@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import { authFetch } from "@/lib/api";
 import { faceVars, findInstitution } from "@/lib/institutions";
 import { todayWib } from "@/lib/transactionCalendar";

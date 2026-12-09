@@ -3,14 +3,13 @@
 import { useLatest } from "@/lib/useLatest";
 import { useTransactionHighlights } from "@/lib/useTransactionHighlights";
 import { getTelegramWebApp } from "@/lib/telegramLaunch";
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Transaction } from "@/components/TransactionTable";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import type { Transaction } from "@/lib/transactions";
 import { CashFlowRange } from "@/lib/dailyCashFlow";
 import { SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
 import { GoalItem } from "@/lib/goals";
 import type { CategoryItem } from "@/lib/categories";
 import type { AccountItem } from "@/lib/accounts";
-import { SelectOption } from "@/components/ui/CustomSelect";
 import type { PeriodOption } from "@/lib/period";
 import type { SearchResult } from "@/dialogs/SearchDialog";
 import {
@@ -20,12 +19,10 @@ import {
   setStoredUser,
   setAuthToken,
   UserProfile,
-  PocketsSummaryResponse,
   syncGoogleSheets,
   sheetsSyncMessage,
 } from "@/lib/api";
 import { DashboardLoadError, loadDashboardData } from "@/lib/dashboardData";
-import { getCategoryColorDef } from "@/lib/categoryColors";
 import {
   MonthlySummary,
   NAV_SLUGS,
@@ -102,17 +99,8 @@ export function useFinanceDashboard() {
     }
   }, [showToast]);
 
-  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
-  const [isUtilitiesMenuOpen, setIsUtilitiesMenuOpen] = useState(false);
-  const utilitiesMenuRef = useRef<HTMLDivElement>(null);
   const [customAccounts, setCustomAccounts] = useState<AccountItem[]>([]);
   const activeAccounts = useMemo(() => customAccounts.filter((account) => !account.is_archived), [customAccounts]);
-  const availableAccountNames = useMemo(() => {
-    if (customAccounts.length > 0) {
-      return customAccounts.filter((account) => !account.is_archived).map((a) => a.name);
-    }
-    return ["Rekening Utama", "Uang Tunai (Cash)", "Tabungan"];
-  }, [customAccounts]);
   const [loading, setLoading] = useState(true);
 
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
@@ -145,43 +133,8 @@ export function useFinanceDashboard() {
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
 
-  const dynamicTxCategoryOptions: SelectOption[] = useMemo(() => {
-    if (categories.length > 0) {
-      return categories.map((c) => {
-        const colorDef = getCategoryColorDef(c.color);
-        return {
-          value: c.name,
-          label: `${c.name} (${c.type === "expense" ? "Pengeluaran" : "Pemasukan"})`,
-          color: colorDef.dotClass,
-        };
-      });
-    }
-    return [];
-  }, [categories]);
-
-  const [subName, setSubName] = useState("");
-  const [subAmount, setSubAmount] = useState("");
-  const [subCategory, setSubCategory] = useState("Lainnya");
-  const [subAccount, setSubAccount] = useState("");
-  const [subBillingType, setSubBillingType] = useState<"fixed_day" | "exact_date" | "yearly">("fixed_day");
-  const [subBillingDay, setSubBillingDay] = useState("1");
-  const [subExactDueDate, setSubExactDueDate] = useState("");
-  const [subNotes, setSubNotes] = useState("");
   const [subToEdit, setSubToEdit] = useState<SubscriptionItem | null>(null);
 
-  const billAccountOptions = useMemo(() => {
-    const options = activeAccounts.map(({ name }) => ({ value: name, label: name }));
-    if (subToEdit?.account && !options.some((option) => option.value === subToEdit.account)) {
-      options.push({ value: subToEdit.account, label: `${subToEdit.account} (arsip)` });
-    }
-    return options;
-  }, [activeAccounts, subToEdit?.account]);
-
-  useEffect(() => {
-    setSubAccount((previous) =>
-      billAccountOptions.some((account) => account.value === previous) ? previous : activeAccounts[0]?.name || ""
-    );
-  }, [activeAccounts, billAccountOptions]);
 
   // Follow the URL hash, including browser Back/Forward.
   useEffect(() => {
@@ -351,7 +304,6 @@ export function useFinanceDashboard() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [pocketsRefreshSignal, setPocketsRefreshSignal] = useState(0);
   const [loansRefreshSignal, setLoansRefreshSignal] = useState(0);
-  const [pocketsData, setPocketsData] = useState<PocketsSummaryResponse | null>(null);
 
   const resetFinancialState = useCallback(() => {
     dashboardRequestRef.current += 1;
@@ -360,7 +312,7 @@ export function useFinanceDashboard() {
     setTransactions([]); setCategories([]); setCustomAccounts([]); setGoals([]);
     setSummary({ month: "", income: 0, expense: 0, net: 0, savings_rate: 0, total_balance: 0, accounts: [], categories: [] });
     setSubsData({ total_monthly_commitment: 0, active_count: 0, upcoming_this_week: 0, items: [] });
-    setActivePaycheckSession(null); setPocketsData(null);
+    setActivePaycheckSession(null);
     setSelectedPeriod({ id: "cycle_current", type: "cycle", label: "Siklus aktif", start: "", end: "", is_current: true });
     observeTransactions([], "guest");
     setOverviewError(null); setLoading(false); setToastMessage(null);
@@ -370,9 +322,6 @@ export function useFinanceDashboard() {
     setTxToDelete(null); setTxToEdit(null); setDeleteTxError(""); setDeleteLoading(false);
     setIsAddGoalModalOpen(false); setGoalToEdit(null); setGoalToDelete(null);
     setIsBackupModalOpen(false); setIsOnboardingModalOpen(false); setIsProfileModalOpen(false);
-    setIsUtilitiesMenuOpen(false); setIsMobileDrawerOpen(false);
-    setSubName(""); setSubAmount(""); setSubCategory("Lainnya"); setSubAccount(""); setSubNotes("");
-    setSubBillingType("fixed_day"); setSubBillingDay("1"); setSubExactDueDate("");
   }, [observeTransactions]);
 
   const endSession = useCallback(() => {
@@ -421,38 +370,6 @@ export function useFinanceDashboard() {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, [synchronizeSession]);
-
-  const pocketsCount = (pocketsData?.pockets ?? pocketsData?.items)?.length ?? 0;
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (utilitiesMenuRef.current && !utilitiesMenuRef.current.contains(event.target as Node)) {
-        setIsUtilitiesMenuOpen(false);
-      }
-    };
-    if (isUtilitiesMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isUtilitiesMenuOpen]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isMobileDrawerOpen) {
-        setIsMobileDrawerOpen(false);
-      }
-    };
-    if (isMobileDrawerOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isMobileDrawerOpen]);
 
   useEffect(() => {
     const initUser = async () => {
@@ -648,7 +565,6 @@ export function useFinanceDashboard() {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || event.repeat ||
         target?.closest("input, textarea, select, [contenteditable=true]") || document.querySelector('[role="dialog"]')) return;
       event.preventDefault();
-      setIsUtilitiesMenuOpen(false);
       setIsGlobalSearchOpen(true);
     };
     window.addEventListener("keydown", openSearch);
@@ -685,90 +601,6 @@ export function useFinanceDashboard() {
   const overviewAccount = activeAccounts.find((account) => account.name.toLowerCase() === pocketAccountName)
     ?? activeAccounts.find((account) => account.type === "operasional")
     ?? activeAccounts[0];
-  const overviewPockets = (pocketsData?.pockets ?? pocketsData?.items ?? []).filter((pocket) => {
-    const accountId = pocket.account_id ?? pocketsData?.account_id;
-    const accountName = pocket.account_name ?? pocketsData?.account_name;
-    return pocket.is_active && overviewAccount !== undefined && (
-      accountId != null ? accountId === overviewAccount.id : accountName === overviewAccount.name
-    );
-  });
-
-  const { totalInvestasiReal, investasiLabels, totalDaruratReal, daruratLabels, totalTabunganReal, tabunganLabels } = useMemo(() => {
-    const balanceMap: Record<string, number> = {};
-    (summary.accounts || []).forEach((acc) => {
-      balanceMap[acc.account.toLowerCase()] = acc.balance;
-    });
-
-    const getBalance = (ca: AccountItem) => {
-      const key = ca.name.toLowerCase();
-      if (key in balanceMap) return balanceMap[key];
-      return ca.current_balance ?? ca.initial_balance ?? 0;
-    };
-
-    const inv = customAccounts.filter((a) => (a.type || "").toLowerCase() === "investasi");
-    const dar = customAccounts.filter((a) => (a.type || "").toLowerCase() === "darurat");
-    const tab = customAccounts.filter((a) => (a.type || "").toLowerCase() === "tabungan");
-
-    return {
-      totalInvestasiReal: inv.reduce((sum, a) => sum + getBalance(a), 0),
-      investasiLabels: inv.map((a) => a.name).join(", "),
-      totalDaruratReal: dar.reduce((sum, a) => sum + getBalance(a), 0),
-      daruratLabels: dar.map((a) => a.name).join(", "),
-      totalTabunganReal: tab.reduce((sum, a) => sum + getBalance(a), 0),
-      tabunganLabels: tab.map((a) => a.name).join(", "),
-    };
-  }, [summary.accounts, customAccounts]);
-
-  const handleCreateSubscription = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const numAmount = parseInt(subAmount.replace(/\D/g, ""), 10);
-    const day = parseInt(subBillingDay, 10);
-    if (!numAmount || !subName.trim() || !billAccountOptions.some(({ value }) => value === subAccount)) return;
-    if (subBillingType === "fixed_day" && !day) return;
-    if (subBillingType !== "fixed_day" && !subExactDueDate) return;
-
-    setIsSubModalOpen(false);
-    setSubName("");
-    setSubAmount("");
-    setSubNotes("");
-    setSubBillingType("fixed_day");
-    setSubExactDueDate("");
-
-    try {
-      const payload: Record<string, unknown> = {
-        name: subName.trim(),
-        amount: numAmount,
-        category: subCategory,
-        account: subAccount,
-        billing_type: subBillingType === "yearly" ? "fixed_day" : subBillingType,
-        billing_cycle: subBillingType === "yearly" ? "yearly" : "monthly",
-        notes: subNotes.trim() || undefined,
-      };
-
-      if (subBillingType !== "fixed_day") {
-        payload.exact_due_date = subExactDueDate;
-        const parsed = new Date(subExactDueDate);
-        if (!isNaN(parsed.getUTCDate())) {
-          payload.billing_day = parsed.getUTCDate();
-        }
-      } else {
-        payload.billing_day = day;
-      }
-
-      await authFetch("/api/v1/subscriptions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      fetchData();
-    } catch (err) {
-      console.error("Subscription Create Error:", err);
-    }
-  };
-
-  const handleDeleteSubscription = (id: number) => {
-    setSubToDelete(id);
-  };
 
   const handleConfirmDeleteSubscription = async () => {
     if (!subToDelete) return;
@@ -848,7 +680,6 @@ export function useFinanceDashboard() {
 
   return {
     activeNav,
-    setActiveNav,
     planSubTab,
     setPlanSubTab,
     settingsSubTab,
@@ -887,18 +718,11 @@ export function useFinanceDashboard() {
     accountToEdit,
     setAccountToEdit,
     toastMessage,
-    setToastMessage,
     showToast,
     handleSyncSheets,
     handleCopySettingsEmail,
-    isMobileDrawerOpen,
-    setIsMobileDrawerOpen,
-    isUtilitiesMenuOpen,
-    setIsUtilitiesMenuOpen,
-    utilitiesMenuRef,
     customAccounts,
     activeAccounts,
-    availableAccountNames,
     loading,
     isBackupModalOpen,
     setIsBackupModalOpen,
@@ -922,26 +746,8 @@ export function useFinanceDashboard() {
     setGoalToDelete,
     deleteLoading,
     categories,
-    dynamicTxCategoryOptions,
-    subName,
-    setSubName,
-    subAmount,
-    setSubAmount,
-    subCategory,
-    setSubCategory,
-    subAccount,
-    setSubAccount,
-    subBillingType,
-    setSubBillingType,
-    subBillingDay,
-    setSubBillingDay,
-    subExactDueDate,
-    setSubExactDueDate,
-    subNotes,
-    setSubNotes,
     subToEdit,
     setSubToEdit,
-    billAccountOptions,
     navigateView,
     transactions,
     newTransactionIds,
@@ -966,24 +772,12 @@ export function useFinanceDashboard() {
     setPocketsRefreshSignal,
     loansRefreshSignal,
     setLoansRefreshSignal,
-    pocketsData,
-    setPocketsData,
     resetFinancialState,
     endSession,
-    pocketsCount,
     fetchData,
     chooseSearchResult,
     formatRupiah,
     overviewAccount,
-    overviewPockets,
-    totalInvestasiReal,
-    investasiLabels,
-    totalDaruratReal,
-    daruratLabels,
-    totalTabunganReal,
-    tabunganLabels,
-    handleCreateSubscription,
-    handleDeleteSubscription,
     handleConfirmDeleteSubscription,
     handleAccountEditSuccess,
     handleConfirmDeleteTransaction,

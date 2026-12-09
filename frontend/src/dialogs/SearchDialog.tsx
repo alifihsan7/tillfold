@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import type { AccountItem } from "@/lib/accounts";
 import { authFetch } from "@/lib/api";
 import { formatSignedRupiah } from "@/lib/format";

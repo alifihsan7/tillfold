@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import { authFetch, getPockets, type PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import { summarizePocketCash } from "@/lib/pocketCashSummary";

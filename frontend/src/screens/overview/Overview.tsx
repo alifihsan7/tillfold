@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { BudgetTopUpDialog, type BudgetTopUp } from "@/dialogs/BudgetTopUpDialog";
 import { todayWib } from "@/lib/transactionCalendar";

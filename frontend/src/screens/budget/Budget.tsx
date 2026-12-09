@@ -24,7 +24,7 @@ export function Budget({ dash }: { dash: Dashboard }) {
   const {
     navigateView, setPlanSubTab, setSettingsSubTab, setIsPaycheckModalOpen, showToast, activeAccounts, customAccounts, categories,
     summary, subsData, goals, selectedPeriod, pocketsRefreshSignal, setPocketsRefreshSignal, loansRefreshSignal, setLoansRefreshSignal,
-    setPocketsData, fetchData, formatRupiah,
+    fetchData, formatRupiah,
   } = dash;
   const [topUp, setTopUp] = useState<BudgetTopUp | null>(null);
   const budget = summary.safe_to_spend;
@@ -120,7 +120,7 @@ export function Budget({ dash }: { dash: Dashboard }) {
 
       <PocketBoard accounts={activeAccounts} categories={categories} bills={subsData.items} goals={goals}
         cycleStart={summary.start_date} cycleEnd={summary.end_date} refreshSignal={pocketsRefreshSignal}
-        formatRupiah={formatRupiah} onToast={showToast} onDataLoaded={setPocketsData} onChanged={fetchData} />
+        formatRupiah={formatRupiah} onToast={showToast} onChanged={fetchData} />
 
       <LoanBoard accounts={activeAccounts} refreshSignal={loansRefreshSignal} formatRupiah={formatRupiah} onToast={showToast} onChanged={refreshAll} />
 

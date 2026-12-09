@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import { authFetch } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import { compactRupiah, expenseHeatLevel, monthCells, shiftCalendarMonth, todayWib } from "@/lib/transactionCalendar";

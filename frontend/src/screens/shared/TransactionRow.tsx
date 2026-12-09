@@ -1,6 +1,6 @@
 "use client";
 
-import type { Transaction } from "@/components/TransactionTable";
+import type { Transaction } from "@/lib/transactions";
 import type { CategoryItem } from "@/lib/categories";
 import { formatShortDate } from "@/lib/format";
 import { AccountMark, CategoryTile, RoundButton } from "@/ui";

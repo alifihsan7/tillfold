@@ -12,7 +12,7 @@ import shell from "@/shell/shell.module.css";
 import { Button, ConfirmDialog, Toast } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { useFinanceDashboard, type Dashboard } from "./useFinanceDashboard";
-import { ReportsView } from "./ReportsView";
+import { Reports } from "@/screens/reports/Reports";
 import { SettingsView } from "./SettingsView";
 import { DashboardModals } from "./DashboardModals";
 
@@ -87,7 +87,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
             {activeNav === "Transaksi" && <Transactions dash={dash} onEdit={setTxToEdit} />}
             {activeNav === "Anggaran" && <Budget dash={dash} />}
             {activeNav === "Rencana" && <Plan dash={dash} />}
-            {activeNav === "Laporan" && <ReportsView dash={dash} />}
+            {activeNav === "Laporan" && <Reports dash={dash} />}
             {activeNav === "Pengaturan" && <SettingsView dash={dash} />}
           </>}
         </div>

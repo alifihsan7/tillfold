@@ -3,9 +3,9 @@
 import React from "react";
 import { AuthModal } from "@/components/AuthModal";
 import { OnboardingWizardModal } from "@/components/OnboardingWizardModal";
-import { UserProfileModal } from "@/components/UserProfileModal";
 import { GlobalSearchModal } from "@/components/GlobalSearchModal";
-import { BackupModal } from "@/components/BackupModal";
+import { BackupDialog } from "@/dialogs/BackupDialog";
+import { ProfileDialog } from "@/dialogs/ProfileDialog";
 import { PaycheckDialog, PaycheckSessionDialog } from "@/dialogs/PaycheckDialogs";
 import { TransferDialog } from "@/dialogs/TransferDialog";
 import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
@@ -150,28 +150,24 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
         }}
       />
 
-      {currentUser && <BackupModal isOpen={isBackupModalOpen} onClose={() => setIsBackupModalOpen(false)}
+      {currentUser && isBackupModalOpen && <BackupDialog
+        formatRupiah={formatRupiah}
+        onClose={() => setIsBackupModalOpen(false)}
         onRestored={() => {
           setCurrentUser({ ...currentUser, is_onboarded: true });
           setStoredUser({ ...currentUser, is_onboarded: true });
           setIsOnboardingModalOpen(false);
           fetchData();
-        }} />}
-      {currentUser && (
-        <UserProfileModal
-          isOpen={isProfileModalOpen}
-          onClose={() => setIsProfileModalOpen(false)}
-          user={currentUser}
-          initialTab={profileModalTab}
-          onUserUpdated={(updated) => {
-            setCurrentUser(updated);
-            fetchData();
-          }}
-          onLogout={() => { endSession(); onLogout?.(); }}
-          onPasswordChanged={() => { endSession(); setAuthNotice("Password diperbarui dan semua sesi lama sudah dicabut. Masuk lagi untuk melanjutkan."); }}
-        />
-      )}
-
+        }}
+      />}
+      {currentUser && isProfileModalOpen && <ProfileDialog
+        user={currentUser}
+        initialSection={profileModalTab}
+        onClose={() => setIsProfileModalOpen(false)}
+        onUserUpdated={(updated) => { setCurrentUser(updated); fetchData(); }}
+        onLogout={() => { endSession(); onLogout?.(); }}
+        onPasswordChanged={() => { endSession(); setAuthNotice("Password diperbarui dan semua sesi lama sudah dicabut. Masuk lagi untuk melanjutkan."); }}
+      />}
     </>
   );
 }

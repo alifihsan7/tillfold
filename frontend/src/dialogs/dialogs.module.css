@@ -56,3 +56,5 @@
 .radio[aria-checked="true"] strong { text-decoration: line-through; color: var(--color-muted); }
 .pushLeft { margin-right: auto; }
 @media (max-width: 520px) { .targetRow { flex-wrap: wrap; } .targetRow .targetInput { flex: 1; } }
+.success { margin: 0; font-size: 13px; font-weight: 600; color: #1f6b40; }
+.code { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--color-control); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }

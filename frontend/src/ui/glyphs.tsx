@@ -37,6 +37,8 @@ export const paths = {
   refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
   external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
   copy: "M8 8h12v12H8zM4 16V4h12",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  upload: "M12 20V9M7 14l5-5 5 5M5 4h14",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
   sheet: "M4 3h16v18H4zM4 9h16M4 15h16M10 3v18",
   receipt: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6",

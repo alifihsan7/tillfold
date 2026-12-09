@@ -41,6 +41,11 @@
 .balanceActions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
 
 .recent { display: flex; flex-direction: column; padding: 22px 22px 12px; border-radius: 28px; background: var(--color-surface); }
+.recentList { position: relative; display: flex; flex-direction: column; }
+@media (min-width: 1101px) {
+  .recent { contain: size; min-height: 360px; }
+  .recentList { flex: 1; min-height: 0; overflow: hidden; }
+}
 .recentHead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
 .recentHead h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px 0; }

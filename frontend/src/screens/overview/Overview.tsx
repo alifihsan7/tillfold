@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Transaction } from "@/lib/transactions";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { BudgetTopUpDialog, type BudgetTopUp } from "@/dialogs/BudgetTopUpDialog";
@@ -13,6 +13,9 @@ import { TransactionRow } from "../shared/TransactionRow";
 import styles from "./overview.module.css";
 
 const recentLimit = 6;
+const recentMost = 20;
+// Beside the account stack the list takes that card's height, so it shows as many rows as fit there.
+const besideWallet = "(min-width: 1101px)";
 const masked = "Rp ••••••";
 
 function BalanceCard({ total, income, expense, accountCount, hidden, show, onToggle, onAdd, onSalary }: {
@@ -82,7 +85,29 @@ export function Overview({ dash, onAdd, onEdit }: { dash: Dashboard; onAdd: () =
   const accounts = (summary.accounts ?? []).map((entry) => ({ name: entry.account, balance: entry.balance, type: typeOf(entry.account) }));
   const frontName = front ?? overviewAccount?.name ?? budget?.pocket_account ?? accounts[0]?.name ?? "";
   const frontAccount = customAccounts.find((account) => account.name === frontName && !account.is_archived);
-  const recent = transactions.slice(0, recentLimit);
+  const recentList = useRef<HTMLDivElement>(null);
+  const recent = transactions.slice(0, recentMost);
+
+  useLayoutEffect(() => {
+    const list = recentList.current;
+    if (!list) return;
+    const beside = window.matchMedia(besideWallet);
+    const fit = () => {
+      const rows = Array.from(list.children) as HTMLElement[];
+      rows.forEach((row) => { row.style.display = ""; });
+      const room = list.clientHeight;
+      rows.forEach((row, index) => {
+        const fits = beside.matches ? row.offsetTop + row.offsetHeight <= room : index < recentLimit;
+        row.style.display = !beside.matches && !fits ? "none" : "";
+        row.style.visibility = fits ? "" : "hidden";
+      });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(list);
+    beside.addEventListener("change", fit);
+    return () => { observer.disconnect(); beside.removeEventListener("change", fit); };
+  }, [recent.length]);
 
   return (
     <div className={styles.page}>
@@ -127,10 +152,14 @@ export function Overview({ dash, onAdd, onEdit }: { dash: Dashboard; onAdd: () =
               <p>Belum ada transaksi.</p>
               <Button variant="ink" size="md" onClick={onAdd}>Catat transaksi</Button>
             </div>
-          ) : recent.map((tx) => (
-            <TransactionRow key={tx.id} tx={tx} categories={categories} accountType={typeOf(tx.account)} hidden={hidden}
-              fresh={newTransactionIds.has(tx.id)} formatRupiah={formatRupiah} onEdit={onEdit} onDelete={setTxToDelete} />
-          ))}
+          ) : (
+            <div ref={recentList} className={styles.recentList}>
+              {recent.map((tx) => (
+                <TransactionRow key={tx.id} tx={tx} categories={categories} accountType={typeOf(tx.account)} hidden={hidden}
+                  fresh={newTransactionIds.has(tx.id)} formatRupiah={formatRupiah} onEdit={onEdit} onDelete={setTxToDelete} />
+              ))}
+            </div>
+          )}
         </section>
 
         <section className={styles.wallet} aria-labelledby="wallet-title">

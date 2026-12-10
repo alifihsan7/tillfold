@@ -5,7 +5,7 @@ import type { Transaction } from "@/lib/transactions";
 import type { AccountItem } from "@/lib/accounts";
 import { authFetch } from "@/lib/api";
 import { todayWib } from "@/lib/transactionCalendar";
-import { errorText } from "@/dialogs/amount";
+import { duplicateNote, errorText } from "@/dialogs/amount";
 import { formatSignedRupiah } from "@/lib/format";
 import type { GoalItem } from "@/lib/goals";
 import type { SubscriptionItem } from "@/lib/subscriptions";
@@ -42,6 +42,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
   const [draftNote, setDraftNote] = useState("");
   const [usual, setUsual] = useState<TransactionDraft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const ref = useDismiss(open, () => setOpen(false));
   const listId = useId();
@@ -54,6 +55,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
     setDrafts([]);
     setDraftNote("");
     setUsual(null);
+    setConfirmed(false);
     if (term.length < 2) { setLoading(false); return; }
     const request = new AbortController();
     setLoading(true);
@@ -136,10 +138,18 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
     let saved = 0;
     try {
       for (const draft of list) {
-        const response = await authFetch("/api/v1/transactions", {
+        const response = await authFetch(`/api/v1/transactions${confirmed ? "" : "?check_duplicate=true"}`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...draft, date: todayWib() }),
         });
+        const note = await duplicateNote(response);
+        if (note) {
+          setConfirmed(true);
+          if (list === drafts) setDrafts(list.slice(saved));
+          setDraftNote(`${note} Pilih lagi untuk tetap mencatat.`);
+          if (saved) onRecorded(`${saved} transaksi tercatat.`);
+          return;
+        }
         if (!response.ok) throw new Error(await errorText(response, "Transaksi belum tersimpan. Coba lagi."));
         saved += 1;
       }

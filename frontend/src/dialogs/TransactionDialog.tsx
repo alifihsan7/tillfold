@@ -7,7 +7,7 @@ import type { CategoryItem } from "@/lib/categories";
 import { summarizePocketCash } from "@/lib/pocketCashSummary";
 import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Field, Toggle } from "@/ui";
-import { errorText, groupDigits, parseAmount } from "./amount";
+import { duplicateNote, errorText, groupDigits, parseAmount } from "./amount";
 import type { TransactionDraft } from "@/shell/SearchBox";
 import styles from "./dialogs.module.css";
 
@@ -46,6 +46,7 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
   const [accountName, setAccountName] = useState(start?.account ?? defaultAccount ?? accounts[0]?.name ?? "");
   const [pocketChoice, setPocketChoice] = useState<number | null | undefined>(transaction?.pocket_id ?? undefined);
   const [error, setError] = useState("");
+  const [twin, setTwin] = useState("");
   const [saving, setSaving] = useState(false);
   const [picked, setPicked] = useState(editing);
   const [guessed, setGuessed] = useState("");
@@ -121,7 +122,8 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
     setSaving(true);
     setError("");
     try {
-      const response = await authFetch(editing ? `/api/v1/transactions/${transaction!.id}` : "/api/v1/transactions", {
+      const url = editing ? `/api/v1/transactions/${transaction!.id}` : `/api/v1/transactions${twin ? "" : "?check_duplicate=true"}`;
+      const response = await authFetch(url, {
         method: editing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -134,6 +136,8 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
           pocket_id: kind === "expense" ? pocketId : null,
         }),
       });
+      const note = await duplicateNote(response);
+      if (note) { setTwin(note); setError(`${note} Simpan lagi kalau memang transaksi baru.`); return; }
       if (!response.ok) throw new Error(await errorText(response, "Transaksi belum tersimpan. Coba lagi."));
       onSaved(editing ? "Perubahan tersimpan." : "Transaksi tersimpan.");
     } catch (err) {
@@ -148,14 +152,14 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
     <Dialog title={editing ? "Ubah transaksi" : "Catat transaksi"} size="wide" onClose={onClose} onSubmit={submit} error={error}
       footer={<>
         <Button onClick={onClose}>Batal</Button>
-        <Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan transaksi"}</Button>
+        <Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : twin ? "Tetap simpan" : "Simpan transaksi"}</Button>
       </>}>
       <div data-span="all" className={styles.split}>
         <div className={styles.stack}>
           <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); setGuessed(""); asked.current = ""; }}
             options={[{ value: "expense", label: "Pengeluaran" }, { value: "income", label: "Pemasukan" }]} />
           <Field label={autoAmount && amount === autoAmount ? "Jumlah (Rp) · biasanya" : "Jumlah (Rp)"} size="lg" inputMode="numeric" placeholder="0" value={amount}
-            onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
+            onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); setTwin(""); }} />
           <Field label="Keterangan" placeholder="Contoh: Nasi padang + es teh" value={description}
             onChange={(event) => setDescription(event.target.value)} />
           <ChoiceGroup label="Rekening">

@@ -225,6 +225,27 @@ def parse_transaction_text(
     return {"items": [{key: item[key] for key in keys} for item in prepared]}
 
 
+class SuggestRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=255)
+    type: str = Field(pattern="^(income|expense)$")
+
+
+@router.post("/suggest-category")
+def suggest_category(
+    payload: SuggestRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Picks the category the user most likely means for a description, or none when unsure."""
+    from app.bot.bot import category_from_text
+    from app.models.category import Category
+
+    names = [name for (name,) in db.query(Category.name).filter(
+        Category.user_id == current_user.id, Category.type == payload.type,
+    ).order_by(Category.id) if name.lower() not in {"lainnya", "pemasukan"}]
+    return {"category": category_from_text(db, current_user.id, payload.type, payload.description.strip(), names)}
+
+
 @router.post("", response_model=TransactionOut)
 def create_transaction(
     payload: TransactionCreate,

@@ -55,3 +55,11 @@ def test_guess_stays_quiet_with_too_little_history(ledger):
     _, db = ledger
     seed(db, HISTORY[:2])
     assert category_guess.guess_category(db, 1, "expense", "indomaret telur", ["Belanja"]) is None
+
+
+def test_suggest_endpoint_returns_learned_category_or_none(ledger):
+    client, db = ledger
+    seed(db, HISTORY)
+    suggest = lambda text: client.post("/transactions/suggest-category", json={"description": text, "type": "expense"}).json()
+    assert suggest("indomaret telur") == {"category": "Belanja"}
+    assert suggest("zzz qqq") == {"category": None}

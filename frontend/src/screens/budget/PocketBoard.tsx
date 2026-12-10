@@ -21,6 +21,10 @@ type Dialog =
   | { kind: "link"; pocket: PocketItem };
 
 const balanceOf = (pocket: PocketItem) => pocket.balance ?? pocket.remaining_amount ?? 0;
+const pocketCount = (data: PocketsSummaryResponse) => {
+  const count = summarizePocketCash(data.pockets ?? data.items ?? []).allocatedPockets.length;
+  return count ? `${count} kantong` : "Tanpa kantong";
+};
 
 export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cycleEnd, refreshSignal, formatRupiah, onToast, onChanged }: {
   accounts: AccountItem[]; categories: CategoryItem[]; bills: SubscriptionItem[]; goals: GoalItem[];
@@ -30,22 +34,24 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
   const choices = accounts.filter((account): account is AccountItem & { id: number } => typeof account.id === "number");
   const [selectedId, setSelectedId] = useState(choices[0]?.id);
   const selected = choices.find((account) => account.id === selectedId) ?? choices[0];
-  // Remembers which account the response belongs to, so a switch never shows the previous account's pockets.
-  const [loaded, setLoaded] = useState<{ accountId: number; result: PocketsSummaryResponse } | null>(null);
+  // Every account's pockets load together, so switching accounts swaps instantly instead of flashing a skeleton.
+  const [loaded, setLoaded] = useState<Record<number, PocketsSummaryResponse>>({});
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const ids = choices.map((account) => account.id).join(",");
 
   const load = useCallback(async (signal?: AbortSignal) => {
-    if (!selected) return;
+    const accountIds = ids ? ids.split(",").map(Number) : [];
+    if (!accountIds.length) return;
     setError("");
     try {
-      const result = await getPockets(selected.id, cycleStart, cycleEnd, signal);
+      const results = await Promise.all(accountIds.map((id) => getPockets(id, cycleStart, cycleEnd, signal)));
       if (signal?.aborted) return;
-      setLoaded({ accountId: selected.id, result });
+      setLoaded(Object.fromEntries(accountIds.map((id, index) => [id, results[index]])));
     } catch (cause) {
       if (!signal?.aborted) setError(cause instanceof Error ? cause.message : "Kantong gagal dimuat.");
     }
-  }, [selected, cycleStart, cycleEnd]);
+  }, [ids, cycleStart, cycleEnd]);
 
   useEffect(() => {
     const request = new AbortController();
@@ -57,7 +63,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
     <section className={styles.board}><div className={styles.loanEmpty}><p>Belum ada rekening</p><p>Tambahkan rekening dulu sebelum membuat kantong.</p></div></section>
   );
 
-  const data = loaded?.accountId === selected.id ? loaded.result : null;
+  const data = loaded[selected.id] ?? null;
   const pending = !data && !error;
   const pockets = [...(data?.pockets ?? data?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name, "id"));
   const { freePocket, freeBalance, allocatedPockets, allocatedBalance } = summarizePocketCash(pockets);
@@ -89,7 +95,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
           <Chip key={account.id} solid selected={account.id === selected.id} lead={<AccountMark name={account.name} type={account.type} />}
             onClick={() => setSelectedId(account.id)}>
             {account.name}
-            {account.id === selected.id && data && <span className={styles.chipCount}>{allocatedPockets.length ? `${allocatedPockets.length} kantong` : "Tanpa kantong"}</span>}
+            {loaded[account.id] && <span className={styles.chipCount}>{pocketCount(loaded[account.id])}</span>}
           </Chip>
         ))}
       </div>

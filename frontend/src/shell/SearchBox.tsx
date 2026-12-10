@@ -40,6 +40,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
   const [active, setActive] = useState(-1);
   const [drafts, setDrafts] = useState<TransactionDraft[]>([]);
   const [draftNote, setDraftNote] = useState("");
+  const [usual, setUsual] = useState<TransactionDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const ref = useDismiss(open, () => setOpen(false));
@@ -52,6 +53,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
     setActive(-1);
     setDrafts([]);
     setDraftNote("");
+    setUsual(null);
     if (term.length < 2) { setLoading(false); return; }
     const request = new AbortController();
     setLoading(true);
@@ -66,6 +68,16 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
           setDrafts(data.items ?? []);
           setDraftNote(data.error ?? "");
           if (data.items?.length) setActive(0);
+        }).catch(() => undefined);
+      } else if (term.length >= 3) {
+        // A name without a number may be a purchase the user repeats; offer it at the usual amount.
+        authFetch("/api/v1/transactions/suggest", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ description: term, type: "expense" }), signal: request.signal,
+        }).then((response) => response.ok ? response.json() : null).then((data) => {
+          if (request.signal.aborted || !data?.amount || !data.account || !data.category) return;
+          setUsual({ type: "expense", amount: data.amount, account: data.account, category: data.category,
+            description: term.charAt(0).toUpperCase() + term.slice(1) });
         }).catch(() => undefined);
       }
       try {
@@ -95,12 +107,13 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
 
   const results = groups.flatMap((group) => group.items);
   const record = drafts.length > 0;
-  const optionCount = results.length + (record ? 1 : 0);
+  const usualAt = results.length + (record ? 1 : 0);
+  const optionCount = usualAt + (usual ? 1 : 0);
   const amountOf = (result: SearchResult) => result.kind === "transaction"
     ? formatSignedRupiah(result.amount, incomingTypes.includes(result.data.type), formatRupiah)
     : result.kind === "goal" ? `Target ${formatRupiah(result.amount)}` : formatRupiah(result.amount);
   const status = loading ? "Mencari…" : error ? "" : term.length < 2 ? "Ketik minimal 2 karakter untuk mencari. Tambah nominal untuk mencatat."
-    : results.length === 0 ? (record ? "" : "Tidak ada hasil. Coba kata lain.") : `${results.length} hasil`;
+    : results.length === 0 ? (record || usual ? "" : "Tidak ada hasil. Coba kata lain.") : `${results.length} hasil`;
   const draftAmount = (draft: TransactionDraft) => formatSignedRupiah(draft.amount, draft.type === "income", formatRupiah);
   const draftTotal = drafts.reduce((sum, draft) => sum + (draft.type === "income" ? draft.amount : -draft.amount), 0);
   const shown = open && term.length > 0;
@@ -116,13 +129,13 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
     onChoose(result);
   };
 
-  const save = async () => {
+  const save = async (list: TransactionDraft[] = drafts) => {
     if (saving) return;
     setSaving(true);
     setDraftNote("");
     let saved = 0;
     try {
-      for (const draft of drafts) {
+      for (const draft of list) {
         const response = await authFetch("/api/v1/transactions", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...draft, date: todayWib() }),
@@ -131,11 +144,11 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
         saved += 1;
       }
       reset();
-      onRecorded(drafts.length === 1 ? `Tercatat: ${drafts[0].description}.` : `${drafts.length} transaksi tercatat.`);
+      onRecorded(list.length === 1 ? `Tercatat: ${list[0].description}.` : `${list.length} transaksi tercatat.`);
     } catch (failure) {
       const reason = failure instanceof Error ? failure.message : "Transaksi belum tersimpan. Coba lagi.";
       setDraftNote(saved ? `${saved} tersimpan, sisanya gagal. ${reason}` : reason);
-      if (saved) { setDrafts(drafts.slice(saved)); onRecorded(`${saved} transaksi tercatat.`); }
+      if (saved) { setDrafts(list.slice(saved)); onRecorded(`${saved} transaksi tercatat.`); }
     } finally {
       setSaving(false);
     }
@@ -148,6 +161,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
 
   const pick = (position: number) => {
     if (record && position === 0) void save();
+    else if (usual && position === usualAt) void save([usual]);
     else choose(results[position - (record ? 1 : 0)]);
   };
 
@@ -161,7 +175,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
       event.preventDefault();
       setOpen(true);
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((index) => (index + step + optionCount) % optionCount);
+      setActive((index) => index < 0 && step < 0 ? optionCount - 1 : (index + step + optionCount) % optionCount);
     } else if (event.key === "Enter" && active >= 0) {
       event.preventDefault();
       pick(active);
@@ -237,6 +251,23 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
                 {group.has_more && <p className={styles.status}>Masih ada hasil lain. Perjelas kata kuncinya.</p>}
               </div>
             ))}
+            {usual && !loading && (
+              <div role="group" aria-label="Catat seperti biasa" className={styles.group}>
+                <span className={styles.label}>Catat seperti biasa</span>
+                <div id={`${listId}-${usualAt}`} role="option" aria-selected={active === usualAt} className={styles.result} data-record
+                  onMouseDown={(event) => event.preventDefault()} onClick={() => void save([usual])} onMouseEnter={() => setActive(usualAt)}>
+                  <span>
+                    <strong>{saving ? "Menyimpan…" : usual.description}</strong>
+                    <small>{usual.category} · {usual.account}</small>
+                  </span>
+                  <b>{draftAmount(usual)}</b>
+                  <button type="button" className={styles.edit} aria-label="Ubah dulu sebelum disimpan"
+                    onClick={(event) => { event.stopPropagation(); edit(usual); }}>
+                    <Glyph name="pencil" size={15} weight={2.2} />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

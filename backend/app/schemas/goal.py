@@ -46,6 +46,10 @@ class GoalResponse(GoalBase):
     estimated_cycles: Optional[int] = None
     estimated_months: Optional[float] = None
     estimated_finish_date: Optional[date] = None
+    # From how the linked account actually moved lately; can be negative when money left the goal.
+    pace_per_month: Optional[int] = None
+    pace_days: Optional[int] = None
+    pace_finish_date: Optional[date] = None
     is_behind_schedule: bool = False
     required_per_cycle: Optional[int] = None
     created_at: datetime

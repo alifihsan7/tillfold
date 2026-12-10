@@ -125,6 +125,15 @@ def compute_goal_metrics(goal: Goal, user_id: int, db: Session) -> dict:
                 est_finish_date = None
             est_months = round(days / 30.417, 1)
 
+    pace = None
+    if not pocket and goal.linked_account and goal.linked_account.strip():
+        from app.core.ledger import signed_amount
+        from app.services.goal_pace import balance_pace
+        changes = dict(db.query(Transaction.date, func.sum(signed_amount())).filter(
+            Transaction.user_id == user_id, Transaction.account == goal.linked_account,
+        ).group_by(Transaction.date).all())
+        pace = balance_pace({day: int(amount or 0) for day, amount in changes.items()}, remaining, today)
+
     # Deadline check: flag goals whose estimate lands after the target date and
     # say how much each cycle must set aside to finish on time.
     is_behind_schedule = False
@@ -160,6 +169,9 @@ def compute_goal_metrics(goal: Goal, user_id: int, db: Session) -> dict:
         "estimated_cycles": est_cycles,
         "estimated_months": est_months,
         "estimated_finish_date": est_finish_date,
+        "pace_per_month": pace.per_month if pace else None,
+        "pace_days": pace.days if pace else None,
+        "pace_finish_date": pace.finish_date if pace else None,
         "is_behind_schedule": is_behind_schedule,
         "required_per_cycle": required_per_cycle,
     }

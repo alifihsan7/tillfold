@@ -168,6 +168,25 @@ def monthly_commitment_twelfths(subscription: Subscription) -> int:
     return subscription.amount if subscription.billing_cycle == "yearly" else subscription.amount * 12
 
 
+@router.get("/suggestions")
+def recurring_suggestions(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Lists expenses that repeat about monthly at a steady amount and are not a bill yet."""
+    from app.services.recurring import find_recurring
+    today = datetime.now(WIB).date()
+    paid = db.query(SubscriptionPayment.transaction_id).filter(SubscriptionPayment.user_id == current_user.id)
+    rows = db.query(Transaction.date, Transaction.amount, Transaction.description, Transaction.account, Transaction.category).filter(
+        Transaction.user_id == current_user.id,
+        Transaction.type == "expense",
+        Transaction.date >= today - timedelta(days=400),
+        ~Transaction.id.in_(paid),
+    ).all()
+    names = [name for (name,) in db.query(Subscription.name).filter(Subscription.user_id == current_user.id)]
+    return {"items": [
+        {**item.__dict__, "last_date": str(item.last_date), "next_date": str(item.next_date)}
+        for item in find_recurring(rows, names, today)
+    ]}
+
+
 @router.get("", response_model=SubscriptionsSummary)
 def get_subscriptions(
     current_user: User = Depends(get_current_user),

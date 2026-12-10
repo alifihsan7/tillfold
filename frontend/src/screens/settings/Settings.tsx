@@ -21,10 +21,11 @@ export function SettingsTabs({ dash, placement = "bar" }: { dash: Dashboard; pla
   const { pockets, loaded: pocketsLoaded } = usePocketList(pocketsRefreshSignal);
   const activeIds = new Set(activeAccounts.map((account) => account.id));
   const pocketCount = pockets.filter((pocket) => activeIds.has(pocket.account_id ?? undefined) && !pocket.uses_unallocated_cash).length;
-  const tabs: { value: Tab; label: string; count?: number }[] = [
-    { value: "rekening", label: "Rekening", count: activeAccounts.length },
-    { value: "kantong", label: "Kantong", count: pocketsLoaded ? pocketCount : undefined },
-    { value: "kategori", label: "Kategori", count: categories.length },
+  // null keeps the count's space while it loads, so the tabs never widen and wrap; Profil has no count.
+  const tabs: { value: Tab; label: string; count?: number | null }[] = [
+    { value: "rekening", label: "Rekening", count: dataReady ? activeAccounts.length : null },
+    { value: "kantong", label: "Kantong", count: dataReady && pocketsLoaded ? pocketCount : null },
+    { value: "kategori", label: "Kategori", count: dataReady ? categories.length : null },
     { value: "profil", label: "Profil" },
   ];
   const pick = (tab: Tab, button: HTMLElement) => slideActive(button, (el) => el.getAttribute("aria-selected") === "true", () => { setSettingsSubTab(tab); window.location.hash = tabHash[tab]; });
@@ -34,7 +35,7 @@ export function SettingsTabs({ dash, placement = "bar" }: { dash: Dashboard; pla
       {tabs.map((tab) => (
         <button key={tab.value} type="button" role="tab" id={`settings-${placement}-tab-${tab.value}`} aria-selected={settingsSubTab === tab.value}
           aria-controls="settings-panel" onClick={(event) => pick(tab.value, event.currentTarget)}>
-          {tab.label}{dataReady && tab.count != null && <span>{tab.count}</span>}
+          {tab.label}{tab.count !== undefined && <span data-pending={tab.count === null || undefined}>{tab.count}</span>}
         </button>
       ))}
     </div>

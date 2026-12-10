@@ -32,7 +32,7 @@ export function PlanTabs({ dash }: { dash: Dashboard }) {
       {tabs.map((tab) => (
         <button key={tab.value} type="button" role="tab" aria-selected={planSubTab === tab.value} aria-controls="plan-panel"
           onClick={(event) => slideActive(event.currentTarget, selectedTab, () => { setPlanSubTab(tab.value); window.location.hash = tab.hash; })}>
-          {tab.label}{dataReady && <span>{tab.count}</span>}
+          {tab.label}<span data-pending={!dataReady || undefined}>{dataReady ? tab.count : null}</span>
         </button>
       ))}
     </div>

@@ -13,6 +13,7 @@
   min-width: 22px; height: 22px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
   padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-control); font-size: 12px;
 }
+.tabs button span[data-pending] { visibility: hidden; }
 .tabs button[aria-selected="true"] span { background: rgb(255 255 255 / 0.18); }
 
 .sumHead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 44px; padding-right: 60px; }

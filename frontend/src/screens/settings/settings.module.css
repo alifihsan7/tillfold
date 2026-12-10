@@ -15,6 +15,7 @@
   min-width: 22px; height: 22px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
   padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-control); font-size: 12px;
 }
+.tabs button span[data-pending] { visibility: hidden; }
 .tabs button[aria-selected="true"] span { background: rgb(255 255 255 / 0.18); }
 /* With the full sidebar but little width left, the counts go so the top bar stays on one line. */
 @media (min-width: 1181px) and (max-width: 1260px) {

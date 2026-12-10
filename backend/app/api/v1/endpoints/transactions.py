@@ -5,6 +5,7 @@ from typing import Optional, List
 from datetime import datetime, date, timedelta
 import zoneinfo
 
+from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, func, case, extract, or_
@@ -191,6 +192,37 @@ def require_valid_pocket(db: Session, user_id: int, account: str, pocket_id: int
         matches = parent is not None and pocket.account_id == parent.id
     if not matches:
         raise HTTPException(400, "Kantong harus berada di rekening transaksi. Pilih ulang atau kosongkan kantong.")
+
+
+class ParseRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+@router.post("/parse")
+def parse_transaction_text(
+    payload: ParseRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Reads a typed line the way the Telegram bot does and returns the drafts without saving them."""
+    from app.bot.bot import prepare_bot_items
+    from app.core.parser import amount_alternatives, parse_multi_transactions
+
+    text = payload.text.strip()
+    try:
+        if len(amount_alternatives(text)) > 1:
+            return {"items": [], "error": "Tulis satu nominal yang pasti."}
+        items = parse_multi_transactions(text)
+        if not items:
+            return {"items": []}
+        prepared = prepare_bot_items(items, db, current_user.id, text_items=True)
+    except (ValueError, OverflowError) as exc:
+        return {"items": [], "error": str(exc)}
+    finally:
+        # prepare_bot_items locks the account rows; nothing here is meant to be written.
+        db.rollback()
+    keys = ("type", "amount", "account", "category", "description")
+    return {"items": [{key: item[key] for key in keys} for item in prepared]}
 
 
 @router.post("", response_model=TransactionOut)

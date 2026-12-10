@@ -121,7 +121,7 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
   color: var(--color-ink);
   font-size: 13px;
   font-weight: 600;
-  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  transition: background var(--duration-base) ease, border-color var(--duration-base) ease, color var(--duration-base) ease;
 }
 .chip[data-plain="true"] { padding: 4px 14px; }
 .chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-surface); }

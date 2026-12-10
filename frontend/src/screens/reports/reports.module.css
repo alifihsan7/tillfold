@@ -133,13 +133,8 @@
 .paceBadge[data-status="warning"] { background: var(--color-surface); color: var(--color-warning); }
 .paceLead { margin: 0; font-size: 15px; color: var(--color-ink-soft); }
 .paceLead b { color: var(--color-ink); }
-.paceBody { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; align-items: start; }
-.paceStats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.paceStats div { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 16px; background: var(--color-inset); }
-.panel[data-state="alert"] .paceStats div, .panel[data-state="alert"] .burnNote { background: var(--color-alert-inset); }
-.paceStats dt { font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
-.paceStats dd { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.paceStats dd + dd { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--color-ink-soft); }
+.paceBody { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; align-items: start; }
+.panel[data-state="alert"] .dayGrid { background: var(--color-alert-inset); }
 .panel [data-tone="good"] { color: #1f6b40; }
 .panel [data-tone="bad"] { color: var(--color-warning); }
 .paceEmpty {
@@ -178,8 +173,15 @@
 .burnLegend i { width: 14px; height: 0; border-top: 3px solid var(--line); }
 .burnLegend i[data-line="ideal"] { border-top: 2px dashed #1f7a4a; }
 .burnLegend i[data-line="projection"] { border-top: 2px dotted var(--line); }
-.burnNote { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--color-inset); font-size: 13px; }
-.burnNote span { font-weight: 700; }
+.dayGrid { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: var(--color-inset); }
+.dayTitle { margin: 0; font-size: 15px; font-weight: 700; }
+.dayGrid table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.dayGrid td:first-child, .dayGrid th[scope="row"] { width: 72px; }
+.dayGrid thead th { padding: 0 0 6px; text-align: left; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
+.dayGrid tbody th { padding: 8px 0; text-align: left; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
+.dayGrid tbody td { padding: 8px 8px 8px 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.dayGrid tbody tr + tr { border-top: 1px solid var(--color-line); }
+.dayGrid tfoot td { padding: 8px 8px 0 0; font-size: 12px; font-weight: 700; }
 
 @keyframes grow-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes reveal-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -202,8 +204,7 @@
   .resultStats { gap: 12px 24px; }
   .resultStats dd { font-size: 17px; }
   .panel { padding: 20px 18px; }
-  .paceStats dd { font-size: 16px; }
-}
+  }
 @media (prefers-reduced-motion: reduce) {
   .panel, .inBar, .outBar, .donut, .categoryList li, .track span, .spentArea, .spentLine { animation: none; }
   .marker, .inBar, .outBar { transition: none; }

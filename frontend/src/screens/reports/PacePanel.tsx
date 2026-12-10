@@ -49,7 +49,6 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const projected = running ? Math.round(spent / elapsed * total) : spent;
   const left = budget.pocket_budget - spent;
   const over = budget.pace_status === "warning";
-  const idealDaily = Math.round(budget.pocket_budget / total);
   const scale = Math.max(budget.pocket_budget, projected, spent) * headroom;
   const x = (index: number) => (index + 0.5) / total * width;
   const y = (value: number) => height - value / scale * height;
@@ -59,42 +58,13 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const gap = days[chosen].cumulative_spent - days[chosen].ideal_pace;
   const better = (bad: boolean) => bad ? "bad" : "good";
 
-  // The cards read as of the day picked on the chart; with nothing picked that is today.
-  const isLatest = chosen === last;
-  const on = dayLabel(days[chosen].date);
-  const daysIn = chosen + 1;
-  const spentAt = days[chosen].cumulative_spent;
-  const idealAt = days[chosen].ideal_pace;
-  const averageAt = Math.round(spentAt / daysIn);
-  const projectedAt = running ? Math.round(spentAt / daysIn * total) : spent;
-  const overDays = days.slice(0, daysIn).filter((day) => day.cumulative_spent > day.ideal_pace);
-
-  const stats = [
-    {
-      label: isLatest ? "Terpakai" : `Terpakai sampai ${on}`, value: show(spentAt),
-      sub: `${Math.round(spentAt / budget.pocket_budget * 100)}% dari ${show(budget.pocket_budget)}`,
-    },
-    {
-      label: !isLatest ? `Batas ideal ${on}` : running ? "Batas ideal hari ini" : "Batas ideal akhir siklus",
-      value: show(idealAt), tone: better(spentAt > idealAt),
-      sub: spentAt <= idealAt ? `${show(idealAt - spentAt)} lebih hemat` : `${show(spentAt - idealAt)} lebih boros`,
-    },
-    {
-      label: isLatest ? "Rata-rata per hari" : `Rata-rata sampai ${on}`, value: show(averageAt),
-      sub: `Idealnya ${show(idealDaily)}`, tone: better(averageAt > idealDaily),
-    },
-    running
-      ? {
-          label: isLatest ? "Proyeksi akhir siklus" : `Proyeksi dari laju ${on}`, value: show(projectedAt),
-          tone: better(projectedAt > budget.pocket_budget),
-          sub: projectedAt <= budget.pocket_budget ? `Sisa sekitar ${show(budget.pocket_budget - projectedAt)} di laju ini`
-            : `Lewat sekitar ${show(projectedAt - budget.pocket_budget)} di laju ini`,
-        }
-      : {
-          label: "Hari di atas batas ideal", value: `${overDays.length} dari ${daysIn} hari`, tone: better(overDays.length > 0),
-          sub: overDays.length ? `Mulai ${dayLabel(overDays[0].date)}` : "Selalu di bawah batas",
-        },
-  ];
+  const pickedDay = days[chosen];
+  // A day's limit is what was left of the budget that morning, spread over the days still to go.
+  const before = chosen > 0 ? days[chosen - 1].cumulative_spent : 0;
+  const dayLimit = Math.max(0, Math.round((budget.pocket_budget - before) / (total - chosen)));
+  const dayGap = pickedDay.spent - dayLimit;
+  const isToday = chosen === last && running;
+  const verdict = (diff: number) => diff > 0 ? `Lewat ${show(diff)}` : `Hemat ${show(-diff)}`;
   const marker = (value: number): CSSProperties => ({ left: `${x(chosen) / width * 100}%`, top: `${y(value)}px` });
 
   return (
@@ -107,21 +77,28 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
         <span className={styles.paceBadge} data-status={budget.pace_status}>{statusText[budget.pace_status]}</span>
       </div>
 
-      <p className={styles.paceLead}>
-        {running ? <>Sisa anggaran dibagi {budget.days_remaining} hari: <b>{show(budget.safe_daily)} per hari</b></>
-          : <>{left < 0 ? "Siklus selesai. Belanja lewat dari anggaran" : "Siklus selesai. Anggaran tersisa"} <b>{show(Math.abs(left))}</b></>}
-      </p>
+      {!running && (
+        <p className={styles.paceLead}>
+          {left < 0 ? "Siklus selesai. Belanja lewat dari anggaran" : "Siklus selesai. Anggaran tersisa"} <b>{show(Math.abs(left))}</b>
+        </p>
+      )}
 
       <div className={styles.paceBody}>
-        <dl className={styles.paceStats}>
-          {stats.map((stat) => (
-            <div key={stat.label}>
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
-              <dd data-tone={stat.tone}>{stat.sub}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className={styles.dayGrid} aria-live="polite">
+          <p className={styles.dayTitle}>Hari ke-{chosen + 1} · {dayLabel(pickedDay.date)}</p>
+          <table>
+            <thead>
+              <tr><td /><th scope="col">Kumulatif</th><th scope="col">{isToday ? "Hari ini" : "Hari itu"}</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Terpakai</th><td>{show(pickedDay.cumulative_spent)}</td><td>{show(pickedDay.spent)}</td></tr>
+              <tr><th scope="row">Batas</th><td>{show(pickedDay.ideal_pace)}</td><td>{show(dayLimit)}</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td /><td data-tone={better(gap > 0)}>{verdict(gap)}</td><td data-tone={better(dayGap > 0)}>{verdict(dayGap)}</td></tr>
+            </tfoot>
+          </table>
+        </div>
 
         <div className={styles.burn}>
           <div className={styles.burnPlot}>
@@ -160,10 +137,6 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
             <span><i data-line="ideal" />Batas ideal</span>
             {running && <span><i data-line="projection" />Proyeksi</span>}
           </div>
-          <p className={styles.burnNote} aria-live="polite">
-            <b>{dayLabel(days[chosen].date)} (hari ke-{chosen + 1})</b> · terpakai {show(days[chosen].cumulative_spent)}, batas ideal {show(days[chosen].ideal_pace)}.{" "}
-            <span data-tone={better(gap > 0)}>{show(Math.abs(gap))} {gap > 0 ? "di atas" : "di bawah"} batas ideal.</span>
-          </p>
         </div>
       </div>
     </section>

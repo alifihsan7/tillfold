@@ -55,8 +55,9 @@ export function Reports({ dash }: { dash: Dashboard }) {
         )}
       </FoldedCard>
 
+      {/* Sibling keys must differ: a shared key makes React keep the old panel beside the new one on every period change. */}
       {start && end && (
-        <CashFlowPanel key={`${start}-${end}`} trend={summary.daily_trend ?? []} start={start} end={end} today={today}
+        <CashFlowPanel key={`flow-${start}-${end}`} trend={summary.daily_trend ?? []} start={start} end={end} today={today}
           transactions={transactions} show={formatRupiah} onOpen={openTransactions} onNotice={showToast} />
       )}
 
@@ -64,7 +65,7 @@ export function Reports({ dash }: { dash: Dashboard }) {
         total={summary.expense} typeOf={typeOf} show={formatRupiah}
         onOpen={(category, account) => openTransactions({ start, end, category, account, type: "expense" })} />
 
-      <PacePanel key={`${start}-${end}`} budget={summary.safe_to_spend} isCycle={selectedPeriod.type === "cycle"} today={today}
+      <PacePanel key={`pace-${start}-${end}`} budget={summary.safe_to_spend} isCycle={selectedPeriod.type === "cycle"} today={today}
         show={formatRupiah} onPickCycle={pickCurrentCycle} />
     </div>
   );

@@ -103,11 +103,11 @@ export function Plan({ dash }: { dash: Dashboard }) {
       )}
 
       {(isAddGoalModalOpen || goalToEdit) && (
-        <GoalDialog key={goalToEdit?.id ?? "new"} goal={goalToEdit} accounts={activeAccounts} pockets={pockets} goals={goals}
+        <GoalDialog key={`goal-${goalToEdit?.id ?? "new"}`} goal={goalToEdit} accounts={activeAccounts} pockets={pockets} goals={goals}
           onClose={closeGoal} onSaved={saved} />
       )}
       {(isSubModalOpen || subToEdit || billDraft) && (
-        <BillDialog key={subToEdit?.id ?? billDraft?.key ?? "new"} bill={subToEdit} draft={billDraft} accounts={activeAccounts} categories={categories} pockets={pockets} goals={goals}
+        <BillDialog key={`bill-${subToEdit?.id ?? billDraft?.key ?? "new"}`} bill={subToEdit} draft={billDraft} accounts={activeAccounts} categories={categories} pockets={pockets} goals={goals}
           onClose={closeBill} onSaved={saved} />
       )}
       {paying && (

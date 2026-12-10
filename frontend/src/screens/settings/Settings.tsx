@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
-import { withTransition } from "@/lib/motion";
+import { slideActive } from "@/lib/motion";
 import { Button } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { AccountsTab } from "./AccountsTab";
@@ -27,13 +27,13 @@ export function SettingsTabs({ dash, placement = "bar" }: { dash: Dashboard; pla
     { value: "kategori", label: "Kategori", count: categories.length },
     { value: "profil", label: "Profil" },
   ];
-  const pick = (tab: Tab) => withTransition(() => { setSettingsSubTab(tab); window.location.hash = tabHash[tab]; });
+  const pick = (tab: Tab, button: HTMLElement) => slideActive(button, (el) => el.getAttribute("aria-selected") === "true", () => { setSettingsSubTab(tab); window.location.hash = tabHash[tab]; });
 
   return (
     <div role="tablist" aria-label="Pengaturan" className={styles.tabs} data-placement={placement}>
       {tabs.map((tab) => (
         <button key={tab.value} type="button" role="tab" id={`settings-${placement}-tab-${tab.value}`} aria-selected={settingsSubTab === tab.value}
-          style={settingsSubTab === tab.value ? { viewTransitionName: `settings-tab-${placement}` } : undefined} aria-controls="settings-panel" onClick={() => pick(tab.value)}>
+          aria-controls="settings-panel" onClick={(event) => pick(tab.value, event.currentTarget)}>
           {tab.label}{dataReady && tab.count != null && <span>{tab.count}</span>}
         </button>
       ))}

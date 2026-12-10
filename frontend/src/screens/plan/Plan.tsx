@@ -8,11 +8,13 @@ import { GoalDialog } from "@/dialogs/GoalDialog";
 import { getPockets, type PocketItem } from "@/lib/api";
 import { allocatedAcrossAccounts } from "@/lib/pocketCashSummary";
 import type { SubscriptionItem } from "@/lib/subscriptions";
-import { withTransition } from "@/lib/motion";
+import { slideActive } from "@/lib/motion";
 import { ConfirmDialog } from "@/ui";
 import { BillBoard } from "./BillBoard";
 import { GoalBoard } from "./GoalBoard";
 import styles from "./plan.module.css";
+
+const selectedTab = (el: HTMLElement) => el.getAttribute("aria-selected") === "true";
 
 export function PlanTabs({ dash }: { dash: Dashboard }) {
   const { planSubTab, setPlanSubTab, goals, subsData, dataReady } = dash;
@@ -24,8 +26,7 @@ export function PlanTabs({ dash }: { dash: Dashboard }) {
     <div role="tablist" aria-label="Rencana" className={styles.tabs}>
       {tabs.map((tab) => (
         <button key={tab.value} type="button" role="tab" aria-selected={planSubTab === tab.value} aria-controls="plan-panel"
-          style={planSubTab === tab.value ? { viewTransitionName: "plan-tab" } : undefined}
-          onClick={() => withTransition(() => { setPlanSubTab(tab.value); window.location.hash = tab.hash; })}>
+          onClick={(event) => slideActive(event.currentTarget, selectedTab, () => { setPlanSubTab(tab.value); window.location.hash = tab.hash; })}>
           {tab.label}{dataReady && <span>{tab.count}</span>}
         </button>
       ))}

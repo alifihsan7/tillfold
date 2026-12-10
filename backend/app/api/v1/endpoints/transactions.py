@@ -2,7 +2,7 @@ import json
 import re
 from calendar import monthrange
 from typing import Optional, List
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 import zoneinfo
 
 from pydantic import BaseModel, Field
@@ -254,9 +254,30 @@ def suggest_entry(
     }
 
 
+DUPLICATE_WINDOW = timedelta(hours=3)
+
+
+def recent_twin(db: Session, user_id: int, payload: TransactionCreate, tx_date, now_wib):
+    """The same purchase recorded a little earlier, maybe from the bot or another tab."""
+    from app.services.recurring import series_key
+    key = series_key(payload.description or "")
+    for row in db.query(Transaction).filter(
+        Transaction.user_id == user_id, Transaction.type == payload.type,
+        Transaction.amount == payload.amount, Transaction.date == tx_date,
+    ).order_by(Transaction.id.desc()).limit(20):
+        created = row.created_at
+        if created is None:
+            continue
+        created = (created if created.tzinfo else created.replace(tzinfo=timezone.utc)).astimezone(WIB)
+        if now_wib - created <= DUPLICATE_WINDOW and series_key(row.description or "") == key:
+            return row, created
+    return None
+
+
 @router.post("", response_model=TransactionOut)
 def create_transaction(
     payload: TransactionCreate,
+    check_duplicate: bool = Query(False),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -265,6 +286,13 @@ def create_transaction(
     if payload.type in ("transfer_in", "transfer_out"):
         raise HTTPException(400, "Gunakan fitur transfer agar saldo asal dan tujuan tercatat berpasangan.")
     require_owned_accounts(db, current_user.id, payload.account)
+    if check_duplicate and (twin := recent_twin(db, current_user.id, payload, tx_date, now_wib)):
+        row, created = twin
+        raise HTTPException(409, {
+            "code": "possible_duplicate",
+            "message": f"{row.description} Rp {row.amount:,} sudah tercatat jam {created:%H.%M} di {row.account}.".replace(",", "."),
+            "id": row.id,
+        })
 
     pocket_id = payload.pocket_id
     require_valid_pocket(db, current_user.id, payload.account, pocket_id)

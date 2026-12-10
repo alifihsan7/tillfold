@@ -259,6 +259,23 @@ def get_available_periods(
         "months": months
     }
 
+@router.get("/budget-suggestion")
+def budget_suggestion(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Proposes a per-cycle spending budget from recent closed cycles, or nothing when the plan already fits."""
+    from app.services.budget_suggestion import MAX_CYCLES, ClosedCycle, suggest_budget
+    today = datetime.now(WIB).date()
+    cycles, current = [], 0
+    for period in list_available_cycles(db, current_user.id, today)[:MAX_CYCLES + 3]:
+        start, end = date.fromisoformat(period["start"]), date.fromisoformat(period["end"])
+        info = compute_safe_to_spend_metrics(db, current_user.id, start, end, "cycle", today)
+        if start <= today <= end:
+            current = info.pocket_budget
+        elif end < today:
+            cycles.append(ClosedCycle(start, end, info.pocket_budget, info.pocket_spent))
+    result = suggest_budget(cycles, current)
+    return {"suggestion": result.__dict__ if result else None}
+
+
 @router.get("/summary", response_model=MonthlySummary)
 def get_monthly_summary(
     month: Optional[str] = Query(None, description="Format YYYY-MM"),

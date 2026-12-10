@@ -49,8 +49,14 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
   const [saving, setSaving] = useState(false);
   const [picked, setPicked] = useState(editing);
   const [guessed, setGuessed] = useState("");
+  const [autoAmount, setAutoAmount] = useState("");
+  const [accountPicked, setAccountPicked] = useState(Boolean(start));
+  const [guessedAccount, setGuessedAccount] = useState("");
   const sending = useRef(false);
   const asked = useRef(start?.description ?? "");
+  // Read inside the suggestion request so a re-render never cancels it.
+  const latest = useRef({ amount, autoAmount, picked, accountPicked, accounts });
+  latest.current = { amount, autoAmount, picked, accountPicked, accounts };
 
   const options = categories.filter((item) => item.type === kind);
   const account = accounts.find((item) => item.name === accountName);
@@ -64,30 +70,42 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
     if (options.length && !options.some((item) => item.name === category)) setCategory(options[0].name);
   }, [options, category]);
 
-  // Follows the description until the user taps a category chip themself.
+  // Fills what the user usually records for this description, leaving alone anything they set themself.
   useEffect(() => {
     const text = description.trim();
-    if (picked || text.length < 3 || text === asked.current) return;
+    if (editing || text.length < 3 || text === asked.current) return;
     const request = new AbortController();
     const timer = window.setTimeout(() => {
       asked.current = text;
-      authFetch("/api/v1/transactions/suggest-category", {
+      authFetch("/api/v1/transactions/suggest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ description: text, type: kind }),
         signal: request.signal,
       })
         .then((response) => (response.ok ? response.json() : null))
-        .then((data: { category?: string | null } | null) => {
-          if (request.signal.aborted || !data?.category) return;
-          setCategory(data.category);
-          setGuessed(data.category);
-          setPocketChoice(undefined);
+        .then((data: { category?: string | null; amount?: number | null; account?: string | null } | null) => {
+          if (request.signal.aborted || !data) return;
+          const now = latest.current;
+          if (data.category && !now.picked) {
+            setCategory(data.category);
+            setGuessed(data.category);
+            setPocketChoice(undefined);
+          }
+          if (data.amount && (!now.amount || now.amount === now.autoAmount)) {
+            setAmount(groupDigits(data.amount));
+            setAutoAmount(groupDigits(data.amount));
+          }
+          if (data.account && !now.accountPicked && now.accounts.some((item) => item.name === data.account)) {
+            setAccountName(data.account);
+            setGuessedAccount(data.account);
+            setPocketChoice(undefined);
+          }
         })
         .catch(() => undefined);
     }, 350);
     return () => { window.clearTimeout(timer); request.abort(); };
-  }, [description, kind, picked]);
+  }, [description, kind, editing]);
 
   const hint = pocketChoice !== undefined && pocketChoice !== auto
     ? `Dipilih manual. Kategori ${category} biasanya dari ${autoName ?? "kas bebas"}.`
@@ -136,14 +154,16 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
         <div className={styles.stack}>
           <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); setGuessed(""); asked.current = ""; }}
             options={[{ value: "expense", label: "Pengeluaran" }, { value: "income", label: "Pemasukan" }]} />
-          <Field label="Jumlah (Rp)" size="lg" inputMode="numeric" placeholder="0" value={amount}
+          <Field label={autoAmount && amount === autoAmount ? "Jumlah (Rp) · biasanya" : "Jumlah (Rp)"} size="lg" inputMode="numeric" placeholder="0" value={amount}
             onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
           <Field label="Keterangan" placeholder="Contoh: Nasi padang + es teh" value={description}
             onChange={(event) => setDescription(event.target.value)} />
           <ChoiceGroup label="Rekening">
             {accounts.map((item) => (
               <Chip key={item.name} selected={item.name === accountName} lead={<AccountMark name={item.name} type={item.type} />}
-                onClick={() => { setAccountName(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+                onClick={() => { setAccountName(item.name); setAccountPicked(true); setPocketChoice(undefined); }}>
+                {item.name}{!accountPicked && item.name === guessedAccount && item.name === accountName && <span className={styles.tag}>otomatis</span>}
+              </Chip>
             ))}
           </ChoiceGroup>
           {kind === "expense" && pockets.length > 0 && (

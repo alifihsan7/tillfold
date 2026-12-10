@@ -1,5 +1,6 @@
 "use client";
 
+import { slidePressed } from "@/lib/motion";
 import { SkeletonRows } from "@/ui/Skeleton";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
@@ -207,8 +208,8 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
               value={search} onChange={(event) => update(setSearch)(event.target.value)} />
           </label>
           <div className={styles.views} role="group" aria-label="Tampilan">
-            <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><Glyph name="list" size={15} />Daftar</button>
-            <button type="button" aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><Glyph name="calendar" size={15} />Kalender</button>
+            <button type="button" aria-pressed={view === "list"} onClick={(event) => slidePressed(event.currentTarget, () => setView("list"))}><Glyph name="list" size={15} />Daftar</button>
+            <button type="button" aria-pressed={view === "calendar"} onClick={(event) => slidePressed(event.currentTarget, () => setView("calendar"))}><Glyph name="calendar" size={15} />Kalender</button>
           </div>
         </div>
         {view === "list" && (

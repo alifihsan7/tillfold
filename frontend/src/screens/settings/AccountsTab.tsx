@@ -1,5 +1,6 @@
 "use client";
 
+import { slidePressed } from "@/lib/motion";
 import { useEffect, useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import type { AccountItem } from "@/lib/accounts";
@@ -86,8 +87,8 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
           <p>Rekening bank, dompet digital, dan tempat simpan uang tunai.</p>
         </div>
         <div role="group" aria-label="Status rekening" className={styles.segments}>
-          <button type="button" aria-pressed={!showArchived} onClick={() => setShowArchived(false)}>Aktif {active.length}</button>
-          <button type="button" aria-pressed={showArchived} onClick={() => setShowArchived(true)}>Arsip {archived.length}</button>
+          <button type="button" aria-pressed={!showArchived} onClick={(event) => slidePressed(event.currentTarget, () => setShowArchived(false))}>Aktif {active.length}</button>
+          <button type="button" aria-pressed={showArchived} onClick={(event) => slidePressed(event.currentTarget, () => setShowArchived(true))}>Arsip {archived.length}</button>
         </div>
       </div>
 

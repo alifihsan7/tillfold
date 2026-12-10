@@ -1,5 +1,6 @@
 "use client";
 
+import { slidePressed } from "@/lib/motion";
 import { useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { CategoryDeleteDialog, CategoryDialog } from "@/dialogs/CategoryDialogs";
@@ -44,7 +45,7 @@ export function CategoriesTab({ dash, pockets }: { dash: Dashboard; pockets: Poc
         </div>
         <div role="group" aria-label="Jenis kategori" className={styles.segments}>
           {filters.map((option) => (
-            <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={() => setFilter(option.value)}>{option.label}</button>
+            <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={(event) => slidePressed(event.currentTarget, () => setFilter(option.value))}>{option.label}</button>
           ))}
         </div>
       </div>

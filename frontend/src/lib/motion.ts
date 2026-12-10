@@ -15,6 +15,11 @@ export function withTransition(update: () => void): PageTransition | null {
 
 let enterReset: number | undefined;
 
+/** slideActive for switchers that mark the chosen button with aria-pressed. */
+export function slidePressed(target: HTMLElement, update: () => void) {
+  slideActive(target, (el) => el.getAttribute("aria-pressed") === "true", update);
+}
+
 // Moves the active highlight (the target's ::before) from the old item to the new one, and points incoming content the same way.
 export function slideActive(target: HTMLElement, isActive: (el: HTMLElement) => boolean, update: () => void) {
   const siblings = Array.from(target.parentElement?.children ?? []) as HTMLElement[];

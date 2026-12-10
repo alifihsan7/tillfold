@@ -1,5 +1,6 @@
 "use client";
 
+import { slidePressed } from "@/lib/motion";
 import { useMemo, useState } from "react";
 import type { Transaction } from "@/lib/transactions";
 import { cashFlowDays, type CashFlowDay, type CashFlowRange } from "@/lib/dailyCashFlow";
@@ -86,8 +87,8 @@ export function CashFlowPanel({ trend, start, end, today, transactions, show, on
             <i aria-hidden="true" />Pengeluaran
           </button>
           <div role="group" aria-label="Rincian grafik" className={styles.segments}>
-            <button type="button" aria-pressed={grain === "daily"} onClick={() => changeGrain("daily")}>Harian</button>
-            <button type="button" aria-pressed={grain === "weekly"} onClick={() => changeGrain("weekly")}>Mingguan</button>
+            <button type="button" aria-pressed={grain === "daily"} onClick={(event) => slidePressed(event.currentTarget, () => changeGrain("daily"))}>Harian</button>
+            <button type="button" aria-pressed={grain === "weekly"} onClick={(event) => slidePressed(event.currentTarget, () => changeGrain("weekly"))}>Mingguan</button>
           </div>
         </div>
       </div>

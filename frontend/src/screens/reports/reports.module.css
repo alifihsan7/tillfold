@@ -43,11 +43,13 @@
 .seriesToggle[data-series="out"] { --series: #d9663f; }
 .segments { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--color-control); }
 .segments button {
+  position: relative; isolation: isolate;
   height: 38px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent;
   color: var(--color-ink-soft); font-size: 13px; font-weight: 700;
   transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
 }
-.segments button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-ink); }
+.segments button[aria-pressed="true"] { color: var(--color-on-ink); }
+.segments button[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; background: var(--color-ink); }
 
 .flowBody { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: stretch; }
 .flowChart { --gap: 8px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }

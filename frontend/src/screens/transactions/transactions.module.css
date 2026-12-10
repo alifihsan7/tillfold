@@ -49,8 +49,9 @@
 .search svg { position: absolute; left: 14px; color: var(--color-muted); pointer-events: none; }
 .search input { padding-left: 40px; border-radius: var(--radius-pill); width: 100%; }
 .views { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--color-control); }
-.views button { height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; font-size: 13px; font-weight: 700; color: #4a4d44; }
-.views button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-ink); box-shadow: 0 1px 3px rgb(14 15 12 / 0.12); }
+.views button { position: relative; isolation: isolate; height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; font-size: 13px; font-weight: 700; color: #4a4d44; }
+.views button[aria-pressed="true"] { color: var(--color-ink); }
+.views button[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; background: var(--color-surface); box-shadow: 0 1px 3px rgb(14 15 12 / 0.12); }
 .divider { width: 1px; height: 24px; margin: 0 4px; background: var(--color-line); }
 .range { display: flex; flex-wrap: wrap; gap: 10px; }
 .range label { flex: 1 1 180px; }

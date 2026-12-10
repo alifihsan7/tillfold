@@ -6,15 +6,15 @@ import { Glyph } from "@/ui/glyphs";
 import styles from "./limit.module.css";
 
 export interface Limit {
-  perDay: number; remaining: number; budget: number; spent: number; account: string;
+  perDay: number; todaySpent: number; remaining: number; budget: number; spent: number; account: string;
   day: number; days: number; daysLeft: number; over: boolean;
 }
 
 export const limitFrom = (budget?: {
-  pocket_account?: string; pocket_budget: number; pocket_spent: number; pocket_remaining: number; safe_daily: number;
+  pocket_account?: string; pocket_budget: number; pocket_spent: number; pocket_remaining: number; safe_daily: number; today_spent?: number;
   day_of_cycle: number; cycle_days?: number; days_remaining: number; pace_status: string;
 } | null): Limit | null => budget?.pocket_account && budget.pocket_budget != null ? {
-  perDay: budget.safe_daily, remaining: budget.pocket_remaining, budget: budget.pocket_budget, spent: budget.pocket_spent,
+  perDay: budget.safe_daily, todaySpent: budget.today_spent ?? 0, remaining: budget.pocket_remaining, budget: budget.pocket_budget, spent: budget.pocket_spent,
   account: budget.pocket_account, day: budget.day_of_cycle, days: budget.cycle_days ?? budget.day_of_cycle,
   daysLeft: budget.days_remaining, over: budget.pace_status === "warning",
 } : null;
@@ -49,6 +49,11 @@ export function LimitCard({ title, limit, show, wide, onTopUp, onSetup, footer }
           <span role="progressbar" className="sr-only" aria-label={`Sisa anggaran ${limit.account}`}
             aria-valuenow={ratio} aria-valuemin={0} aria-valuemax={100} />
         </div>
+        {limit.daysLeft > 0 && (
+          <p className={styles.todayLeft} data-over={limit.todaySpent > limit.perDay || undefined}>
+            {limit.todaySpent > limit.perDay ? <>Lewat <b>{show(limit.todaySpent - limit.perDay)}</b> hari ini</> : <>Sisa hari ini <b>{show(limit.perDay - limit.todaySpent)}</b></>}
+          </p>
+        )}
         <p className={styles.status} aria-live="polite">
           <span>{limit.over ? "Terlalu boros" : "Masih aman"}</span>
           <span>{limit.daysLeft} hari lagi</span>

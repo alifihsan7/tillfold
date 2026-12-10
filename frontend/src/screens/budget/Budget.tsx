@@ -53,8 +53,8 @@ export function Budget({ dash }: { dash: Dashboard }) {
     budget.cycle_start <= today && today <= budget.cycle_end && budget.days_remaining > 0 && (budget.unbudgeted_cash ?? 0) > 0
     ? {
         account: budget.pocket_account, cycleStart: budget.cycle_start, available: budget.unbudgeted_cash ?? 0,
-        currentDailyLimit: budget.safe_daily, daysRemaining: budget.days_remaining, remainingBudget: budget.pocket_remaining,
-        budgetAfterSpending: budget.pocket_budget - budget.pocket_spent,
+        currentDailyLimit: budget.safe_daily, daysRemaining: budget.days_remaining, remainingBudget: budget.pocket_remaining + (budget.today_spent ?? 0),
+        budgetAfterSpending: budget.pocket_budget - budget.pocket_spent + (budget.today_spent ?? 0),
       }
     : null;
 

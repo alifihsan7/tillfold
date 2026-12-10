@@ -79,6 +79,8 @@ class SafeToSpendInfo(BaseModel):
     pocket_remaining: int
     unbudgeted_cash: int = 0
     safe_daily: int
+    # Spending already made today; the day's limit minus this is what is left for today.
+    today_spent: int = 0
     pace_status: str
     ideal_pace_today: int
     burn_chart: List[CycleBurnDay]

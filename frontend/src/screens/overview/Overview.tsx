@@ -78,8 +78,8 @@ export function Overview({ dash, onAdd, onEdit }: { dash: Dashboard; onAdd: () =
         available: budget.unbudgeted_cash ?? 0,
         currentDailyLimit: budget.safe_daily,
         daysRemaining: budget.days_remaining,
-        remainingBudget: budget.pocket_remaining,
-        budgetAfterSpending: budget.pocket_budget - budget.pocket_spent,
+        remainingBudget: budget.pocket_remaining + (budget.today_spent ?? 0),
+        budgetAfterSpending: budget.pocket_budget - budget.pocket_spent + (budget.today_spent ?? 0),
       }
     : null;
 

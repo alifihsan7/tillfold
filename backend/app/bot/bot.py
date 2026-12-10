@@ -166,7 +166,8 @@ def get_safe_to_spend_snippet(db: Session, user_id: int) -> str:
         pace_icon = "🔴"
         pace_label = "Agak Boros"
 
-    return f"🛡️ *Safe-to-Spend:* {format_rp(metrics.safe_daily)} / hari ({pace_icon} {pace_label} • Sisa {metrics.days_remaining} hari)"
+    today_left = max(0, metrics.safe_daily - metrics.today_spent)
+    return f"🛡️ *Safe-to-Spend:* {format_rp(metrics.safe_daily)} / hari, sisa hari ini {format_rp(today_left)} ({pace_icon} {pace_label} • Sisa {metrics.days_remaining} hari)"
 
 def get_main_keyboard() -> dict:
     url = settings.dashboard_url
@@ -610,6 +611,7 @@ def handle_pacing(chat_id: int, db: Session, user: Optional[User] = None, bot_to
         f"• Terpakai: `{format_rp(pocket_spent)}` / `{format_rp(pocket_budget)}`",
         f"• Sisa Budget Siklus: **{format_rp(pocket_remaining)}** ({days_remaining} hari lagi)",
         f"• Batas Aman Belanja: **{format_rp(safe_daily)} / hari**",
+        f"• Sisa Hari Ini: **{format_rp(max(0, safe_daily - metrics.today_spent))}**",
         "",
         f"🛡️ **Status Disiplin:** {pace_status}",
     ]

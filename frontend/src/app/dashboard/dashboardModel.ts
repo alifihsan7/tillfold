@@ -30,6 +30,7 @@ export interface MonthlySummary {
     pocket_remaining: number;
     unbudgeted_cash?: number;
     safe_daily: number;
+    today_spent?: number;
     pace_status: "ahead" | "on_track" | "warning";
     ideal_pace_today: number;
     projected_spent?: number | null;

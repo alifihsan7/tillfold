@@ -258,8 +258,12 @@ def compute_safe_to_spend_metrics(
     pocket_remaining = min(max(0, pocket_budget - pocket_spent), spendable)
     unbudgeted_cash = max(0, spendable - pocket_remaining)
 
+    # The day's limit is set in the morning: today's spending lowers what is left today, not the limit itself.
+    today_spent = spent_by_date.get(str(today_wib), 0) if days_remaining > 0 and cycle_start <= today_wib <= cycle_end else 0
+    morning_remaining = min(max(0, pocket_budget - (pocket_spent - today_spent)), spendable + today_spent)
+
     if days_remaining > 0:
-        safe_daily = int(pocket_remaining / days_remaining)
+        safe_daily = int(morning_remaining / days_remaining)
     elif pocket_remaining > 0:
         overdue_days = max(1, (today_wib - cycle_end).days)
         grace_divisor = max(1, 3 - overdue_days + 1)
@@ -333,6 +337,7 @@ def compute_safe_to_spend_metrics(
         pocket_remaining=pocket_remaining,
         unbudgeted_cash=unbudgeted_cash,
         safe_daily=safe_daily,
+        today_spent=today_spent,
         pace_status=pace_status,
         ideal_pace_today=ideal_pace_today,
         burn_chart=burn_chart,

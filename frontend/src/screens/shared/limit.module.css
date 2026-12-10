@@ -16,6 +16,9 @@
 .gaugeValue p { margin: 0; }
 .daily { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .perDay { font-size: 13px; color: #1f2a24; }
+.todayLeft { margin: -6px 0 0; text-align: center; font-size: 13px; color: #1f2a24; }
+.todayLeft b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.todayLeft[data-over] { color: var(--limit-text); }
 .status { margin: 0; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
 .status span:first-child { color: var(--limit-text); }
 .inset { margin: 0; display: grid; grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr)); gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--limit-inset); }

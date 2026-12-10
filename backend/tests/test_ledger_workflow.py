@@ -232,7 +232,8 @@ def test_daily_budget_uses_funded_payroll_allocation(ledger):
     safe = result["safe_to_spend"]
     assert result["income"] == 1_000_000
     assert (safe["pocket_budget"], safe["pocket_spent"], safe["pocket_remaining"]) == (500_000, 100_000, 400_000)
-    assert safe["safe_daily"] == 400_000 // 14
+    # The limit is fixed from the morning's budget; today's spending shows as used, not as a lower limit.
+    assert (safe["safe_daily"], safe["today_spent"]) == (500_000 // 14, 100_000)
     assert balances(client)["Cash"] == 400_000
     pockets = client.get(f"/accounts/{allocation['account_id']}/pockets", params={
         "cycle_start": today, "cycle_end": receipt["cycle_end"],

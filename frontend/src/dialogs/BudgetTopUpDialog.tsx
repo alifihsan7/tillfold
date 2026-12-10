@@ -33,6 +33,7 @@ export function BudgetTopUpDialog({ topUp, formatRupiah, onClose, onSaved }: {
   const requestId = useRef<string | null>(null);
   const value = parseAmount(amount);
   const valid = value > 0 && value <= available;
+  // Same basis as the limit card: the budget as it stood this morning, before today's spending.
   const projected = valid
     ? Math.floor(Math.min(remainingBudget + available, Math.max(0, budgetAfterSpending + value)) / daysRemaining)
     : null;

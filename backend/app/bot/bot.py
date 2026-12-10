@@ -32,6 +32,7 @@ from app.bot.transaction_actions import (
 )
 from app.core.config import settings
 from app.core.parser import amount_alternatives, parse_transaction, parse_multi_transactions, parse_amount, split_raw_into_items
+from app.services.category_guess import guess_category
 from app.core.transfer import find_paired_transfer
 from app.db.session import SessionLocal, Base, engine
 from app.models.receipt_radar import ReceiptRadarDraft
@@ -1694,7 +1695,10 @@ def category_from_text(
         name for name, phrase in names
         if phrase and re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text)
     ]
-    return matches[0] if len(matches) == 1 else None
+    if len(matches) == 1:
+        return matches[0]
+    guess = guess_category(db, user_id, kind, description, category_names)
+    return guess[0] if guess else None
 
 
 def prepare_bot_items(items, db: Session, user_id: int, text_items=False):

@@ -20,6 +20,7 @@ from app.api.deps import get_current_user
 from app.schemas.transaction import (
     MonthlySummary,
     CategorySummary,
+    AccountCategorySpend,
     AccountBalance,
     DailyTrendItem,
     CycleBurnDay,
@@ -478,6 +479,21 @@ def get_monthly_summary(
         ~is_opening_balance(),
     ).group_by(Transaction.category, Transaction.type).order_by(func.sum(Transaction.amount).desc()).all()
 
+    # Lets the report narrow category spending to one account without another request.
+    expense_by_account = [
+        AccountCategorySpend(account=row.account, category=row.category, total=int(row.total), count=row.count)
+        for row in db.query(
+            Transaction.account, Transaction.category,
+            func.sum(Transaction.amount).label("total"), func.count(Transaction.id).label("count"),
+        ).filter(
+            Transaction.user_id == current_user.id,
+            Transaction.date >= start_date,
+            Transaction.date < query_end_date,
+            Transaction.type == "expense",
+            ~is_opening_balance(),
+        ).group_by(Transaction.account, Transaction.category).all()
+    ]
+
     categories = []
     income_categories = []
     for c in cat_rows:
@@ -581,6 +597,7 @@ def get_monthly_summary(
         savings_rate=savings_rate,
         categories=categories,
         income_categories=income_categories,
+        expense_by_account=expense_by_account,
         accounts=accounts,
         total_balance=total_balance,
         daily_trend=daily_trend,

@@ -198,3 +198,12 @@ def test_analytics_summary_cycle_endpoint_200(client):
     data = response.json()
     assert "safe_to_spend" in data
     assert data["safe_to_spend"] is not None
+
+
+def test_expense_by_account_splits_category_spending_per_account(client):
+    response = client.get("/analytics/summary", params={
+        "period_type": "custom", "start": "2026-11-01", "end": "2026-11-30",
+    })
+    assert response.status_code == 200
+    rows = sorted((row["account"], row["category"], row["total"]) for row in response.json()["expense_by_account"])
+    assert rows == [("Akun uji", "Lainnya", 50), ("Akun uji", "Makan", 150)]

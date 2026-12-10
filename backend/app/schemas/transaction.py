@@ -42,6 +42,13 @@ class CategorySummary(BaseModel):
     count: int
     percentage: float
 
+class AccountCategorySpend(BaseModel):
+    account: str
+    category: str
+    total: int
+    count: int
+
+
 class AccountBalance(BaseModel):
     account: str
     balance: int
@@ -109,6 +116,7 @@ class MonthlySummary(BaseModel):
     savings_rate: float
     categories: List[CategorySummary]
     income_categories: List[CategorySummary] = Field(default_factory=list)
+    expense_by_account: List[AccountCategorySpend] = Field(default_factory=list)
     accounts: List[AccountBalance]
     total_balance: int
     daily_trend: List[DailyTrendItem]

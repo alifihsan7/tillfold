@@ -128,3 +128,26 @@ def test_search_requires_authentication(finder):
     client, db, current, users, app = finder
     del app.dependency_overrides[get_current_user]
     assert client.get("/search", params={"q": "Needle"}).status_code == 401
+
+
+def test_typos_still_find_records_after_exact_matches(finder):
+    client, db, *_ = finder
+    for description, day in (("Indomaret susu", 2), ("Warmindo Fajar", 3), ("Belanja indomart", 4)):
+        db.add(Transaction(user_id=1, type="expense", account="Needle Bank", amount=20000, category="Food",
+                           description=description, date=date(2026, 11, day)))
+    db.commit()
+    titles = lambda q: [item["title"] for item in groups(client.get("/search", params={"q": q})).get("transaction", {"items": []})["items"]]
+    assert titles("indomart") == ["Belanja indomart", "Indomaret susu"]
+    assert titles("warmindo fajr") == ["Warmindo Fajar"]
+    assert titles("nedle expens") == ["Needle expense"]
+
+
+def test_short_words_and_other_users_stay_exact(finder):
+    client, db, *_ = finder
+    db.add(Transaction(user_id=1, type="expense", account="Needle Bank", amount=9000, category="Food",
+                       description="Topi", date=date(2026, 11, 5)))
+    db.add(Transaction(user_id=2, type="expense", account="Needle Bank", amount=9000, category="Food",
+                       description="Indomaret", date=date(2026, 11, 5)))
+    db.commit()
+    assert "transaction" not in groups(client.get("/search", params={"q": "kopi"}))
+    assert "transaction" not in groups(client.get("/search", params={"q": "indomart"}))

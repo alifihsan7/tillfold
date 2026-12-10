@@ -19,7 +19,8 @@ function daysBetween(start: string, end: string): number {
 }
 
 export function Reports({ dash }: { dash: Dashboard }) {
-  const { summary, categories, transactions, selectedPeriod, setSelectedPeriod, setReportFilter, navigateView, showToast, loading, formatRupiah } = dash;
+  const { summary, categories, customAccounts, transactions, selectedPeriod, setSelectedPeriod, setReportFilter, navigateView, showToast, loading, formatRupiah } = dash;
+  const typeOf = (name: string) => customAccounts.find((account) => account.name.toLowerCase() === name.toLowerCase())?.type;
   const start = summary.start_date ?? "";
   const end = summary.end_date ?? "";
   const today = todayWib();
@@ -59,8 +60,9 @@ export function Reports({ dash }: { dash: Dashboard }) {
           transactions={transactions} show={formatRupiah} onOpen={openTransactions} onNotice={showToast} />
       )}
 
-      <CategoryPanel shares={summary.categories} categories={categories} total={summary.expense} show={formatRupiah}
-        onOpen={(category) => openTransactions({ start, end, category, type: "expense" })} />
+      <CategoryPanel shares={summary.categories} byAccount={summary.expense_by_account ?? []} categories={categories}
+        total={summary.expense} typeOf={typeOf} show={formatRupiah}
+        onOpen={(category, account) => openTransactions({ start, end, category, account, type: "expense" })} />
 
       <PacePanel key={`${start}-${end}`} budget={summary.safe_to_spend} isCycle={selectedPeriod.type === "cycle"} today={today}
         show={formatRupiah} onPickCycle={pickCurrentCycle} />

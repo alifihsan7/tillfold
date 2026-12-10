@@ -14,6 +14,7 @@ export interface MonthlySummary {
   accounts: { account: string; balance: number; expense?: number }[];
   categories: { category: string; total: number; count: number; percentage: number }[];
   income_categories?: { category: string; total: number; count: number; percentage: number }[];
+  expense_by_account?: { account: string; category: string; total: number; count: number }[];
   daily_trend?: { date: string; income: number; expense: number }[];
   salary_distribution?: { account: string; amount: number; pending: number }[];
   safe_to_spend?: {

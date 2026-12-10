@@ -57,7 +57,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
     ? { start: summary.start_date, end: summary.end_date, label: summary.period_label || "Siklus aktif" } : undefined;
   const [view, setView] = useState<"list" | "calendar">("list");
   const [search, setSearch] = useState("");
-  const [account, setAccount] = useState("all");
+  const [account, setAccount] = useState(reportFilter?.account ?? "all");
   const [kind, setKind] = useState<Kind>((reportFilter?.type as Kind) ?? "all");
   const [category, setCategory] = useState(reportFilter?.category ?? "all");
   const [chosenRange, setRange] = useState<Range | null>(reportFilter ? "custom" : null);

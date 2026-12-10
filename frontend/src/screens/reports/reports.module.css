@@ -211,3 +211,5 @@
   .panel, .inBar, .outBar, .donut, .categoryList li, .track span, .spentArea, .spentLine { animation: none; }
   .marker, .inBar, .outBar { transition: none; }
 }
+
+.accountFilter { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,10 +1,10 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { MonthlySummary } from "@/app/dashboard/dashboardModel";
 import type { CategoryItem } from "@/lib/categories";
 import { formatPercent } from "@/lib/format";
-import { CategoryTile } from "@/ui";
+import { AccountMark, CategoryTile, Chip } from "@/ui";
 import styles from "./reports.module.css";
 
 type Share = MonthlySummary["categories"][number];
@@ -28,10 +28,24 @@ function donutFill(rows: Share[], total: number): string {
   return `conic-gradient(${stops.join(", ")})`;
 }
 
-export function CategoryPanel({ shares, categories, total, show, onOpen }: {
-  shares: Share[]; categories: CategoryItem[]; total: number; show: (value: number) => string; onOpen: (category: string) => void;
+type AccountSpend = NonNullable<MonthlySummary["expense_by_account"]>[number];
+
+export function CategoryPanel({ shares, byAccount, categories, total: allTotal, typeOf, show, onOpen }: {
+  shares: Share[]; byAccount: AccountSpend[]; categories: CategoryItem[]; total: number;
+  typeOf: (account: string) => string | undefined; show: (value: number) => string;
+  onOpen: (category: string, account?: string) => void;
 }) {
-  const rows = [...shares].filter((row) => row.total > 0).sort((a, b) => b.total - a.total);
+  const [picked, setPicked] = useState<string>();
+  const spentBy = new Map<string, number>();
+  byAccount.forEach((row) => spentBy.set(row.account, (spentBy.get(row.account) ?? 0) + row.total));
+  const accounts = Array.from(spentBy).filter(([, spent]) => spent > 0).sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  // A period without spending in the picked account falls back to all accounts.
+  const account = picked && accounts.includes(picked) ? picked : undefined;
+  const source: Share[] = account
+    ? byAccount.filter((row) => row.account === account).map((row) => ({ category: row.category, total: row.total, count: row.count, percentage: 0 }))
+    : shares;
+  const total = account ? spentBy.get(account) ?? 0 : allTotal;
+  const rows = [...source].filter((row) => row.total > 0).sort((a, b) => b.total - a.total);
   const top = rows.slice(0, leadCount).reduce((sum, row) => sum + row.total, 0);
   const shareOf = (value: number) => formatPercent(total > 0 ? Math.round(value / total * 1000) / 10 : 0);
   const largest = rows[0]?.total || 1;
@@ -41,10 +55,20 @@ export function CategoryPanel({ shares, categories, total, show, onOpen }: {
       <div className={styles.panelHead}>
         <div>
           <h2 id="category-title">Pengeluaran per kategori</h2>
-          <p>Semua kategori, diurutkan dari yang paling besar.</p>
+          <p>{account ? `Dari ${account}, diurutkan dari yang paling besar.` : "Semua kategori, diurutkan dari yang paling besar."}</p>
         </div>
         <span className={styles.count}>{rows.length} kategori</span>
       </div>
+
+      {accounts.length > 1 && (
+        <div className={styles.accountFilter} role="group" aria-label="Filter rekening">
+          <Chip selected={!account} onClick={() => setPicked(undefined)}>Semua rekening</Chip>
+          {accounts.map((name) => (
+            <Chip key={name} selected={account === name} lead={<AccountMark name={name} type={typeOf(name)} size={22} />}
+              onClick={() => setPicked(name)}>{name}</Chip>
+          ))}
+        </div>
+      )}
 
       {rows.length === 0 ? <p className={styles.muted}>Belum ada pengeluaran di periode ini.</p> : (
         <div className={styles.categoryBody}>
@@ -55,12 +79,12 @@ export function CategoryPanel({ shares, categories, total, show, onOpen }: {
             </div>
             <p>{rows.length >= leadCount
               ? `${leadCount} kategori teratas memakai ${Math.round(top / Math.max(1, total) * 100)}% pengeluaran. Paling besar ${rows[0].category}.`
-              : "Pengeluaran periode ini per kategori."}</p>
+              : `Pengeluaran ${account ?? "periode ini"} per kategori.`}</p>
           </div>
           <ol className={styles.categoryList} style={{ "--rows": Math.ceil(rows.length / 2) } as CSSProperties}>
             {rows.map((row, rank) => (
               <li key={row.category}>
-                <button type="button" onClick={() => onOpen(row.category)}
+                <button type="button" onClick={() => onOpen(row.category, account)}
                   aria-label={`${row.category}, ${show(row.total)}, ${shareOf(row.total)} dari pengeluaran. Buka di Transaksi.`}>
                   <span className={styles.rank} aria-hidden="true">{String(rank + 1).padStart(2, "0")}</span>
                   <CategoryTile name={row.category} categories={categories} size={32} />

@@ -22,4 +22,4 @@ export function cashFlowDays(items: CashFlowDay[], start: string, end: string): 
   });
 }
 
-export interface CashFlowRange { start: string; end: string; category?: string; type: "expense" | "income" | "cash_flow"; }
+export interface CashFlowRange { start: string; end: string; category?: string; account?: string; type: "expense" | "income" | "cash_flow"; }

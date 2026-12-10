@@ -1,7 +1,7 @@
 "use client";
 
 import { Bone } from "@/ui/Skeleton";
-import type { CSSProperties } from "react";
+import type { CSSProperties, SyntheticEvent } from "react";
 import type { PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import { formatShortDate } from "@/lib/format";
@@ -25,6 +25,9 @@ function statusOf(bill: SubscriptionItem, today: string) {
   if (days === 0) return { days, rank: 0, tone: "soon", label: "Jatuh tempo hari ini", late: false };
   return { days, rank: days, tone: days <= 3 ? "soon" : "upcoming", label: `${days} hari lagi`, late: false };
 }
+
+// Logos fade in once decoded instead of popping onto the brand colour.
+const shown = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.loaded = "true"; };
 
 export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEdit, onToggle, onDelete, onPay, suggestions, onAccept, onDismiss }: {
   data: SubscriptionsData; categories: CategoryItem[]; pockets: PocketItem[]; formatRupiah: (value: number) => string;
@@ -135,7 +138,7 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
               <article key={bill.id} className={styles.card} data-paused={!bill.is_active} aria-label={bill.name}>
                 {service && (
                   <div className={styles.billBrand} style={serviceVars(service) as CSSProperties} aria-hidden="true">
-                    {service.logo ? <img src={service.logo} alt="" /> : <><img src={service.mark} alt="" data-mark /><b>{bill.name}</b></>}
+                    {service.logo ? <img src={service.logo} alt="" onLoad={shown} /> : <><img src={service.mark} alt="" data-mark onLoad={shown} /><b>{bill.name}</b></>}
                   </div>
                 )}
                 <div className={styles.billHead}>

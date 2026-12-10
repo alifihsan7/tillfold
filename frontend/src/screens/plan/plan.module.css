@@ -110,6 +110,8 @@ small.sub { margin-top: 2px; font-size: 13px; }
 }
 .billBrand img { height: 30px; width: auto; max-width: 170px; display: block; filter: var(--service-logo-filter); }
 .billBrand img[data-mark] { height: 30px; max-width: 30px; object-fit: contain; }
+.billBrand img { opacity: 0; transition: opacity var(--duration-base) var(--ease-out); }
+.billBrand img[data-loaded="true"] { opacity: 1; }
 .billBrand b { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card[data-paused="true"] .billBrand { filter: grayscale(0.7); }
 .billHead { display: flex; align-items: flex-start; gap: 10px; }

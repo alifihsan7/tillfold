@@ -8,6 +8,7 @@ import { summarizePocketCash } from "@/lib/pocketCashSummary";
 import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Field, Toggle } from "@/ui";
 import { errorText, groupDigits, parseAmount } from "./amount";
+import type { TransactionDraft } from "@/shell/SearchBox";
 import styles from "./dialogs.module.css";
 
 type Kind = "expense" | "income";
@@ -27,8 +28,9 @@ function usePockets(account: DialogAccount | undefined, enabled: boolean) {
   return pockets;
 }
 
-export function TransactionDialog({ transaction, accounts, categories, defaultAccount, onClose, onSaved }: {
+export function TransactionDialog({ transaction, draft, accounts, categories, defaultAccount, onClose, onSaved }: {
   transaction?: Transaction | null;
+  draft?: TransactionDraft | null;
   accounts: DialogAccount[];
   categories: CategoryItem[];
   defaultAccount?: string;
@@ -36,11 +38,12 @@ export function TransactionDialog({ transaction, accounts, categories, defaultAc
   onSaved: (message: string) => void;
 }) {
   const editing = Boolean(transaction);
-  const [kind, setKind] = useState<Kind>(transaction?.type === "income" ? "income" : "expense");
-  const [amount, setAmount] = useState(transaction ? groupDigits(transaction.amount) : "");
-  const [description, setDescription] = useState(transaction?.description ?? "");
-  const [category, setCategory] = useState(transaction?.category ?? "");
-  const [accountName, setAccountName] = useState(transaction?.account ?? defaultAccount ?? accounts[0]?.name ?? "");
+  const start = transaction ?? draft;
+  const [kind, setKind] = useState<Kind>(start?.type === "income" ? "income" : "expense");
+  const [amount, setAmount] = useState(start ? groupDigits(start.amount) : "");
+  const [description, setDescription] = useState(start?.description ?? "");
+  const [category, setCategory] = useState(start?.category ?? "");
+  const [accountName, setAccountName] = useState(start?.account ?? defaultAccount ?? accounts[0]?.name ?? "");
   const [pocketChoice, setPocketChoice] = useState<number | null | undefined>(transaction?.pocket_id ?? undefined);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);

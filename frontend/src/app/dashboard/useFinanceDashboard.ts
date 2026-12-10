@@ -11,7 +11,7 @@ import { GoalItem } from "@/lib/goals";
 import type { CategoryItem } from "@/lib/categories";
 import type { AccountItem } from "@/lib/accounts";
 import type { PeriodOption } from "@/lib/period";
-import type { SearchResult } from "@/shell/SearchBox";
+import type { SearchResult, TransactionDraft } from "@/shell/SearchBox";
 import {
   authFetch,
   SESSION_EXPIRED_EVENT,
@@ -125,6 +125,7 @@ export function useFinanceDashboard() {
   const [txToDelete, setTxToDelete] = useState<Transaction | null>(null);
   const [deleteTxError, setDeleteTxError] = useState("");
   const [txToEdit, setTxToEdit] = useState<Transaction | null>(null);
+  const [txDraft, setTxDraft] = useState<TransactionDraft | null>(null);
   const [goals, setGoals] = useState<GoalItem[]>([]);
   const [isAddGoalModalOpen, setIsAddGoalModalOpen] = useState(false);
   const [goalToEdit, setGoalToEdit] = useState<GoalItem | null>(null);
@@ -761,6 +762,8 @@ export function useFinanceDashboard() {
     endSession,
     fetchData,
     chooseSearchResult,
+    txDraft,
+    setTxDraft,
     formatRupiah,
     overviewAccount,
     handleConfirmDeleteSubscription,

@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Transaction } from "@/lib/transactions";
 import type { AccountItem } from "@/lib/accounts";
 import { authFetch } from "@/lib/api";
+import { todayWib } from "@/lib/transactionCalendar";
+import { errorText } from "@/dialogs/amount";
 import { formatSignedRupiah } from "@/lib/format";
 import type { GoalItem } from "@/lib/goals";
 import type { SubscriptionItem } from "@/lib/subscriptions";
@@ -17,13 +19,17 @@ export type SearchResult = { id: number; title: string; subtitle: string; amount
   { kind: "bill"; data: SubscriptionItem } | { kind: "goal"; data: GoalItem }
 );
 
+export interface TransactionDraft { type: "income" | "expense"; amount: number; account: string; category: string; description: string }
+
 interface SearchGroup { kind: string; label: string; has_more: boolean; items: SearchResult[] }
 
 const incomingTypes = ["income", "transfer_in", "adjustment_in"];
 
-export function SearchBox({ formatRupiah, onChoose }: {
+export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
   formatRupiah: (value: number) => string;
   onChoose: (result: SearchResult) => void;
+  onRecorded: (message: string) => void;
+  onEdit: (draft: TransactionDraft) => void;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -32,6 +38,9 @@ export function SearchBox({ formatRupiah, onChoose }: {
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [active, setActive] = useState(-1);
+  const [drafts, setDrafts] = useState<TransactionDraft[]>([]);
+  const [draftNote, setDraftNote] = useState("");
+  const [saving, setSaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const ref = useDismiss(open, () => setOpen(false));
   const listId = useId();
@@ -41,11 +50,24 @@ export function SearchBox({ formatRupiah, onChoose }: {
     setGroups([]);
     setError("");
     setActive(-1);
+    setDrafts([]);
+    setDraftNote("");
     if (term.length < 2) { setLoading(false); return; }
     const request = new AbortController();
     setLoading(true);
     // Waits for a pause in typing so each keystroke doesn't fire a request.
     const timer = window.setTimeout(async () => {
+      // A line with a number may be a new transaction, read the same way the Telegram bot reads it.
+      if (/\d/.test(term)) {
+        authFetch("/api/v1/transactions/parse", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: term }), signal: request.signal,
+        }).then((response) => response.ok ? response.json() : null).then((data) => {
+          if (request.signal.aborted || !data) return;
+          setDrafts(data.items ?? []);
+          setDraftNote(data.error ?? "");
+          if (data.items?.length) setActive(0);
+        }).catch(() => undefined);
+      }
       try {
         const response = await authFetch(`/api/v1/search?q=${encodeURIComponent(term)}`, { signal: request.signal, cache: "no-store" });
         if (!response.ok) throw new Error(response.status === 401 ? "Sesi berakhir. Masuk lagi untuk mencari." : "Pencarian gagal dimuat.");
@@ -72,18 +94,61 @@ export function SearchBox({ formatRupiah, onChoose }: {
   }, []);
 
   const results = groups.flatMap((group) => group.items);
+  const record = drafts.length > 0;
+  const optionCount = results.length + (record ? 1 : 0);
   const amountOf = (result: SearchResult) => result.kind === "transaction"
     ? formatSignedRupiah(result.amount, incomingTypes.includes(result.data.type), formatRupiah)
     : result.kind === "goal" ? `Target ${formatRupiah(result.amount)}` : formatRupiah(result.amount);
   const status = loading ? "Mencari…" : error ? "" : term.length < 2 ? "Ketik minimal 2 karakter. Semua periode ikut dicari."
-    : results.length === 0 ? "Tidak ada hasil. Coba kata lain." : `${results.length} hasil`;
+    : results.length === 0 ? (record ? "" : "Tidak ada hasil. Coba kata lain.") : `${results.length} hasil`;
+  const draftAmount = (draft: TransactionDraft) => formatSignedRupiah(draft.amount, draft.type === "income", formatRupiah);
+  const draftTotal = drafts.reduce((sum, draft) => sum + (draft.type === "income" ? draft.amount : -draft.amount), 0);
   const shown = open && term.length > 0;
 
-  const choose = (result: SearchResult) => {
+  const reset = () => {
     setOpen(false);
     setQuery("");
     input.current?.blur();
+  };
+
+  const choose = (result: SearchResult) => {
+    reset();
     onChoose(result);
+  };
+
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    setDraftNote("");
+    let saved = 0;
+    try {
+      for (const draft of drafts) {
+        const response = await authFetch("/api/v1/transactions", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...draft, date: todayWib() }),
+        });
+        if (!response.ok) throw new Error(await errorText(response, "Transaksi belum tersimpan. Coba lagi."));
+        saved += 1;
+      }
+      reset();
+      onRecorded(drafts.length === 1 ? `Tercatat: ${drafts[0].description}.` : `${drafts.length} transaksi tercatat.`);
+    } catch (failure) {
+      const reason = failure instanceof Error ? failure.message : "Transaksi belum tersimpan. Coba lagi.";
+      setDraftNote(saved ? `${saved} tersimpan, sisanya gagal. ${reason}` : reason);
+      if (saved) { setDrafts(drafts.slice(saved)); onRecorded(`${saved} transaksi tercatat.`); }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const edit = (draft: TransactionDraft) => {
+    reset();
+    onEdit(draft);
+  };
+
+  const pick = (position: number) => {
+    if (record && position === 0) void save();
+    else choose(results[position - (record ? 1 : 0)]);
   };
 
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -91,19 +156,19 @@ export function SearchBox({ formatRupiah, onChoose }: {
       if (query) setQuery(""); else input.current?.blur();
       return;
     }
-    if (!results.length) return;
+    if (!optionCount) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       setOpen(true);
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((index) => (index + step + results.length) % results.length);
+      setActive((index) => (index + step + optionCount) % optionCount);
     } else if (event.key === "Enter" && active >= 0) {
       event.preventDefault();
-      choose(results[active]);
+      pick(active);
     }
   };
 
-  let index = -1;
+  let index = record ? 0 : -1;
   return (
     <div ref={ref} className={styles.box} data-open={shown || undefined}>
       <label className={styles.field}>
@@ -130,6 +195,30 @@ export function SearchBox({ formatRupiah, onChoose }: {
             </div>
           )}
           <div id={listId} role="listbox" aria-label="Hasil pencarian">
+            {(record || draftNote) && (
+              <div role="group" aria-label="Catat transaksi" className={styles.group}>
+                <span className={styles.label}>Catat transaksi</span>
+                {record && (
+                  <div id={`${listId}-0`} role="option" aria-selected={active === 0} className={styles.result} data-record
+                    onMouseDown={(event) => event.preventDefault()} onClick={() => void save()} onMouseEnter={() => setActive(0)}>
+                    <span>
+                      <strong>{saving ? "Menyimpan…" : drafts.length === 1 ? drafts[0].description : `${drafts.length} transaksi`}</strong>
+                      <small>{drafts.length === 1 ? `${drafts[0].category} · ${drafts[0].account}`
+                        : drafts.map((draft) => `${draft.description} ${draftAmount(draft)}`).join(" · ")}</small>
+                    </span>
+                    <b>{drafts.length === 1 ? draftAmount(drafts[0]) : formatSignedRupiah(Math.abs(draftTotal), draftTotal > 0, formatRupiah)}</b>
+                    {drafts.length === 1 && (
+                      <button type="button" className={styles.edit} aria-label="Ubah dulu sebelum disimpan"
+                        onClick={(event) => { event.stopPropagation(); edit(drafts[0]); }}>
+                        <Glyph name="pencil" size={15} weight={2.2} />
+                      </button>
+                    )}
+                  </div>
+                )}
+                {record && <p className={styles.status}>Enter untuk simpan, ikon pensil untuk cek dulu.</p>}
+                {draftNote && <p className={styles.note}>{draftNote}</p>}
+              </div>
+            )}
             {!loading && !error && groups.map((group) => (
               <div key={group.kind} role="group" aria-label={group.label} className={styles.group}>
                 <span className={styles.label}>{group.label}</span>

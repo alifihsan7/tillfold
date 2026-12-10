@@ -41,12 +41,12 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
   const dash = useFinanceDashboard();
   const {
     activeNav, mainContentRef, loading, dataReady, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
-    selectedPeriod, setSelectedPeriod, chooseSearchResult, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
+    selectedPeriod, setSelectedPeriod, chooseSearchResult, txDraft, setTxDraft, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
     customAccounts, activeAccounts, categories, overviewAccount, fetchData, showToast, toastMessage, overviewError,
     planSubTab, setIsAddGoalModalOpen, setIsSubModalOpen, txToDelete, setTxToDelete, deleteTxError, setDeleteTxError,
     deleteLoading, handleConfirmDeleteTransaction, formatRupiah,
   } = dash;
-  const closeTransaction = () => { setIsModalOpen(false); setTxToEdit(null); };
+  const closeTransaction = () => { setIsModalOpen(false); setTxToEdit(null); setTxDraft(null); };
   const planAdd = activeNav === "Rencana" && (planSubTab === "target"
     ? { label: "Tambah target", open: () => setIsAddGoalModalOpen(true) }
     : { label: "Tambah tagihan", open: () => setIsSubModalOpen(true) });
@@ -74,7 +74,10 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           initial={currentUser?.full_name.charAt(0).toUpperCase()}
           accountLabel={currentUser ? `Akun ${currentUser.full_name}` : "Masuk"}
           actions={accountActions(dash)}
-          search={currentUser ? { formatRupiah, onChoose: chooseSearchResult } : undefined}
+          search={currentUser ? {
+            formatRupiah, onChoose: chooseSearchResult, onEdit: setTxDraft,
+            onRecorded: (message) => { showToast(message); fetchData(); },
+          } : undefined}
           onSignIn={() => setIsAuthModalOpen(true)}
         />
 
@@ -98,10 +101,11 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
         </div>
       </main>
 
-      {(isModalOpen || txToEdit) && (
+      {(isModalOpen || txToEdit || txDraft) && (
         <TransactionDialog
-          key={txToEdit?.id ?? "new"}
+          key={txToEdit?.id ?? (txDraft ? `draft-${txDraft.description}-${txDraft.amount}` : "new")}
           transaction={txToEdit}
+          draft={txDraft}
           accounts={editAccounts}
           categories={categories}
           defaultAccount={overviewAccount?.name}

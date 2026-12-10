@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useDismiss } from "@/ui/useDismiss";
 import type { PeriodOption } from "@/lib/period";
 import { authFetch } from "@/lib/api";
 import { Button, Field, Menu, MenuLink, MenuOption, RoundButton, Toggle } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
-import { SearchBox, type SearchResult } from "./SearchBox";
+import { SearchBox } from "./SearchBox";
 import styles from "./shell.module.css";
 
 export interface AccountAction { label: string; hint?: string; href?: string; disabled?: boolean; onSelect?: () => void }
@@ -111,7 +111,7 @@ export function TopBar({ title, period, action, initial, accountLabel, actions, 
   initial?: string;
   accountLabel: string;
   actions: AccountAction[];
-  search?: { formatRupiah: (value: number) => string; onChoose: (result: SearchResult) => void };
+  search?: ComponentProps<typeof SearchBox>;
   onSignIn: () => void;
 }) {
   const [open, setOpen] = useState(false);

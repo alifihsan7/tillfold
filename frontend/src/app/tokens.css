@@ -53,8 +53,14 @@
 }
 
 @keyframes appear {
-  from { opacity: 0; }
+  from { opacity: 0; transform: translateX(var(--enter-x, 0px)); }
 }
+
+/* The active highlight lives in ::before; slideActive() sets where it starts. */
+@keyframes highlight-slide {
+  from { transform: translate(var(--from-x), var(--from-y)); width: var(--from-w); height: var(--from-h); }
+}
+[data-slide]::before { animation: highlight-slide 380ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 @keyframes grow-x {
   from { transform: scaleX(0); }

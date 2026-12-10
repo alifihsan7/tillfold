@@ -4,7 +4,7 @@ import {
   useEffect, useId, useLayoutEffect, useRef, useState,
   type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
-import { withTransition } from "@/lib/motion";
+import { slideActive, withTransition } from "@/lib/motion";
 import type { CategoryItem } from "@/lib/categories";
 import { categoryTone } from "@/lib/categoryTone";
 import { faceVars, findInstitution, initials } from "@/lib/institutions";
@@ -148,8 +148,8 @@ export function Chip({ selected, lead, solid, children, onClick, ...props }:
   ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; lead?: ReactNode; solid?: boolean }) {
   return (
     <button type="button" className={styles.chip} aria-pressed={selected} data-plain={!lead} data-solid={solid} {...props}
-      onClick={onClick}>
-      {lead}{children}
+      onClick={onClick && ((event) => slideActive(event.currentTarget, (el) => el.getAttribute("aria-pressed") === "true", () => onClick(event)))}>
+      <span className={styles.chipBody}>{lead}{children}</span>
     </button>
   );
 }

@@ -12,3 +12,35 @@ export function withTransition(update: () => void): PageTransition | null {
   }
   return doc.startViewTransition(() => flushSync(update));
 }
+
+let enterReset: number | undefined;
+
+// Moves the active highlight (the target's ::before) from the old item to the new one, and points incoming content the same way.
+export function slideActive(target: HTMLElement, isActive: (el: HTMLElement) => boolean, update: () => void) {
+  const siblings = Array.from(target.parentElement?.children ?? []) as HTMLElement[];
+  const active = siblings.filter(isActive);
+  if (isActive(target) || active.length !== 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return;
+  }
+  const from = active[0].getBoundingClientRect();
+  flushSync(update);
+  if (!isActive(target)) return;
+  const to = target.getBoundingClientRect();
+  const dx = from.left - to.left;
+  const dy = from.top - to.top;
+  target.style.setProperty("--from-x", `${dx}px`);
+  target.style.setProperty("--from-y", `${dy}px`);
+  target.style.setProperty("--from-w", `${from.width}px`);
+  target.style.setProperty("--from-h", `${from.height}px`);
+  target.removeAttribute("data-slide");
+  void target.offsetWidth;
+  target.setAttribute("data-slide", "");
+  target.addEventListener("animationend", () => target.removeAttribute("data-slide"), { once: true });
+
+  const direction = Math.sign(-dx || -dy);
+  const root = document.documentElement;
+  root.style.setProperty("--enter-x", `${direction * 18}px`);
+  window.clearTimeout(enterReset);
+  enterReset = window.setTimeout(() => root.style.removeProperty("--enter-x"), 700);
+}

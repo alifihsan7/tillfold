@@ -121,10 +121,16 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
   color: var(--color-ink);
   font-size: 13px;
   font-weight: 600;
-  transition: background var(--duration-base) ease, border-color var(--duration-base) ease, color var(--duration-base) ease;
+  position: relative;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-base) ease;
 }
+.chipBody { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: inherit; }
 .chip[data-plain="true"] { padding: 4px 14px; }
-.chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-surface); }
+/* The selected look is a layer under the label so it can slide between chips. */
+.chip[aria-pressed="true"]::before {
+  content: ""; position: absolute; top: -1.5px; left: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px);
+  box-sizing: border-box; border: 1.5px solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-surface);
+}
 .chip:disabled, .chip[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 
 .toggle {
@@ -265,8 +271,9 @@ textarea.field { height: auto; min-height: 80px; padding: 10px 12px; resize: ver
   .overlay, .dialog, .toast, .menu { animation: none; }
 }
 
-.chip[data-solid="true"][aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); }
-.chip[data-solid="true"]:not([aria-pressed="true"]) { border-color: #d4d5cc; background: var(--color-surface); }
+.chip[data-solid="true"] { border-color: #d4d5cc; background: var(--color-surface); }
+.chip[data-solid="true"][aria-pressed="true"] { color: var(--color-on-ink); }
+.chip[data-solid="true"][aria-pressed="true"]::before { background: var(--color-ink); }
 
 .dropdown { position: relative; }
 .dropdownButton {

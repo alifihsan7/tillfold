@@ -108,11 +108,27 @@ export function GoalBoard({ goals, formatRupiah, onAdd, onEdit, onDelete }: {
                   {done && <p className={styles.noteDone}><Glyph name="check" size={15} weight={2.6} />Target tercapai.</p>}
                   {!done && goal.estimated_cycles != null && (
                     <p className={styles.estimate}>
-                      <span><Glyph name="calendar" size={13} weight={2.2} />~{goal.estimated_cycles} siklus lagi{goal.estimated_months != null ? ` (~${goal.estimated_months.toLocaleString("id-ID", { maximumFractionDigits: 1 })} bln)` : ""}</span>
+                      <span><Glyph name="calendar" size={13} weight={2.2} />Rencana: ~{goal.estimated_cycles} siklus lagi{goal.estimated_months != null ? ` (~${goal.estimated_months.toLocaleString("id-ID", { maximumFractionDigits: 1 })} bln)` : ""}</span>
                       {goal.estimated_finish_date && <b>Est. {formatShortDate(goal.estimated_finish_date)}</b>}
                     </p>
                   )}
                   {!done && goal.estimated_cycles == null && <p className={styles.sub}>Sisihkan dana rutin supaya perkiraan selesainya muncul.</p>}
+                  {!done && goal.pace_per_month != null && goal.pace_days != null && (() => {
+                    const span = `${Math.max(1, Math.round(goal.pace_days / 30.4))} bln terakhir`;
+                    if (goal.pace_per_month > 0) return (
+                      <p className={styles.estimate}>
+                        <span><Glyph name="chart" size={13} weight={2.2} />Nyata: +{formatRupiah(goal.pace_per_month)}/bln</span>
+                        {goal.pace_finish_date ? <b>Est. {formatShortDate(goal.pace_finish_date)}</b> : <b>Masih lama</b>}
+                      </p>
+                    );
+                    return (
+                      <p role="note" className={styles.noteBehind}>
+                        {goal.pace_per_month < 0
+                          ? `Saldonya turun ${formatRupiah(-goal.pace_per_month)}/bln dalam ${span}, jadi belum ada perkiraan dari laju nyata.`
+                          : `Belum ada setoran baru dalam ${span}.`}
+                      </p>
+                    );
+                  })()}
                   {!done && goal.is_behind_schedule && goal.required_per_cycle != null && (
                     <p role="note" className={styles.noteBehind}>Perkiraan selesai lewat deadline. Sisihkan {formatRupiah(goal.required_per_cycle)} per siklus supaya tepat waktu.</p>
                   )}

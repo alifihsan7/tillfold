@@ -18,6 +18,9 @@ export interface GoalItem {
   estimated_cycles: number | null;
   estimated_months: number | null;
   estimated_finish_date: string | null;
+  pace_per_month?: number | null;
+  pace_days?: number | null;
+  pace_finish_date?: string | null;
   is_behind_schedule?: boolean;
   required_per_cycle?: number | null;
   created_at: string;

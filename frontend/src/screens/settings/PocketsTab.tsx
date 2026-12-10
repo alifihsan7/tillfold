@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { errorText } from "@/dialogs/amount";
 import { PocketCreateDialog, PocketNameDialog } from "@/dialogs/PocketDialogs";
@@ -61,11 +61,11 @@ export function PocketsTab({ dash, pocketsOf, onChanged }: {
 
       {withPockets.length === 0 ? <p className={styles.emptyLine}>Belum ada kantong. Buat kantong pertama dari tombol Tambah di Anggaran.</p> : (
         <div className={styles.pocketGrid}>
-          {withPockets.map(({ account, pockets, freeBalance }, index) => {
+          {withPockets.map(({ account, pockets, freeBalance }) => {
             const total = pockets.reduce((sum, pocket) => sum + pocketBalance(pocket), freeBalance);
             return (
               <section key={account.id ?? account.name} aria-label={`Kantong ${account.name}`} className={styles.pocketGroup}
-                style={{ "--i": index } as CSSProperties}>
+               >
                 <div className={styles.pocketHead}>
                   <AccountMark name={account.name} type={account.type} size={36} />
                   <div>

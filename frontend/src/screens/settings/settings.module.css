@@ -39,7 +39,7 @@
 .accountGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .accountCard, .categoryCard, .pocketGroup {
   min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: var(--color-surface);
-  animation: rise-in var(--duration-base) var(--ease-out) both; animation-delay: calc(min(var(--i), 12) * 35ms);
+  animation: appear var(--duration-base) var(--ease-out) both;
 }
 .accountCard { gap: 12px; min-height: 230px; padding: 18px; border-radius: 24px; }
 .accountCard[data-archived] { background: var(--color-inset); border: 1.5px dashed #c9cac1; }
@@ -99,7 +99,7 @@
 .profileColumn { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel {
   min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 28px; background: var(--color-surface);
-  animation: rise-in var(--duration-base) var(--ease-out) both;
+  animation: appear var(--duration-base) var(--ease-out) both;
 }
 .panelHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .panelHead h2 { margin: 0; font-size: 16px; font-weight: 800; }

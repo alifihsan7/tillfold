@@ -37,7 +37,7 @@ export function CategoryPanel({ shares, categories, total, show, onOpen }: {
   const largest = rows[0]?.total || 1;
 
   return (
-    <section className={styles.panel} aria-labelledby="category-title" style={{ "--i": 2 } as CSSProperties}>
+    <section className={styles.panel} aria-labelledby="category-title">
       <div className={styles.panelHead}>
         <div>
           <h2 id="category-title">Pengeluaran per kategori</h2>
@@ -59,7 +59,7 @@ export function CategoryPanel({ shares, categories, total, show, onOpen }: {
           </div>
           <ol className={styles.categoryList} style={{ "--rows": Math.ceil(rows.length / 2) } as CSSProperties}>
             {rows.map((row, rank) => (
-              <li key={row.category} style={{ "--i": rank } as CSSProperties}>
+              <li key={row.category}>
                 <button type="button" onClick={() => onOpen(row.category)}
                   aria-label={`${row.category}, ${show(row.total)}, ${shareOf(row.total)} dari pengeluaran. Buka di Transaksi.`}>
                   <span className={styles.rank} aria-hidden="true">{String(rank + 1).padStart(2, "0")}</span>

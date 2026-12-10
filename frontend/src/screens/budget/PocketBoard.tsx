@@ -125,7 +125,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
               <Button variant="ink" size="sm" onClick={() => setDialog({ kind: "create" })}>Tambah kantong</Button>
             </div>
           )}
-          {allocatedPockets.map((pocket, index) => {
+          {allocatedPockets.map((pocket) => {
             const balance = balanceOf(pocket);
             const target = pocket.target_amount ?? 0;
             const short = Math.max(0, target - balance);
@@ -136,7 +136,7 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
             const billMarks = bills.map((bill) => ({ bill, service: findService(bill.name) })).filter(({ service }) => service?.mark).slice(0, 3);
             const fill = target > 0 ? Math.min(100, Math.round(balance / target * 100)) : 0;
             return (
-              <article key={pocket.id} className={styles.pocket} aria-label={pocket.name} style={{ "--order": index } as CSSProperties}>
+              <article key={pocket.id} className={styles.pocket} aria-label={pocket.name}>
                 <div className={styles.pocketHead}>
                   <RoleTile role={pocket.role} size={34} />
                   <div>

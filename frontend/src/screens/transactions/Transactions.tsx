@@ -180,7 +180,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
       </div>
 
       <div className={styles.rail} role="group" aria-label="Filter rekening">
-        {[{ name: "all", balance: total, type: undefined as string | undefined }, ...accounts].map((item, index) => {
+        {[{ name: "all", balance: total, type: undefined as string | undefined }, ...accounts].map((item) => {
           const all = item.name === "all";
           const institution = findInstitution(item.name, item.type);
           const selected = account === item.name;
@@ -188,7 +188,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
           return (
             <button key={item.name} type="button" aria-pressed={selected} className={`${styles.tile} ${all ? styles.tileAll : ""}`}
               aria-label={all ? "Semua rekening" : `Rekening ${item.name}`}
-              style={{ ...(all ? {} : faceVars(institution)), "--order": index } as CSSProperties}
+              style={{ ...(all ? {} : faceVars(institution)) } as CSSProperties}
               onClick={() => update(setAccount)(selected && !all ? "all" : item.name)}>
               {showLogo ? <img className={styles.tileLogo} src={institution.logo} alt="" /> : <span className={styles.tileName}>{all ? "Semua" : item.name}</span>}
               <span className={styles.tileFigures}><small>Saldo</small><strong>{formatRupiah(item.balance)}</strong></span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { CategoryDeleteDialog, CategoryDialog } from "@/dialogs/CategoryDialogs";
 import type { PocketItem } from "@/lib/api";
@@ -51,10 +51,10 @@ export function CategoriesTab({ dash, pockets }: { dash: Dashboard; pockets: Poc
 
       {shown.length === 0 ? <p className={styles.emptyLine}>Belum ada kategori di sini.</p> : (
         <div className={styles.categoryGrid}>
-          {shown.map((category, index) => {
+          {shown.map((category) => {
             const row = totals(category);
             return (
-              <article key={category.id} className={styles.categoryCard} style={{ "--i": index } as CSSProperties}>
+              <article key={category.id} className={styles.categoryCard}>
                 <div className={styles.accountHead}>
                   <CategoryTile name={category.name} categories={categories} size={38} />
                   <div>

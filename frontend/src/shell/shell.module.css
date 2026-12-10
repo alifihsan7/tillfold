@@ -92,7 +92,7 @@
 .periodEmpty { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--color-muted); }
 .accountMenu { top: 52px; right: 0; }
 
-.view { display: flex; flex-direction: column; gap: 18px; animation: rise-in var(--duration-base) var(--ease-out) both; }
+.view { display: flex; flex-direction: column; gap: 18px; animation: appear var(--duration-base) var(--ease-out) both; }
 
 @media (max-width: 820px) {
   .app { padding: 14px 14px calc(96px + env(safe-area-inset-bottom, 0px)); }

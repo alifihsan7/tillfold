@@ -26,7 +26,7 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
 
   if (!ready) {
     return (
-      <section className={styles.panel} aria-labelledby="pace-title" style={{ "--i": 3 } as CSSProperties}>
+      <section className={styles.panel} aria-labelledby="pace-title">
         <div className={styles.panelHead}>
           <div>
             <h2 id="pace-title">Laju belanja dan batas harian</h2>
@@ -83,7 +83,7 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const marker = (value: number): CSSProperties => ({ left: `${x(chosen) / width * 100}%`, top: `${y(value)}px` });
 
   return (
-    <section className={styles.panel} data-state={over ? "alert" : undefined} aria-labelledby="pace-title" style={{ "--i": 3 } as CSSProperties}>
+    <section className={styles.panel} data-state={over ? "alert" : undefined} aria-labelledby="pace-title">
       <div className={styles.panelHead}>
         <div>
           <h2 id="pace-title">Laju belanja dan batas harian</h2>

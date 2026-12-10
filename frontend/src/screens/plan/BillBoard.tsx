@@ -96,7 +96,7 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
         </div>
       ) : (
         <div className={styles.grid}>
-          {bills.map(({ bill, status }, index) => {
+          {bills.map(({ bill, status }) => {
             const pocket = pocketOf(bill);
             const due = bill.payment_due_date ?? bill.next_billing_date;
             const yearly = bill.billing_cycle === "yearly";
@@ -106,7 +106,7 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
               : !bill.is_active ? "Dijeda, tidak dihitung di komitmen bulanan."
                 : `Periode ${due ? formatShortDate(due) : "ini"} belum dicatat pembayarannya.`;
             return (
-              <article key={bill.id} className={styles.card} data-paused={!bill.is_active} aria-label={bill.name} style={{ "--i": index } as CSSProperties}>
+              <article key={bill.id} className={styles.card} data-paused={!bill.is_active} aria-label={bill.name}>
                 {service && (
                   <div className={styles.billBrand} style={serviceVars(service) as CSSProperties} aria-hidden="true">
                     {service.logo ? <img src={service.logo} alt="" /> : <><img src={service.mark} alt="" data-mark /><b>{bill.name}</b></>}

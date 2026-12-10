@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import type { Transaction } from "@/lib/transactions";
 import { cashFlowDays, type CashFlowDay, type CashFlowRange } from "@/lib/dailyCashFlow";
 import { Button } from "@/ui";
@@ -70,7 +70,7 @@ export function CashFlowPanel({ trend, start, end, today, transactions, show, on
   const changeGrain = (next: Grain) => { setGrain(next); setPicked(null); };
 
   return (
-    <section className={styles.panel} aria-labelledby="flow-title" style={{ "--i": 1 } as CSSProperties}>
+    <section className={styles.panel} aria-labelledby="flow-title">
       <div className={styles.panelHead}>
         <div>
           <h2 id="flow-title">{grain === "daily" ? "Arus kas harian" : "Arus kas mingguan"}</h2>
@@ -101,7 +101,7 @@ export function CashFlowPanel({ trend, start, end, today, transactions, show, on
                 data-future={bucket.future || undefined} onClick={() => pick(index)}
                 aria-label={`${labelOf(bucket)}${bucket.future ? ", tanggal mendatang"
                   : `, pemasukan ${show(bucket.income)}, pengeluaran ${show(bucket.expense)}`}`}
-                style={{ "--i": index } as CSSProperties}>
+               >
                 <span className={styles.inHalf}>
                   <span className={styles.inBar} style={{ height: `${showIncome ? barHeight(bucket.income, maxIncome) : 0}%` }} />
                 </span>

@@ -14,7 +14,7 @@
 
 .panel {
   display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 28px; background: var(--color-surface);
-  animation: rise-in var(--duration-base) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms);
+  animation: appear var(--duration-base) var(--ease-out) both;
   transition: background var(--duration-base) ease;
 }
 .panel[data-state="alert"] { background: var(--color-alert); }
@@ -65,8 +65,8 @@
 .inHalf { height: 60%; align-items: flex-end; }
 .outHalf { height: 40%; align-items: flex-start; }
 .inBar, .outBar, .futureBar { display: block; width: 72%; max-width: 26px; transition: height var(--duration-base) var(--ease-out); }
-.inBar { border-radius: 6px 6px 2px 2px; background: #3e9c67; transform-origin: bottom; animation: grow-up var(--duration-slow) var(--ease-out) both; animation-delay: calc(min(var(--i), 30) * 12ms); }
-.outBar { border-radius: 2px 2px 6px 6px; background: #d9663f; transform-origin: top; animation: grow-up var(--duration-slow) var(--ease-out) both; animation-delay: calc(min(var(--i), 30) * 12ms); }
+.inBar { border-radius: 6px 6px 2px 2px; background: #3e9c67; transform-origin: bottom; animation: grow-up var(--duration-slow) var(--ease-out) both; }
+.outBar { border-radius: 2px 2px 6px 6px; background: #d9663f; transform-origin: top; animation: grow-up var(--duration-slow) var(--ease-out) both; }
 .futureBar { height: 10px; box-sizing: border-box; border-radius: 2px 2px 6px 6px; border: 1.5px dashed #b9bbb1; }
 .ticks { display: flex; gap: var(--gap, 0); }
 .ticks span {
@@ -109,7 +109,7 @@
   margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; gap: 6px 14px;
 }
-.categoryList li { min-width: 0; animation: rise-in var(--duration-base) var(--ease-out) both; animation-delay: calc(min(var(--i), 12) * 30ms); }
+.categoryList li { min-width: 0; animation: appear var(--duration-base) var(--ease-out) both; }
 .categoryList button {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 18px;
   background: var(--color-inset); color: var(--color-ink); text-align: left;

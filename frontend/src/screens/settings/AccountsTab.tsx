@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import type { AccountItem } from "@/lib/accounts";
 import { MainAccountsDialog, type MainAccounts } from "@/dialogs/AccountDialogs";
@@ -95,7 +95,7 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
         <p className={styles.emptyLine}>{showArchived ? "Belum ada rekening yang diarsipkan." : "Belum ada rekening aktif."}</p>
       ) : (
         <div className={styles.accountGrid}>
-          {shown.map((account, index) => {
+          {shown.map((account) => {
             const balance = balanceOf(account);
             const { pockets, freeBalance } = pocketsOf(account.id);
             const badges = [
@@ -106,7 +106,7 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
             ].filter((badge): badge is { label: string; tone: string } => Boolean(badge));
             return (
               <article key={account.id ?? account.name} className={styles.accountCard} data-archived={account.is_archived || undefined}
-                style={{ "--i": index } as CSSProperties}>
+               >
                 <div className={styles.accountHead}>
                   <AccountMark name={account.name} type={account.type} size={40} />
                   <div>

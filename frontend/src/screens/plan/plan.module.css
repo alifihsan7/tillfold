@@ -64,7 +64,7 @@
 
 .card {
   min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--color-inset);
-  animation: rise-in var(--duration-base) var(--ease-out) both; animation-delay: calc(min(var(--i), 8) * 40ms);
+  animation: appear var(--duration-base) var(--ease-out) both;
 }
 .card[data-paused="true"] { opacity: 0.75; background: #f7f7f3; }
 .cardHead { display: flex; align-items: flex-start; gap: 12px; }

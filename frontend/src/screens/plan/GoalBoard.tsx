@@ -67,13 +67,13 @@ export function GoalBoard({ goals, formatRupiah, onAdd, onEdit, onDelete }: {
         </div>
       ) : (
         <div className={styles.grid}>
-          {goals.map((goal, index) => {
+          {goals.map((goal) => {
             const kind = kindOf(goal.category);
             const source = sourceOf(goal);
             const percent = pct(goal);
             const done = goal.current_amount >= goal.target_amount;
             return (
-              <article key={goal.id} className={styles.card} aria-label={goal.name} style={{ "--i": index } as CSSProperties}>
+              <article key={goal.id} className={styles.card} aria-label={goal.name}>
                 <div className={styles.cardHead}>
                   <span className={styles.goalTile} data-tone={kind.tone} aria-hidden="true"><Glyph name={kind.glyph} size={18} /></span>
                   <div className={styles.cardTitle}>

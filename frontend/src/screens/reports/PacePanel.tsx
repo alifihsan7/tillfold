@@ -45,12 +45,10 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const total = days.length;
   const last = elapsed - 1;
   const spent = days[last].cumulative_spent;
-  const idealNow = days[last].ideal_pace;
   const running = budget.days_remaining > 0 && today <= budget.cycle_end;
   const projected = running ? Math.round(spent / elapsed * total) : spent;
   const left = budget.pocket_budget - spent;
   const over = budget.pace_status === "warning";
-  const average = Math.round(spent / elapsed);
   const idealDaily = Math.round(budget.pocket_budget / total);
   const scale = Math.max(budget.pocket_budget, projected, spent) * headroom;
   const x = (index: number) => (index + 0.5) / total * width;
@@ -59,24 +57,41 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const spentLine = line(days.slice(0, elapsed).map((day) => day.cumulative_spent));
   const chosen = picked != null && picked <= last ? picked : last;
   const gap = days[chosen].cumulative_spent - days[chosen].ideal_pace;
-  const overDays = days.slice(0, elapsed).filter((day) => day.cumulative_spent > day.ideal_pace);
   const better = (bad: boolean) => bad ? "bad" : "good";
 
+  // The cards read as of the day picked on the chart; with nothing picked that is today.
+  const isLatest = chosen === last;
+  const on = dayLabel(days[chosen].date);
+  const daysIn = chosen + 1;
+  const spentAt = days[chosen].cumulative_spent;
+  const idealAt = days[chosen].ideal_pace;
+  const averageAt = Math.round(spentAt / daysIn);
+  const projectedAt = running ? Math.round(spentAt / daysIn * total) : spent;
+  const overDays = days.slice(0, daysIn).filter((day) => day.cumulative_spent > day.ideal_pace);
+
   const stats = [
-    { label: "Terpakai", value: show(spent), sub: `${Math.round(spent / budget.pocket_budget * 100)}% dari ${show(budget.pocket_budget)}` },
     {
-      label: running ? "Batas ideal hari ini" : "Batas ideal akhir siklus", value: show(idealNow), tone: better(spent > idealNow),
-      sub: spent <= idealNow ? `${show(idealNow - spent)} lebih hemat` : `${show(spent - idealNow)} lebih boros`,
+      label: isLatest ? "Terpakai" : `Terpakai sampai ${on}`, value: show(spentAt),
+      sub: `${Math.round(spentAt / budget.pocket_budget * 100)}% dari ${show(budget.pocket_budget)}`,
     },
-    { label: "Rata-rata per hari", value: show(average), sub: `Idealnya ${show(idealDaily)}`, tone: better(average > idealDaily) },
+    {
+      label: !isLatest ? `Batas ideal ${on}` : running ? "Batas ideal hari ini" : "Batas ideal akhir siklus",
+      value: show(idealAt), tone: better(spentAt > idealAt),
+      sub: spentAt <= idealAt ? `${show(idealAt - spentAt)} lebih hemat` : `${show(spentAt - idealAt)} lebih boros`,
+    },
+    {
+      label: isLatest ? "Rata-rata per hari" : `Rata-rata sampai ${on}`, value: show(averageAt),
+      sub: `Idealnya ${show(idealDaily)}`, tone: better(averageAt > idealDaily),
+    },
     running
       ? {
-          label: "Proyeksi akhir siklus", value: show(projected), tone: better(projected > budget.pocket_budget),
-          sub: projected <= budget.pocket_budget ? `Sisa sekitar ${show(budget.pocket_budget - projected)} di laju ini`
-            : `Lewat sekitar ${show(projected - budget.pocket_budget)} di laju ini`,
+          label: isLatest ? "Proyeksi akhir siklus" : `Proyeksi dari laju ${on}`, value: show(projectedAt),
+          tone: better(projectedAt > budget.pocket_budget),
+          sub: projectedAt <= budget.pocket_budget ? `Sisa sekitar ${show(budget.pocket_budget - projectedAt)} di laju ini`
+            : `Lewat sekitar ${show(projectedAt - budget.pocket_budget)} di laju ini`,
         }
       : {
-          label: "Hari di atas batas ideal", value: `${overDays.length} dari ${elapsed} hari`, tone: better(overDays.length > 0),
+          label: "Hari di atas batas ideal", value: `${overDays.length} dari ${daysIn} hari`, tone: better(overDays.length > 0),
           sub: overDays.length ? `Mulai ${dayLabel(overDays[0].date)}` : "Selalu di bawah batas",
         },
   ];

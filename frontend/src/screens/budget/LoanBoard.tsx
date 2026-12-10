@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import type { AccountItem } from "@/lib/accounts";
 import { LoanDialog, LoanSettleDialog } from "@/dialogs/LoanDialogs";
@@ -16,6 +17,7 @@ export function LoanBoard({ accounts, refreshSignal, formatRupiah, onToast, onCh
   onToast: (message: string) => void; onChanged: () => void;
 }) {
   const [loans, setLoans] = useState<InternalLoan[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<Tab>("active");
   const [creating, setCreating] = useState(false);
   const [settling, setSettling] = useState<InternalLoan | null>(null);
@@ -26,7 +28,7 @@ export function LoanBoard({ accounts, refreshSignal, formatRupiah, onToast, onCh
 
   useEffect(() => {
     let live = true;
-    getInternalLoans(undefined, 100).then((data) => { if (live) setLoans(data.items); }).catch(() => undefined);
+    getInternalLoans(undefined, 100).then((data) => { if (live) { setLoans(data.items); setLoaded(true); } }).catch(() => undefined);
     return () => { live = false; };
   }, [refreshSignal, reload]);
 
@@ -69,7 +71,7 @@ export function LoanBoard({ accounts, refreshSignal, formatRupiah, onToast, onCh
         </div>
       </div>
 
-      {shown.length === 0 ? (
+      {!loaded ? <Bone h={96} r={22} /> : shown.length === 0 ? (
         <div className={styles.loanEmpty}>
           <p>{tab === "settled" ? "Belum ada pinjaman yang lunas" : "Tidak ada pinjaman berjalan"}</p>
           <p>{tab === "settled" ? "Pinjaman yang sudah dikembalikan muncul di sini." : "Kalau rekening harian kurang, pinjam dulu dari rekening simpanan."}</p>

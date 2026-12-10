@@ -10,11 +10,12 @@ export const pocketBalance = (pocket: PocketItem) => pocket.balance ?? pocket.re
 
 export function usePocketList(refreshSignal: number) {
   const [pockets, setPockets] = useState<PocketItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const request = new AbortController();
     getPockets(undefined, undefined, undefined, request.signal)
-      .then((data) => setPockets(data.pockets ?? data.items ?? []))
+      .then((data) => { setPockets(data.pockets ?? data.items ?? []); setLoaded(true); })
       .catch(() => undefined);
     return () => request.abort();
   }, [refreshSignal]);
@@ -24,5 +25,5 @@ export function usePocketList(refreshSignal: number) {
     return { free: freePocket, freeBalance, pockets: allocatedPockets };
   };
 
-  return { pockets, byAccount };
+  return { pockets, loaded, byAccount };
 }

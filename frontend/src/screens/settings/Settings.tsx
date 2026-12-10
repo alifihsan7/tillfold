@@ -18,12 +18,12 @@ const tabHash: Record<Tab, string> = { rekening: "#/settings", kantong: "#/pocke
 // The tab bar sits in the top bar on wide screens and above the page on phones, where the title row is too narrow.
 export function SettingsTabs({ dash, placement = "bar" }: { dash: Dashboard; placement?: "bar" | "page" }) {
   const { settingsSubTab, setSettingsSubTab, activeAccounts, categories, pocketsRefreshSignal, dataReady } = dash;
-  const { pockets } = usePocketList(pocketsRefreshSignal);
+  const { pockets, loaded: pocketsLoaded } = usePocketList(pocketsRefreshSignal);
   const activeIds = new Set(activeAccounts.map((account) => account.id));
   const pocketCount = pockets.filter((pocket) => activeIds.has(pocket.account_id ?? undefined) && !pocket.uses_unallocated_cash).length;
   const tabs: { value: Tab; label: string; count?: number }[] = [
     { value: "rekening", label: "Rekening", count: activeAccounts.length },
-    { value: "kantong", label: "Kantong", count: pocketCount },
+    { value: "kantong", label: "Kantong", count: pocketsLoaded ? pocketCount : undefined },
     { value: "kategori", label: "Kategori", count: categories.length },
     { value: "profil", label: "Profil" },
   ];
@@ -65,13 +65,13 @@ export function SettingsActions({ dash, className }: { dash: Dashboard; classNam
 
 export function Settings({ dash }: { dash: Dashboard }) {
   const { settingsSubTab, pocketsRefreshSignal, setPocketsRefreshSignal } = dash;
-  const { pockets, byAccount } = usePocketList(pocketsRefreshSignal);
+  const { pockets, loaded: pocketsLoaded, byAccount } = usePocketList(pocketsRefreshSignal);
 
   return <>
     <SettingsTabs dash={dash} placement="page" />
     <div id="settings-panel" role="tabpanel" aria-label="Pengaturan" className={styles.page}>
-      {settingsSubTab === "rekening" && <AccountsTab dash={dash} pocketsOf={byAccount} />}
-      {settingsSubTab === "kantong" && <PocketsTab dash={dash} pocketsOf={byAccount} onChanged={() => setPocketsRefreshSignal((value) => value + 1)} />}
+      {settingsSubTab === "rekening" && <AccountsTab dash={dash} pocketsOf={byAccount} pocketsLoaded={pocketsLoaded} />}
+      {settingsSubTab === "kantong" && <PocketsTab dash={dash} pocketsOf={byAccount} loaded={pocketsLoaded} onChanged={() => setPocketsRefreshSignal((value) => value + 1)} />}
       {settingsSubTab === "kategori" && <CategoriesTab dash={dash} pockets={pockets} />}
       {settingsSubTab === "profil" && <ProfileTab dash={dash} />}
     </div>

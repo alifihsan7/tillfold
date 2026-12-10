@@ -1,7 +1,7 @@
 "use client";
 
 import { slidePressed } from "@/lib/motion";
-import { SkeletonRows } from "@/ui/Skeleton";
+import { Bone, SkeletonRows, skeletonStyles } from "@/ui/Skeleton";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import type { Transaction } from "@/lib/transactions";
@@ -67,6 +67,8 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
   const [page, setPage] = useState(1);
   const [history, setHistory] = useState<History>({ items: [], total: 0, income: 0, expense: 0, net: 0 });
   const [loading, setLoading] = useState(true);
+  // Until the first answer arrives the totals are unknown, so they show placeholders instead of Rp 0.
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const loadedQuery = useRef<string | null>(null);
@@ -106,6 +108,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
         loadedQuery.current = query;
         observe(data.items, query);
         setHistory(data);
+        setReady(true);
       } catch (cause) {
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Riwayat gagal dimuat.");
       } finally {
@@ -162,13 +165,13 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
       <div className={styles.summaryWrap}>
         <section className={styles.summary} aria-labelledby="ledger-summary">
           <div className={styles.net}>
-            <h2 id="ledger-summary">Selisih · {rangeLabel} · {history.total} transaksi</h2>
-            <p aria-live="polite">{signed(history.net)}</p>
+            <h2 id="ledger-summary">Selisih · {rangeLabel}{ready && ` · ${history.total} transaksi`}</h2>
+            <p aria-live="polite">{ready ? signed(history.net) : <Bone w={190} h={40} className={skeletonStyles.night} />}</p>
           </div>
           <dl className={styles.figures}>
-            <div><dt>Pemasukan</dt><dd data-flow="in">{formatRupiah(history.income)}</dd></div>
-            <div><dt>Pengeluaran</dt><dd data-flow="out">{formatRupiah(history.expense)}</dd></div>
-            <div><dt>Transfer</dt><dd>{formatRupiah(transfer)}</dd></div>
+            <div><dt>Pemasukan</dt><dd data-flow="in">{ready ? formatRupiah(history.income) : <Bone w={84} h={18} className={skeletonStyles.night} />}</dd></div>
+            <div><dt>Pengeluaran</dt><dd data-flow="out">{ready ? formatRupiah(history.expense) : <Bone w={84} h={18} className={skeletonStyles.night} />}</dd></div>
+            <div><dt>Transfer</dt><dd>{ready ? formatRupiah(transfer) : <Bone w={84} h={18} className={skeletonStyles.night} />}</dd></div>
           </dl>
           <div className={styles.barWrap}>
             <div className={styles.bar} aria-hidden="true">

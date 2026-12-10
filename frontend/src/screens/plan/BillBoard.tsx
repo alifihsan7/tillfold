@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/ui/Skeleton";
 import type { CSSProperties } from "react";
 import type { PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
@@ -153,9 +154,11 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
                 </div>
                 <div className={styles.pills}>
                   <span className={styles.accountPill}><AccountMark name={bill.account} size={20} />{bill.account}</span>
-                  <span className={styles.pocketPill} data-linked={Boolean(pocket)} title={pocket ? "Pembayaran memotong kantong ini" : "Pembayaran memotong kas bebas"}>
-                    <Glyph name="wallet" size={11} weight={2.4} />{pocket ? pocket.name : "Kas bebas"}
-                  </span>
+                  {bill.pocket_id && !pocket ? <Bone w={90} h={26} round /> : (
+                    <span className={styles.pocketPill} data-linked={Boolean(pocket)} title={pocket ? "Pembayaran memotong kantong ini" : "Pembayaran memotong kas bebas"}>
+                      <Glyph name="wallet" size={11} weight={2.4} />{pocket ? pocket.name : "Kas bebas"}
+                    </span>
+                  )}
                 </div>
                 <p className={styles.payLine} data-late={status.late}>{payLine}</p>
                 <div className={styles.billActions}>

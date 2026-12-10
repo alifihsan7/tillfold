@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone, skeletonStyles } from "@/ui/Skeleton";
 import { slidePressed } from "@/lib/motion";
 import { useEffect, useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
@@ -16,10 +17,13 @@ import styles from "./settings.module.css";
 
 type Pending = { kind: "archive" | "delete"; account: AccountItem };
 
-export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (accountId?: number) => AccountPockets }) {
+export function AccountsTab({ dash, pocketsOf, pocketsLoaded }: {
+  dash: Dashboard; pocketsOf: (accountId?: number) => AccountPockets; pocketsLoaded: boolean;
+}) {
   const { customAccounts, summary, setAccountToEdit, setWalletReconcileId, fetchData, showToast, formatRupiah } = dash;
   const [showArchived, setShowArchived] = useState(false);
   const [main, setMain] = useState<MainAccounts | null>(null);
+  const [mainLoaded, setMainLoaded] = useState(false);
   const [editingMain, setEditingMain] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +34,8 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
     authFetch("/api/v1/paycheck/config?include_buckets=false", { signal: request.signal })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => { if (data?.config) setMain({ source_account: data.config.source_account, pocket_account: data.config.pocket_account }); })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => { if (!request.signal.aborted) setMainLoaded(true); });
     return () => request.abort();
   }, []);
 
@@ -75,8 +80,8 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
           <p>{formatRupiah(total)}</p>
         </div>
         <dl className={styles.totalStats}>
-          <div><dt>Rekening penerima gaji</dt><dd>{payroll || "Belum diatur"}</dd></div>
-          <div><dt>Rekening belanja harian</dt><dd>{spending || "Belum diatur"}</dd></div>
+          <div><dt>Rekening penerima gaji</dt><dd>{mainLoaded ? payroll || "Belum diatur" : <Bone w={110} h={20} className={skeletonStyles.night} />}</dd></div>
+          <div><dt>Rekening belanja harian</dt><dd>{mainLoaded || spending ? spending || "Belum diatur" : <Bone w={110} h={20} className={skeletonStyles.night} />}</dd></div>
         </dl>
         <Button variant="light" size="md" className={styles.totalAction} onClick={() => setEditingMain(true)}>Ubah rekening utama</Button>
       </FoldedCard>
@@ -128,6 +133,7 @@ export function AccountsTab({ dash, pocketsOf }: { dash: Dashboard; pocketsOf: (
                   <p className={styles.balance} data-negative={balance < 0 || undefined}>{formatRupiah(balance)}</p>
                   <p className={styles.pocketLine}>
                     {account.is_archived ? "Diarsipkan · riwayat tetap tersimpan"
+                      : !pocketsLoaded ? <Bone w={120} h={12} />
                       : pockets.length ? `${pockets.length} kantong · kas bebas ${formatRupiah(freeBalance)}` : "Tanpa kantong"}
                   </p>
                 </div>

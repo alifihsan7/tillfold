@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/ui/Skeleton";
 import { useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { errorText } from "@/dialogs/amount";
@@ -12,8 +13,8 @@ import styles from "./settings.module.css";
 
 type Pending = { pocket: PocketItem; accountName: string };
 
-export function PocketsTab({ dash, pocketsOf, onChanged }: {
-  dash: Dashboard; pocketsOf: (accountId?: number) => AccountPockets; onChanged: () => void;
+export function PocketsTab({ dash, pocketsOf, loaded, onChanged }: {
+  dash: Dashboard; pocketsOf: (accountId?: number) => AccountPockets; loaded: boolean; onChanged: () => void;
 }) {
   const { activeAccounts, categories, goals, navigateView, showToast, formatRupiah } = dash;
   const [adding, setAdding] = useState<{ id: number; name: string } | null>(null);
@@ -59,7 +60,9 @@ export function PocketsTab({ dash, pocketsOf, onChanged }: {
         <Button variant="ink" size="md" onClick={() => navigateView("Anggaran")}>Buka Anggaran</Button>
       </div>
 
-      {withPockets.length === 0 ? <p className={styles.emptyLine}>Belum ada kantong. Buat kantong pertama dari tombol Tambah di Anggaran.</p> : (
+      {!loaded ? (
+        <div className={styles.pocketGrid} aria-busy="true"><Bone h={260} r={28} canvas /><Bone h={260} r={28} canvas /></div>
+      ) : withPockets.length === 0 ? <p className={styles.emptyLine}>Belum ada kantong. Buat kantong pertama dari tombol Tambah di Anggaran.</p> : (
         <div className={styles.pocketGrid}>
           {withPockets.map(({ account, pockets, freeBalance }) => {
             const total = pockets.reduce((sum, pocket) => sum + pocketBalance(pocket), freeBalance);
@@ -105,7 +108,7 @@ export function PocketsTab({ dash, pocketsOf, onChanged }: {
         </div>
       )}
 
-      {without.length > 0 && withPockets.length > 0 && (
+      {loaded && without.length > 0 && withPockets.length > 0 && (
         <p className={styles.footNote}>
           {without.map((group) => group.account.name).join(", ")} belum punya kantong. Semua saldonya dihitung sebagai kas bebas.
         </p>

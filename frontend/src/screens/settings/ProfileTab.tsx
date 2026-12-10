@@ -99,7 +99,7 @@ function ReceiptRadar({ telegramLink, onConnectTelegram, onNotice }: {
           <h2 id="radar-title">Receipt Radar</h2>
           <p>Struk dari email jadi draf transaksi yang tinggal kamu catat lewat Telegram.</p>
         </div>
-        <span className={styles.status} data-on={active || undefined}>{active ? "Aktif" : "Belum aktif"}</span>
+        {(gmail || forwarding || error) && <span className={styles.status} data-on={active || undefined}>{active ? "Aktif" : "Belum aktif"}</span>}
       </div>
 
       {!gmail && !forwarding && !error && <p className={styles.muted} role="status">Memuat Receipt Radar…</p>}

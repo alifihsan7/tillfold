@@ -65,7 +65,6 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const before = chosen > 0 ? days[chosen - 1].cumulative_spent : 0;
   const dayLimit = Math.max(0, Math.round((budget.pocket_budget - before) / (total - chosen)));
   const dayGap = pickedDay.spent - dayLimit;
-  const isToday = chosen === last && running;
   const verdict = (diff: number) => diff > 0 ? `Lewat ${show(diff)}` : `Hemat ${show(-diff)}`;
   const marker = (value: number): CSSProperties => ({ left: `${x(chosen) / width * 100}%`, top: `${y(value)}px` });
 
@@ -97,7 +96,7 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
           <p className={styles.dayTitle}>Hari ke-{chosen + 1} · {dayLabel(pickedDay.date)}</p>
           <table>
             <thead>
-              <tr><td /><th scope="col">Kumulatif</th><th scope="col">{isToday ? "Hari ini" : "Hari itu"}</th></tr>
+              <tr><td /><th scope="col">Kumulatif</th><th scope="col">Harian</th></tr>
             </thead>
             <tbody>
               <tr><th scope="row">Terpakai</th><td>{show(pickedDay.cumulative_spent)}</td><td>{show(pickedDay.spent)}</td></tr>

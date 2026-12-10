@@ -8,7 +8,7 @@ def legacy_allocation(slug, target):
 LEGACY_ALLOCATION_SQL = "CASE WHEN slug LIKE 'utama%' AND target_amount = 0 THEN NULL ELSE target_amount END"
 
 
-def ensure_pocket_schema(engine):
+def ensure_pocket_schema(engine, today=None):
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
 
@@ -91,7 +91,8 @@ def ensure_pocket_schema(engine):
                 from sqlalchemy.orm import Session
 
                 connection.execute(text(f"ALTER TABLE {target_table} ADD COLUMN allocation_start_date DATE"))
-                today = datetime.now(ZoneInfo(settings.TIMEZONE)).date()
+                # Tests pass a fixed day; at startup the backfill anchors to the real current cycle.
+                today = today or datetime.now(ZoneInfo(settings.TIMEZONE)).date()
                 required = {"paycheck_configs", "paycheck_sessions", "paycheck_cycles",
                             "paycheck_receipts", "legacy_paycheck_cycles", "transactions"}
                 user_ids = list(connection.execute(text(f"SELECT DISTINCT user_id FROM {target_table}" )).scalars())

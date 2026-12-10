@@ -191,7 +191,7 @@ def test_allocation_anchor_migration_preserves_cash_and_is_idempotent(isolated):
     db.commit()
     with engine.begin() as connection:
         connection.execute(text('ALTER TABLE pockets DROP COLUMN allocation_start_date'))
-    ensure_pocket_schema(engine)
+    ensure_pocket_schema(engine, today=TODAY)
     db.expire_all()
     assert db.get(Pocket, 2).allocation_start_date == START
     current = compute_pockets_summary(db, 1, 1, START, END, persist=False)

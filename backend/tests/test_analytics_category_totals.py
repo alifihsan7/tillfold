@@ -106,7 +106,8 @@ def test_safe_to_spend_decimal_all_inc_no_typeerror():
         def mock_query(*args, **kwargs):
             q = real_query(*args, **kwargs)
             # If querying func.coalesce for all_inc, return Decimal
-            if len(args) == 1 and str(args[0]).startswith("coalesce"):
+            # Only the income total; other sums such as manual top-ups keep their real value.
+            if len(args) == 1 and str(args[0]).startswith("coalesce(sum(transactions.amount)"):
                 mock_scalar = MagicMock(return_value=Decimal("10000000.00"))
                 q.scalar = mock_scalar
             return q

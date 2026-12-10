@@ -47,6 +47,11 @@ def recorded_cycle_ends(db: Session, user_id: int) -> dict[date, date]:
     return dict([*legacy, *rows, *receipts])
 
 
+def inside_recorded_cycle(day: date, cycle_ends: dict[date, date]) -> bool:
+    """Extra income during a recorded cycle (a bonus, a top-up) does not start a new one."""
+    return day not in cycle_ends and any(start < day <= end for start, end in cycle_ends.items())
+
+
 def preserve_legacy_cycles(db: Session, cfg, today: date):
     from app.api.v1.endpoints.analytics import get_monthly_date_bounds
 
@@ -60,7 +65,7 @@ def preserve_legacy_cycles(db: Session, cfg, today: date):
         | Transaction.description.ilike("%gajian%") | Transaction.description.ilike("%pemasukan%"),
     ).distinct()
     for (day,) in dates:
-        if day in existing:
+        if day in existing or inside_recorded_cycle(day, existing):
             continue
         if cfg.cycle_type == "monthly_date":
             start, end = get_monthly_date_bounds(day, cfg.paycheck_day or 25)

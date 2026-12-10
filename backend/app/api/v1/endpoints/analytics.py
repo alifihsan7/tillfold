@@ -12,7 +12,7 @@ from app.db.session import get_db
 from app.models.transaction import Transaction
 from app.core.ledger import POSITIVE_TYPES, NEGATIVE_TYPES, is_earned_income, is_opening_balance
 from app.models.paycheck import PaycheckConfig, PaycheckBucket
-from app.services.paycheck_cycles import legacy_cycle_covers, recorded_cycle_ends, salary_distribution
+from app.services.paycheck_cycles import inside_recorded_cycle, legacy_cycle_covers, recorded_cycle_ends, salary_distribution
 from app.models.account import Account
 from app.models.user import User
 from app.models.spending_budget import SpendingBudgetTopUp
@@ -129,6 +129,8 @@ def list_available_cycles(db: Session, user_id: int, today_wib: date) -> list[di
     else:
         seen_starts = set()
         for paycheck_date in paycheck_dates:
+            if inside_recorded_cycle(paycheck_date, cycle_ends):
+                continue
             cycle_label = label_prefix
             if paycheck_date in cycle_ends:
                 c_start, c_end = paycheck_date, cycle_ends[paycheck_date]

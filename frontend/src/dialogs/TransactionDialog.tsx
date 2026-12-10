@@ -112,14 +112,6 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
             onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
           <Field label="Keterangan" placeholder="Contoh: Nasi padang + es teh" value={description}
             onChange={(event) => setDescription(event.target.value)} />
-          <ChoiceGroup label="Kategori">
-            {options.map((item) => (
-              <Chip key={item.id} selected={item.name === category} lead={<CategoryTile name={item.name} categories={categories} size={30} />}
-                onClick={() => { setCategory(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
-            ))}
-          </ChoiceGroup>
-        </div>
-        <div className={styles.stack}>
           <ChoiceGroup label="Rekening">
             {accounts.map((item) => (
               <Chip key={item.name} selected={item.name === accountName} lead={<AccountMark name={item.name} type={item.type} />}
@@ -137,6 +129,14 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
               <p className={styles.hint}>{hint}</p>
             </ChoiceGroup>
           )}
+        </div>
+        <div className={styles.stack}>
+          <ChoiceGroup label="Kategori">
+            {options.map((item) => (
+              <Chip key={item.id} selected={item.name === category} lead={<CategoryTile name={item.name} categories={categories} size={30} />}
+                onClick={() => { setCategory(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+            ))}
+          </ChoiceGroup>
         </div>
       </div>
     </Dialog>

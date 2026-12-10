@@ -27,3 +27,16 @@ export interface SubscriptionsData {
   upcoming_this_week: number;
   items: SubscriptionItem[];
 }
+
+/** An expense that came back about monthly at a steady amount and is not a bill yet. */
+export interface RecurringSuggestion {
+  key: string;
+  name: string;
+  amount: number;
+  account: string;
+  category: string;
+  billing_day: number;
+  times: number;
+  last_date: string;
+  next_date: string;
+}

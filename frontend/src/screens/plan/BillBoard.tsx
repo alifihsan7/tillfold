@@ -5,7 +5,7 @@ import type { PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
 import { formatShortDate } from "@/lib/format";
 import { findService, serviceVars } from "@/lib/services";
-import type { SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
+import type { RecurringSuggestion, SubscriptionItem, SubscriptionsData } from "@/lib/subscriptions";
 import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button, CategoryTile, RoundButton } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
@@ -25,10 +25,11 @@ function statusOf(bill: SubscriptionItem, today: string) {
   return { days, rank: days, tone: days <= 3 ? "soon" : "upcoming", label: `${days} hari lagi`, late: false };
 }
 
-export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEdit, onToggle, onDelete, onPay }: {
+export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEdit, onToggle, onDelete, onPay, suggestions, onAccept, onDismiss }: {
   data: SubscriptionsData; categories: CategoryItem[]; pockets: PocketItem[]; formatRupiah: (value: number) => string;
   onAdd: () => void; onEdit: (bill: SubscriptionItem) => void; onToggle: (bill: SubscriptionItem) => void;
   onDelete: (bill: SubscriptionItem) => void; onPay: (bill: SubscriptionItem) => void;
+  suggestions: RecurringSuggestion[]; onAccept: (suggestion: RecurringSuggestion) => void; onDismiss: (suggestion: RecurringSuggestion) => void;
 }) {
   const today = todayWib();
   const [year, monthNumber] = today.split("-").map(Number);
@@ -82,6 +83,30 @@ export function BillBoard({ data, categories, pockets, formatRupiah, onAdd, onEd
         </div>
       </div>
     </FoldedCard>
+
+    {suggestions.length > 0 && (
+      <section className={styles.panel} aria-labelledby="bill-suggest">
+        <div className={styles.panelHead}>
+          <h2 id="bill-suggest">Mungkin tagihan</h2>
+          <span>Pengeluaran ini muncul tiap bulan dengan nominal mirip</span>
+        </div>
+        <ul className={styles.suggestList}>
+          {suggestions.map((item) => (
+            <li key={item.key} className={styles.suggest}>
+              <CategoryTile name={item.category} categories={categories} size={36} />
+              <div className={styles.suggestText}>
+                <b>{item.name}</b>
+                <span>{formatRupiah(item.amount)}/bln · tiap tanggal {item.billing_day} · {item.account} · {item.times} kali, terakhir {formatShortDate(item.last_date)}</span>
+              </div>
+              <div className={styles.suggestActions}>
+                <Button size="sm" onClick={() => onDismiss(item)}>Abaikan</Button>
+                <Button variant="ink" size="sm" onClick={() => onAccept(item)}>Jadikan tagihan</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <section className={styles.panel} aria-labelledby="bill-list">
       <div className={styles.panelHead}>

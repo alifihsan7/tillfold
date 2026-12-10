@@ -147,3 +147,10 @@ small.sub { margin-top: 2px; font-size: 13px; }
 }
 @media (max-width: 560px) { .panel { padding: 18px 14px; } }
 @media (prefers-reduced-motion: reduce) { .card, .dueDays li, .stack > span > span, .meter span { animation: none; } }
+
+.suggestList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #f4f4ef; }
+.suggestText { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.suggestText b { font-size: 15px; }
+.suggestText span { font-size: 13px; color: var(--color-muted); }
+.suggestActions { display: flex; gap: 8px; margin-left: auto; }

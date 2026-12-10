@@ -5,14 +5,19 @@ import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { BillDialog } from "@/dialogs/BillDialog";
 import { BillPaymentDialog } from "@/dialogs/BillPaymentDialog";
 import { GoalDialog } from "@/dialogs/GoalDialog";
-import { getPockets, type PocketItem } from "@/lib/api";
+import { authFetch, getPockets, type PocketItem } from "@/lib/api";
 import { allocatedAcrossAccounts } from "@/lib/pocketCashSummary";
-import type { SubscriptionItem } from "@/lib/subscriptions";
+import type { RecurringSuggestion, SubscriptionItem } from "@/lib/subscriptions";
 import { slideActive } from "@/lib/motion";
 import { ConfirmDialog } from "@/ui";
 import { BillBoard } from "./BillBoard";
 import { GoalBoard } from "./GoalBoard";
 import styles from "./plan.module.css";
+
+const dismissedKey = "tillfold.dismissedBillSuggestions";
+const readDismissed = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(dismissedKey) ?? "[]"); } catch { return []; }
+};
 
 const selectedTab = (el: HTMLElement) => el.getAttribute("aria-selected") === "true";
 
@@ -44,6 +49,25 @@ export function Plan({ dash }: { dash: Dashboard }) {
   const [pockets, setPockets] = useState<PocketItem[]>([]);
   const [paying, setPaying] = useState<SubscriptionItem | null>(null);
   const [reload, setReload] = useState(0);
+  const [suggestions, setSuggestions] = useState<RecurringSuggestion[]>([]);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [billDraft, setBillDraft] = useState<RecurringSuggestion | null>(null);
+
+  useEffect(() => setDismissed(readDismissed()), []);
+  useEffect(() => {
+    const controller = new AbortController();
+    authFetch("/api/v1/subscriptions/suggestions", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : { items: [] }))
+      .then((data: { items?: RecurringSuggestion[] }) => setSuggestions(data.items ?? []))
+      .catch(() => { if (!controller.signal.aborted) setSuggestions([]); });
+    return () => controller.abort();
+  }, [reload, subsData.items.length]);
+
+  const dismiss = (suggestion: RecurringSuggestion) => {
+    const next = [...dismissed, suggestion.key];
+    setDismissed(next);
+    localStorage.setItem(dismissedKey, JSON.stringify(next));
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -54,7 +78,7 @@ export function Plan({ dash }: { dash: Dashboard }) {
   }, [reload]);
 
   const closeGoal = () => { setIsAddGoalModalOpen(false); setGoalToEdit(null); };
-  const closeBill = () => { setIsSubModalOpen(false); setSubToEdit(null); };
+  const closeBill = () => { setIsSubModalOpen(false); setSubToEdit(null); setBillDraft(null); };
   const saved = (message: string) => {
     closeGoal();
     closeBill();
@@ -74,15 +98,16 @@ export function Plan({ dash }: { dash: Dashboard }) {
       ) : (
         <BillBoard data={subsData} categories={categories} pockets={pockets} formatRupiah={formatRupiah}
           onAdd={() => setIsSubModalOpen(true)} onEdit={setSubToEdit} onToggle={handleToggleSubscription}
-          onDelete={(bill) => setSubToDelete(bill.id)} onPay={setPaying} />
+          onDelete={(bill) => setSubToDelete(bill.id)} onPay={setPaying}
+          suggestions={suggestions.filter((item) => !dismissed.includes(item.key))} onAccept={setBillDraft} onDismiss={dismiss} />
       )}
 
       {(isAddGoalModalOpen || goalToEdit) && (
         <GoalDialog key={goalToEdit?.id ?? "new"} goal={goalToEdit} accounts={activeAccounts} pockets={pockets} goals={goals}
           onClose={closeGoal} onSaved={saved} />
       )}
-      {(isSubModalOpen || subToEdit) && (
-        <BillDialog key={subToEdit?.id ?? "new"} bill={subToEdit} accounts={activeAccounts} categories={categories} pockets={pockets} goals={goals}
+      {(isSubModalOpen || subToEdit || billDraft) && (
+        <BillDialog key={subToEdit?.id ?? billDraft?.key ?? "new"} bill={subToEdit} draft={billDraft} accounts={activeAccounts} categories={categories} pockets={pockets} goals={goals}
           onClose={closeBill} onSaved={saved} />
       )}
       {paying && (

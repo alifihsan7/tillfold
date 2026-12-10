@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { GoalItem } from "@/lib/goals";
 import { authFetch, setBillPocket, type PocketItem } from "@/lib/api";
 import type { CategoryItem } from "@/lib/categories";
-import type { SubscriptionItem } from "@/lib/subscriptions";
+import type { RecurringSuggestion, SubscriptionItem } from "@/lib/subscriptions";
 import { AccountMark, Button, CategoryTile, ChoiceGroup, Chip, Dialog, Dropdown, Field, Toggle } from "@/ui";
 import { errorText, groupDigits, parseAmount } from "./amount";
 import type { DialogAccount } from "./TransactionDialog";
@@ -26,20 +26,21 @@ function nextYearly(day: number, month: string) {
   return thisYear >= today.toISOString().slice(0, 10) ? thisYear : build(today.getFullYear() + 1);
 }
 
-export function BillDialog({ bill, accounts, categories, pockets, goals, onClose, onSaved }: {
-  bill?: SubscriptionItem | null; accounts: DialogAccount[]; categories: CategoryItem[]; pockets: PocketItem[]; goals: GoalItem[];
+export function BillDialog({ bill, draft, accounts, categories, pockets, goals, onClose, onSaved }: {
+  bill?: SubscriptionItem | null; draft?: RecurringSuggestion | null; accounts: DialogAccount[]; categories: CategoryItem[]; pockets: PocketItem[]; goals: GoalItem[];
   onClose: () => void; onSaved: (message: string) => void;
 }) {
   const linked = bill?.pocket_id != null ? pockets.find((pocket) => pocket.id === bill.pocket_id) : undefined;
-  const [name, setName] = useState(bill?.name ?? "");
-  const [amount, setAmount] = useState(bill ? groupDigits(bill.amount) : "");
-  const [category, setCategory] = useState(bill?.category ?? "");
+  const start = bill ?? draft;
+  const [name, setName] = useState(start?.name ?? "");
+  const [amount, setAmount] = useState(start ? groupDigits(start.amount) : "");
+  const [category, setCategory] = useState(start?.category ?? "");
   const [cycle, setCycle] = useState<Cycle>(bill?.billing_type === "exact_date" ? "once" : bill?.billing_cycle === "yearly" ? "yearly" : "monthly");
   const anchor = bill?.exact_due_date ?? bill?.next_billing_date ?? "";
   const [month, setMonth] = useState(anchor.slice(5, 7) || String(new Date().getMonth() + 1).padStart(2, "0"));
-  const [day, setDay] = useState(String(bill?.billing_day ?? (anchor ? Number(anchor.slice(8, 10)) : "")));
+  const [day, setDay] = useState(String(start?.billing_day ?? (anchor ? Number(anchor.slice(8, 10)) : "")));
   const [date, setDate] = useState(bill?.exact_due_date ?? bill?.next_billing_date ?? "");
-  const [account, setAccount] = useState(bill?.account ?? accounts[0]?.name ?? "");
+  const [account, setAccount] = useState(start?.account ?? accounts[0]?.name ?? "");
   const [pocketId, setPocketId] = useState(linked?.id);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");

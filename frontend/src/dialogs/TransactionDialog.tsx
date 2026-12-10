@@ -99,40 +99,46 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
   };
 
   return (
-    <Dialog title={editing ? "Ubah transaksi" : "Catat transaksi"} onClose={onClose} onSubmit={submit} error={error}
+    <Dialog title={editing ? "Ubah transaksi" : "Catat transaksi"} size="wide" onClose={onClose} onSubmit={submit} error={error}
       footer={<>
         <Button onClick={onClose}>Batal</Button>
         <Button type="submit" variant="ink" disabled={saving}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan transaksi"}</Button>
       </>}>
-      <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); }}
-        options={[{ value: "expense", label: "Pengeluaran" }, { value: "income", label: "Pemasukan" }]} />
-      <Field label="Jumlah (Rp)" size="lg" inputMode="numeric" placeholder="0" value={amount}
-        onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
-      <Field label="Keterangan" placeholder="Contoh: Nasi padang + es teh" value={description}
-        onChange={(event) => setDescription(event.target.value)} />
-      <ChoiceGroup label="Kategori">
-        {options.map((item) => (
-          <Chip key={item.id} selected={item.name === category} lead={<CategoryTile name={item.name} categories={categories} size={30} />}
-            onClick={() => { setCategory(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
-        ))}
-      </ChoiceGroup>
-      <ChoiceGroup label="Rekening">
-        {accounts.map((item) => (
-          <Chip key={item.name} selected={item.name === accountName} lead={<AccountMark name={item.name} type={item.type} />}
-            onClick={() => { setAccountName(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
-        ))}
-      </ChoiceGroup>
-      {kind === "expense" && pockets.length > 0 && (
-        <ChoiceGroup label={`Kantong ${accountName}`}>
-          {[{ id: null, name: "Kas bebas" }, ...pockets].map((pocket) => (
-            <Chip key={pocket.id ?? "free"} selected={pocketId === pocket.id}
-              onClick={() => setPocketChoice(pocket.id === auto ? undefined : pocket.id)}>
-              {pocket.name}{pocket.id === auto && <span className={styles.tag}>otomatis</span>}
-            </Chip>
-          ))}
-          <p className={styles.hint}>{hint}</p>
-        </ChoiceGroup>
-      )}
+      <div data-span="all" className={styles.split}>
+        <div className={styles.stack}>
+          <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); }}
+            options={[{ value: "expense", label: "Pengeluaran" }, { value: "income", label: "Pemasukan" }]} />
+          <Field label="Jumlah (Rp)" size="lg" inputMode="numeric" placeholder="0" value={amount}
+            onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
+          <Field label="Keterangan" placeholder="Contoh: Nasi padang + es teh" value={description}
+            onChange={(event) => setDescription(event.target.value)} />
+          <ChoiceGroup label="Kategori">
+            {options.map((item) => (
+              <Chip key={item.id} selected={item.name === category} lead={<CategoryTile name={item.name} categories={categories} size={30} />}
+                onClick={() => { setCategory(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+            ))}
+          </ChoiceGroup>
+        </div>
+        <div className={styles.stack}>
+          <ChoiceGroup label="Rekening">
+            {accounts.map((item) => (
+              <Chip key={item.name} selected={item.name === accountName} lead={<AccountMark name={item.name} type={item.type} />}
+                onClick={() => { setAccountName(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+            ))}
+          </ChoiceGroup>
+          {kind === "expense" && pockets.length > 0 && (
+            <ChoiceGroup label={`Kantong ${accountName}`}>
+              {[{ id: null, name: "Kas bebas" }, ...pockets].map((pocket) => (
+                <Chip key={pocket.id ?? "free"} selected={pocketId === pocket.id}
+                  onClick={() => setPocketChoice(pocket.id === auto ? undefined : pocket.id)}>
+                  {pocket.name}{pocket.id === auto && <span className={styles.tag}>otomatis</span>}
+                </Chip>
+              ))}
+              <p className={styles.hint}>{hint}</p>
+            </ChoiceGroup>
+          )}
+        </div>
+      </div>
     </Dialog>
   );
 }

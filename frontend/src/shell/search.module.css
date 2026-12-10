@@ -1,4 +1,5 @@
-.box { position: relative; flex: 0 1 440px; min-width: 0; margin-left: auto; }
+/* A small basis lets the box shrink before the bar wraps; it still grows to 440px when there is room. */
+.box { position: relative; flex: 1 1 180px; max-width: 440px; min-width: 0; margin-left: auto; }
 .field {
   height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; box-sizing: border-box;
   border: 1.5px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-muted);

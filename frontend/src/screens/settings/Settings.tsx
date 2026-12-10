@@ -45,17 +45,17 @@ export function SettingsActions({ dash, className }: { dash: Dashboard; classNam
   const { settingsSubTab, setIsTransferModalOpen, setIsAddAccountModalOpen, setIsAddCategoryOpen } = dash;
   if (settingsSubTab === "rekening") {
     return <>
-      <Button variant="white" size="md" aria-label="Transfer antar rekening" className={className} onClick={() => setIsTransferModalOpen(true)}>
+      <Button variant="white" size="md" aria-label="Transfer antar rekening" title="Transfer antar rekening" className={className} onClick={() => setIsTransferModalOpen(true)}>
         <Glyph name="move" size={16} weight={2.2} /><span>Transfer antar rekening</span>
       </Button>
-      <Button variant="ink" size="md" aria-label="Tambah rekening" className={className} onClick={() => setIsAddAccountModalOpen(true)}>
+      <Button variant="ink" size="md" aria-label="Tambah rekening" title="Tambah rekening" className={className} onClick={() => setIsAddAccountModalOpen(true)}>
         <Glyph name="plus" size={16} weight={2.4} /><span>Tambah rekening</span>
       </Button>
     </>;
   }
   if (settingsSubTab === "kategori") {
     return (
-      <Button variant="ink" size="md" aria-label="Tambah kategori" className={className} onClick={() => setIsAddCategoryOpen(true)}>
+      <Button variant="ink" size="md" aria-label="Tambah kategori" title="Tambah kategori" className={className} onClick={() => setIsAddCategoryOpen(true)}>
         <Glyph name="plus" size={16} weight={2.4} /><span>Tambah kategori</span>
       </Button>
     );

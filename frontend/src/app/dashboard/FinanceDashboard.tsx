@@ -66,7 +66,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           title={activeNav}
           period={currentUser && (activeNav === "Rencana" ? <PlanTabs dash={dash} /> : activeNav === "Pengaturan" ? <SettingsTabs dash={dash} />
             : <PeriodMenu key={currentUser.id} value={selectedPeriod} onChange={setSelectedPeriod} />)}
-          action={currentUser && activeNav === "Pengaturan" ? <SettingsActions dash={dash} className={shell.action} /> : currentUser && activeNav !== "Ringkasan" && (
+          action={currentUser && activeNav === "Pengaturan" ? <SettingsActions dash={dash} className={`${shell.action} ${shell.actionTight}`} /> : currentUser && activeNav !== "Ringkasan" && (
             <Button variant="ink" size="md" aria-label={addLabel} className={shell.action} onClick={add}>
               <Glyph name="plus" size={16} weight={2.4} /><span>{addLabel}</span>
             </Button>

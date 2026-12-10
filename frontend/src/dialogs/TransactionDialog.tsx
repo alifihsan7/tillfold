@@ -47,7 +47,10 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
   const [pocketChoice, setPocketChoice] = useState<number | null | undefined>(transaction?.pocket_id ?? undefined);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [picked, setPicked] = useState(editing);
+  const [guessed, setGuessed] = useState("");
   const sending = useRef(false);
+  const asked = useRef(start?.description ?? "");
 
   const options = categories.filter((item) => item.type === kind);
   const account = accounts.find((item) => item.name === accountName);
@@ -60,6 +63,31 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
   useEffect(() => {
     if (options.length && !options.some((item) => item.name === category)) setCategory(options[0].name);
   }, [options, category]);
+
+  // Follows the description until the user taps a category chip themself.
+  useEffect(() => {
+    const text = description.trim();
+    if (picked || text.length < 3 || text === asked.current) return;
+    const request = new AbortController();
+    const timer = window.setTimeout(() => {
+      asked.current = text;
+      authFetch("/api/v1/transactions/suggest-category", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: text, type: kind }),
+        signal: request.signal,
+      })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data: { category?: string | null } | null) => {
+          if (request.signal.aborted || !data?.category) return;
+          setCategory(data.category);
+          setGuessed(data.category);
+          setPocketChoice(undefined);
+        })
+        .catch(() => undefined);
+    }, 350);
+    return () => { window.clearTimeout(timer); request.abort(); };
+  }, [description, kind, picked]);
 
   const hint = pocketChoice !== undefined && pocketChoice !== auto
     ? `Dipilih manual. Kategori ${category} biasanya dari ${autoName ?? "kas bebas"}.`
@@ -106,7 +134,7 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
       </>}>
       <div data-span="all" className={styles.split}>
         <div className={styles.stack}>
-          <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); }}
+          <Toggle label="Jenis transaksi" value={kind} onChange={(value) => { setKind(value); setPocketChoice(undefined); setGuessed(""); asked.current = ""; }}
             options={[{ value: "expense", label: "Pengeluaran" }, { value: "income", label: "Pemasukan" }]} />
           <Field label="Jumlah (Rp)" size="lg" inputMode="numeric" placeholder="0" value={amount}
             onChange={(event) => { setAmount(groupDigits(event.target.value)); setError(""); }} />
@@ -134,7 +162,9 @@ export function TransactionDialog({ transaction, draft, accounts, categories, de
           <ChoiceGroup label="Kategori">
             {options.map((item) => (
               <Chip key={item.id} selected={item.name === category} lead={<CategoryTile name={item.name} categories={categories} size={30} />}
-                onClick={() => { setCategory(item.name); setPocketChoice(undefined); }}>{item.name}</Chip>
+                onClick={() => { setCategory(item.name); setPicked(true); setGuessed(""); setPocketChoice(undefined); }}>
+                {item.name}{item.name === guessed && item.name === category && <span className={styles.tag}>otomatis</span>}
+              </Chip>
             ))}
           </ChoiceGroup>
         </div>

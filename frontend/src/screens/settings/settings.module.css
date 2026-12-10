@@ -16,6 +16,10 @@
   padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-control); font-size: 12px;
 }
 .tabs button[aria-selected="true"] span { background: rgb(255 255 255 / 0.18); }
+/* With the full sidebar but little width left, the counts go so the top bar stays on one line. */
+@media (min-width: 1181px) and (max-width: 1260px) {
+  .tabs:not([data-placement="page"]) button span { display: none; }
+}
 
 .totalCard { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 18px 40px; padding-top: 22px; padding-bottom: 22px; }
 .totalMain { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }

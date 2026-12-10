@@ -75,6 +75,10 @@ class SafeToSpendInfo(BaseModel):
     pace_status: str
     ideal_pace_today: int
     burn_chart: List[CycleBurnDay]
+    # Expected cycle spending with a range that holds the real total about 8 times in 10.
+    projected_spent: Optional[int] = None
+    projected_low: Optional[int] = None
+    projected_high: Optional[int] = None
 
 
 class SpendingBudgetTopUpRequest(BaseModel):

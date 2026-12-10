@@ -223,22 +223,22 @@ def compute_safe_to_spend_metrics(
         pocket_by_slug = {p.slug: p for p in account_pockets}
         payment_pockets = payment_pocket_slugs(db, user_id, account_pockets)
 
-        pocket_spent = 0
-        spent_by_date: dict[str, int] = {}
-        for tx in expenses_on_pocket_acc:
-            matched_slug = classify_pocket_transaction_for_account(tx, account_pockets, payment_pockets)
-            matched_p = pocket_by_slug.get(matched_slug)
-            p_role = matched_p.role if matched_p else "operasional"
-            if p_role == "operasional":
-                pocket_spent += int(tx.amount)
-                d_str = str(tx.date)
-                spent_by_date[d_str] = spent_by_date.get(d_str, 0) + int(tx.amount)
+        def is_operational(tx) -> bool:
+            matched_p = pocket_by_slug.get(classify_pocket_transaction_for_account(tx, account_pockets, payment_pockets))
+            return (matched_p.role if matched_p else "operasional") == "operasional"
     else:
-        pocket_spent = sum(int(tx.amount) for tx in expenses_on_pocket_acc)
-        spent_by_date = {}
-        for tx in expenses_on_pocket_acc:
-            d_str = str(tx.date)
-            spent_by_date[d_str] = spent_by_date.get(d_str, 0) + int(tx.amount)
+        def is_operational(tx) -> bool:
+            return True
+
+    def daily_spend(transactions) -> dict[str, int]:
+        totals: dict[str, int] = {}
+        for tx in transactions:
+            if is_operational(tx):
+                totals[str(tx.date)] = totals.get(str(tx.date), 0) + int(tx.amount)
+        return totals
+
+    spent_by_date = daily_spend(expenses_on_pocket_acc)
+    pocket_spent = sum(spent_by_date.values())
 
     # An allowance cannot spend reserved pockets or exceed actual cash.
     from app.core.ledger import signed_amount
@@ -303,6 +303,23 @@ def compute_safe_to_spend_metrics(
                 ideal_pace=day_ideal
             ))
 
+    projection = None
+    if period_type == "cycle" and cycle_start <= today_wib < cycle_end:
+        from app.services.spend_forecast import HISTORY_DAYS, forecast
+        history_start = cycle_start - timedelta(days=HISTORY_DAYS)
+        earlier = daily_spend(db.query(Transaction).filter(
+            Transaction.user_id == user_id,
+            Transaction.account == pocket_account,
+            Transaction.type == "expense",
+            Transaction.date >= history_start,
+            Transaction.date < cycle_start,
+        ).all())
+        first_day = db.query(func.min(Transaction.date)).filter(Transaction.user_id == user_id).scalar()
+        history_from = max(history_start, first_day) if first_day else cycle_start
+        history = [earlier.get(str(history_from + timedelta(days=i)), 0) for i in range((cycle_start - history_from).days)]
+        current = [day.spent for day in burn_chart if day.date <= str(today_wib)]
+        projection = forecast(current, history, total_days)
+
     return SafeToSpendInfo(
         cycle_start=cycle_start,
         cycle_end=cycle_end,
@@ -318,5 +335,8 @@ def compute_safe_to_spend_metrics(
         safe_daily=safe_daily,
         pace_status=pace_status,
         ideal_pace_today=ideal_pace_today,
-        burn_chart=burn_chart
+        burn_chart=burn_chart,
+        projected_spent=projection.expected if projection else None,
+        projected_low=projection.low if projection else None,
+        projected_high=projection.high if projection else None,
     )

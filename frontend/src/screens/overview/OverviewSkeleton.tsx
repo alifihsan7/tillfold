@@ -1,7 +1,7 @@
 "use client";
 
 import { Bone, SkeletonPage, SkeletonRows, skeletonStyles as sk } from "@/ui/Skeleton";
-import limit from "../shared/limit.module.css";
+import { LimitBones } from "../shared/LimitBones";
 import styles from "./overview.module.css";
 
 export function OverviewSkeleton() {
@@ -21,19 +21,15 @@ export function OverviewSkeleton() {
               <div className={styles.balanceActions}><Bone w={160} h={44} round /><Bone w={100} h={44} round /></div>
             </div>
           </div>
-          <section className={limit.limit}>
-            <div className={limit.cardHead}><Bone w={100} h={15} /><Bone w={84} h={32} round /></div>
-            <span aria-hidden="true" className={`${sk.bone} ${styles.gaugeBone}`} style={{ borderRadius: "110px 110px 0 0" }} />
-            <Bone h={72} r={18} />
-          </section>
+          <LimitBones />
           <section className={`${styles.recent} ${styles.span2}`}>
             <div className={styles.recentHead}><Bone w={150} h={17} /><Bone w={96} h={32} round /></div>
             <div className={styles.recentList}><SkeletonRows count={10} /></div>
           </section>
           <section className={styles.wallet}>
             <div className={styles.walletHead}><Bone w={130} h={17} /><Bone w={64} h={32} round /></div>
-            <Bone h={340} r={22} />
-            <Bone h={50} r={18} />
+            <Bone h={420} r={22} />
+            <span style={{ display: "flex", gap: 8 }}><Bone w="50%" h={40} round /><Bone w="50%" h={40} round /></span>
           </section>
         </div>
       </div>

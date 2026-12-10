@@ -167,7 +167,9 @@
   transition: left var(--duration-fast) var(--ease-out), top var(--duration-fast) var(--ease-out);
 }
 .marker[data-line="ideal"] { border-color: #1f7a4a; }
-.burnHits { position: absolute; inset: 0; display: flex; }
+.marker[data-future] { border-style: dashed; }
+/* pan-y keeps page scrolling on phones while a sideways drag moves through the days. */
+.burnHits { position: absolute; inset: 0; display: flex; touch-action: pan-y; cursor: ew-resize; }
 .burnHits button { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 8px; background: transparent; }
 .burnHits button:disabled { cursor: default; }
 .burnHits button[aria-pressed="true"] { background: rgb(14 15 12 / 0.05); }
@@ -179,6 +181,7 @@
 .burnLegend i[data-line="range"] { height: 8px; border-top: 0; border-radius: 2px; background: color-mix(in srgb, var(--line) 22%, transparent); }
 .dayGrid { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: var(--color-inset); }
 .dayTitle { margin: 0; font-size: 15px; font-weight: 700; }
+.dayTitle span { font-weight: 600; color: var(--color-ink-soft); }
 .dayGrid table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .dayGrid td:first-child, .dayGrid th[scope="row"] { width: 72px; }
 .dayGrid thead th { padding: 0 0 6px; text-align: left; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }

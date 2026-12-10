@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { MonthlySummary } from "@/app/dashboard/dashboardModel";
 import { Button } from "@/ui";
 import { dayLabel, dayNumber, spanLabel } from "./reportDates";
@@ -56,17 +56,37 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const y = (value: number) => height - value / scale * height;
   const line = (values: number[]) => `M0 ${height} ${values.map((value, index) => `L${round(x(index))} ${round(y(value))}`).join(" ")}`;
   const spentLine = line(days.slice(0, elapsed).map((day) => day.cumulative_spent));
-  const chosen = picked != null && picked <= last ? picked : last;
-  const gap = days[chosen].cumulative_spent - days[chosen].ideal_pace;
+  // Days ahead follow the projection line, so any day of the cycle can be picked.
+  const reach = running ? total - 1 : last;
+  const chosen = picked != null && picked <= reach ? picked : last;
+  const future = chosen > last;
+  const cumulativeAt = (index: number) => index < 0 ? 0 : index <= last ? days[index].cumulative_spent
+    : Math.round(spent + (projected - spent) * (index - last) / Math.max(1, total - 1 - last));
+  const pickedDay = days[chosen];
+  const cumulative = cumulativeAt(chosen);
+  const daySpent = cumulative - cumulativeAt(chosen - 1);
+  const gap = cumulative - pickedDay.ideal_pace;
   const better = (bad: boolean) => bad ? "bad" : "good";
 
-  const pickedDay = days[chosen];
   // A day's limit is what was left of the budget that morning, spread over the days still to go.
-  const before = chosen > 0 ? days[chosen - 1].cumulative_spent : 0;
-  const dayLimit = Math.max(0, Math.round((budget.pocket_budget - before) / (total - chosen)));
-  const dayGap = pickedDay.spent - dayLimit;
+  const dayLimit = Math.max(0, Math.round((budget.pocket_budget - cumulativeAt(chosen - 1)) / (total - chosen)));
+  const dayGap = daySpent - dayLimit;
   const verdict = (diff: number) => diff > 0 ? `Lewat ${show(diff)}` : `Hemat ${show(-diff)}`;
   const marker = (value: number): CSSProperties => ({ left: `${x(chosen) / width * 100}%`, top: `${y(value)}px` });
+
+  const pickAt = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const index = Math.floor((event.clientX - box.left) / box.width * total);
+    setPicked(Math.max(0, Math.min(reach, index)));
+  };
+  const step = (event: KeyboardEvent<HTMLDivElement>) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1, Home: -chosen, End: reach - chosen }[event.key];
+    if (move == null) return;
+    event.preventDefault();
+    const next = Math.max(0, Math.min(reach, chosen + move));
+    setPicked(next);
+    (event.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+  };
 
   return (
     <section className={styles.panel} data-state={over ? "alert" : undefined} aria-labelledby="pace-title">
@@ -93,13 +113,13 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
 
       <div className={styles.paceBody}>
         <div className={styles.dayGrid} aria-live="polite">
-          <p className={styles.dayTitle}>Hari ke-{chosen + 1} · {dayLabel(pickedDay.date)}</p>
+          <p className={styles.dayTitle}>Hari ke-{chosen + 1} · {dayLabel(pickedDay.date)}{future && <span> · perkiraan</span>}</p>
           <table>
             <thead>
               <tr><td /><th scope="col">Kumulatif</th><th scope="col">Harian</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Terpakai</th><td>{show(pickedDay.cumulative_spent)}</td><td>{show(pickedDay.spent)}</td></tr>
+              <tr><th scope="row">{future ? "Perkiraan" : "Terpakai"}</th><td>{show(cumulative)}</td><td>{show(daySpent)}</td></tr>
               <tr><th scope="row">Batas</th><td>{show(pickedDay.ideal_pace)}</td><td>{show(dayLimit)}</td></tr>
             </tbody>
             <tfoot>
@@ -123,15 +143,19 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
               Anggaran {show(budget.pocket_budget)}
             </span>
             <span className={styles.marker} data-line="ideal" style={marker(days[chosen].ideal_pace)} aria-hidden="true" />
-            <span className={styles.marker} data-line="spent" style={marker(days[chosen].cumulative_spent)} aria-hidden="true" />
-            <div className={styles.burnHits}>
+            <span className={styles.marker} data-line="spent" data-future={future || undefined} style={marker(cumulative)} aria-hidden="true" />
+            <div className={styles.burnHits} role="group" aria-label="Pilih hari, geser atau pakai panah kiri dan kanan"
+              onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); pickAt(event); }}
+              onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) pickAt(event); }}
+              onKeyDown={step}>
               {days.map((day, index) => {
-                const future = index > last;
+                const ahead = index > reach;
                 return (
-                  <button key={day.date} type="button" aria-pressed={index === chosen}
-                    aria-label={`${dayLabel(day.date)}${future ? ", tanggal mendatang"
+                  <button key={day.date} type="button" aria-pressed={index === chosen} tabIndex={index === chosen ? 0 : -1}
+                    aria-label={`${dayLabel(day.date)}${ahead ? ", siklus sudah selesai"
+                      : index > last ? `, perkiraan terpakai ${show(cumulativeAt(index))}`
                       : `, terpakai ${show(day.cumulative_spent)}, batas ideal ${show(day.ideal_pace)}`}`}
-                    onClick={() => !future && setPicked(index)} disabled={future} />
+                    disabled={ahead} />
                 );
               })}
             </div>

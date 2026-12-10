@@ -8,9 +8,12 @@ import { AccountMark, Button, ChoiceGroup, Chip, Dialog, Field } from "@/ui";
 import { errorText, groupDigits, parseAmount } from "./amount";
 import styles from "./dialogs.module.css";
 
-export function TransferDialog({ accounts, initialFrom, spendingAccount, formatRupiah, onClose, onSaved }: {
+export function TransferDialog({ accounts, initialFrom, initialTo, initialAmount, initialNote, spendingAccount, formatRupiah, onClose, onSaved }: {
   accounts: AccountItem[];
   initialFrom?: string;
+  initialTo?: string;
+  initialAmount?: number;
+  initialNote?: string;
   spendingAccount?: string;
   formatRupiah: (value: number) => string;
   onClose: () => void;
@@ -18,9 +21,9 @@ export function TransferDialog({ accounts, initialFrom, spendingAccount, formatR
 }) {
   const names = accounts.map((account) => account.name);
   const [from, setFrom] = useState(() => names.includes(initialFrom ?? "") ? initialFrom! : names[0] ?? "");
-  const [to, setTo] = useState(() => names.find((name) => name !== from) ?? "");
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
+  const [to, setTo] = useState(() => initialTo && names.includes(initialTo) && initialTo !== from ? initialTo : names.find((name) => name !== from) ?? "");
+  const [amount, setAmount] = useState(initialAmount ? groupDigits(initialAmount) : "");
+  const [note, setNote] = useState(initialNote ?? "");
   const [date, setDate] = useState(todayWib());
   const [toBudget, setToBudget] = useState(false);
   const [busy, setBusy] = useState(false);

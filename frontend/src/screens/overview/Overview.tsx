@@ -9,6 +9,7 @@ import { Button, RoundButton } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { CardStack } from "../shared/CardStack";
 import { LimitCard, limitFrom } from "../shared/LimitCard";
+import { OutlookNotices } from "./OutlookNotices";
 import { TransactionRow } from "../shared/TransactionRow";
 import styles from "./overview.module.css";
 
@@ -121,6 +122,11 @@ export function Overview({ dash, onAdd, onEdit }: { dash: Dashboard; onAdd: () =
           <Button variant="ink" size="md" onClick={() => setIsPaycheckModalOpen(true)}>Tandai transfer</Button>
         </div>
       )}
+
+      <OutlookNotices accounts={activeAccounts} balances={summary.accounts ?? []} spendingAccount={budget?.pocket_account}
+        refreshKey={`${summary.start_date}-${summary.total_balance ?? 0}-${transactions[0]?.id ?? 0}`}
+        show={show} formatRupiah={formatRupiah}
+        onMoved={() => { showToast("Transfer tercatat."); fetchData(); }} />
 
       <div className={styles.bento}>
         <BalanceCard

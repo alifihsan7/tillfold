@@ -278,6 +278,45 @@ def budget_suggestion(current_user: User = Depends(get_current_user), db: Sessio
     return {"suggestion": result.__dict__ if result else None}
 
 
+@router.get("/outlook")
+def cash_outlook(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Accounts that may run short before the next payday, and what the spending account can set aside."""
+    from app.api.v1.endpoints.subscriptions import get_subscriptions
+    from app.services.cash_outlook import Bill, account_outlook, leftover_to_save
+    from app.services.internal_loans import get_account_balance
+    today = datetime.now(WIB).date()
+    current = next((period for period in list_available_cycles(db, current_user.id, today)
+                    if period["start"] <= str(today) <= period["end"]), None)
+    if not current:
+        return {"payday": None, "accounts": [], "save": None}
+    start, end = date.fromisoformat(current["start"]), date.fromisoformat(current["end"])
+    info = compute_safe_to_spend_metrics(db, current_user.id, start, end, "cycle", today)
+    bills: dict[str, list[Bill]] = {}
+    for item in get_subscriptions(current_user=current_user, db=db).items:
+        if item.is_active and not item.is_paid and item.next_billing_date:
+            bills.setdefault(item.account, []).append(Bill(item.name, item.amount, date.fromisoformat(item.next_billing_date)))
+    spending = info.pocket_account
+    names = set(bills) | ({spending} if spending else set())
+    outlooks, spending_outlook = [], None
+    for name in sorted(names):
+        expected = max(0, (info.projected_spent or info.pocket_spent) - info.pocket_spent) if name == spending else 0
+        high = max(0, (info.projected_high or info.pocket_spent) - info.pocket_spent) if name == spending else 0
+        outlook = account_outlook(name, get_account_balance(db, current_user.id, name), today, end, expected, high, bills.get(name, []))
+        if name == spending:
+            spending_outlook = outlook
+        outlooks.append(outlook)
+    save = leftover_to_save(info.pocket_budget, info.projected_high or info.pocket_spent, info.days_remaining, spending_outlook)
+    return {
+        "payday": str(end + timedelta(days=1)),
+        "accounts": [{
+            **{key: value for key, value in item.__dict__.items() if key != "bills"},
+            "short_on": str(item.short_on) if item.short_on else None,
+            "bills": [{"name": bill.name, "amount": bill.amount, "due": str(bill.due)} for bill in item.bills],
+        } for item in outlooks],
+        "save": {"account": spending, "amount": save, "cycle_start": str(start)} if save else None,
+    }
+
+
 @router.get("/summary", response_model=MonthlySummary)
 def get_monthly_summary(
     month: Optional[str] = Query(None, description="Format YYYY-MM"),

@@ -1,4 +1,4 @@
-.box { position: relative; flex: 0 1 320px; min-width: 0; margin-left: auto; }
+.box { position: relative; flex: 0 1 440px; min-width: 0; margin-left: auto; }
 .field {
   height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; box-sizing: border-box;
   border: 1.5px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-muted);
@@ -16,7 +16,7 @@
   border: 0; border-radius: var(--radius-pill); background: var(--color-control); color: var(--color-ink);
 }
 .panel {
-  position: absolute; z-index: 30; top: 52px; right: 0; width: max(100%, 420px); max-width: calc(100vw - 28px); max-height: min(70vh, 560px);
+  position: absolute; z-index: 30; top: 52px; right: 0; width: max(100%, 520px); max-width: calc(100vw - 28px); max-height: min(70vh, 560px);
   box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px;
   border-radius: 20px; background: var(--color-surface); box-shadow: var(--shadow-float);
   animation: appear var(--duration-fast) var(--ease-out) both;

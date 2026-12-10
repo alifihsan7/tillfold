@@ -99,7 +99,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
   const amountOf = (result: SearchResult) => result.kind === "transaction"
     ? formatSignedRupiah(result.amount, incomingTypes.includes(result.data.type), formatRupiah)
     : result.kind === "goal" ? `Target ${formatRupiah(result.amount)}` : formatRupiah(result.amount);
-  const status = loading ? "Mencari…" : error ? "" : term.length < 2 ? "Ketik minimal 2 karakter. Semua periode ikut dicari."
+  const status = loading ? "Mencari…" : error ? "" : term.length < 2 ? "Ketik minimal 2 karakter untuk mencari. Tambah nominal untuk mencatat."
     : results.length === 0 ? (record ? "" : "Tidak ada hasil. Coba kata lain.") : `${results.length} hasil`;
   const draftAmount = (draft: TransactionDraft) => formatSignedRupiah(draft.amount, draft.type === "income", formatRupiah);
   const draftTotal = drafts.reduce((sum, draft) => sum + (draft.type === "income" ? draft.amount : -draft.amount), 0);
@@ -173,8 +173,8 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
     <div ref={ref} className={styles.box} data-open={shown || undefined}>
       <label className={styles.field}>
         <Glyph name="search" size={18} weight={2.2} />
-        <span className="sr-only">Cari nama, catatan, rekening, atau nominal</span>
-        <input ref={input} type="search" inputMode="search" autoComplete="off" maxLength={120} placeholder="Cari"
+        <span className="sr-only">Cari transaksi, rekening, tagihan, atau catat transaksi baru</span>
+        <input ref={input} type="search" inputMode="search" autoComplete="off" maxLength={120} placeholder="Cari atau catat, misal kopi 18rb"
           role="combobox" aria-expanded={shown} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
           value={query} onChange={(event) => { setQuery(event.target.value); setOpen(true); }}

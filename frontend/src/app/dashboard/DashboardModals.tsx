@@ -5,7 +5,6 @@ import { AuthDialog } from "@/dialogs/AuthDialog";
 import { OnboardingDialog } from "@/dialogs/OnboardingDialog";
 import { BackupDialog } from "@/dialogs/BackupDialog";
 import { ProfileDialog } from "@/dialogs/ProfileDialog";
-import { SearchDialog } from "@/dialogs/SearchDialog";
 import { PaycheckDialog, PaycheckSessionDialog } from "@/dialogs/PaycheckDialogs";
 import { TransferDialog } from "@/dialogs/TransferDialog";
 import { AccountDialog, MainAccountsDialog, ReconcileDialog } from "@/dialogs/AccountDialogs";
@@ -20,10 +19,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
   const {
     profileModalTab,
     summary,
-    isGlobalSearchOpen,
-    setIsGlobalSearchOpen,
-    globalSearchQuery,
-    setGlobalSearchQuery,
     isPaycheckModalOpen,
     setIsPaycheckModalOpen,
     isPayrollSettingsOpen,
@@ -58,7 +53,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
     resetFinancialState,
     endSession,
     fetchData,
-    chooseSearchResult,
     handleAccountEditSuccess,
     showToast,
     formatRupiah,
@@ -66,8 +60,6 @@ export function DashboardModals({ dash, onLogout }: { dash: Dashboard; onLogout?
 
   return (
     <>
-      {isGlobalSearchOpen && currentUser && <SearchDialog query={globalSearchQuery} formatRupiah={formatRupiah}
-        onQueryChange={setGlobalSearchQuery} onClose={() => setIsGlobalSearchOpen(false)} onChoose={chooseSearchResult} />}
       {isPaycheckModalOpen && !activePaycheckSession && !isPayrollSettingsOpen && <PaycheckDialog
         accounts={activeAccounts}
         savedSource={savedPayrollSource?.account}

@@ -41,7 +41,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
   const dash = useFinanceDashboard();
   const {
     activeNav, mainContentRef, loading, dataReady, currentUser, setIsAuthModalOpen, navigateView, sidebarCollapsed, toggleSidebar,
-    selectedPeriod, setSelectedPeriod, setIsGlobalSearchOpen, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
+    selectedPeriod, setSelectedPeriod, chooseSearchResult, isModalOpen, setIsModalOpen, txToEdit, setTxToEdit,
     customAccounts, activeAccounts, categories, overviewAccount, fetchData, showToast, toastMessage, overviewError,
     planSubTab, setIsAddGoalModalOpen, setIsSubModalOpen, txToDelete, setTxToDelete, deleteTxError, setDeleteTxError,
     deleteLoading, handleConfirmDeleteTransaction, formatRupiah,
@@ -74,7 +74,7 @@ export default function FinanceDashboard({ onLogout }: { onLogout?: () => void }
           initial={currentUser?.full_name.charAt(0).toUpperCase()}
           accountLabel={currentUser ? `Akun ${currentUser.full_name}` : "Masuk"}
           actions={accountActions(dash)}
-          onSearch={currentUser ? () => setIsGlobalSearchOpen(true) : undefined}
+          search={currentUser ? { formatRupiah, onChoose: chooseSearchResult } : undefined}
           onSignIn={() => setIsAuthModalOpen(true)}
         />
 

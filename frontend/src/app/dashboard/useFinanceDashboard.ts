@@ -11,7 +11,7 @@ import { GoalItem } from "@/lib/goals";
 import type { CategoryItem } from "@/lib/categories";
 import type { AccountItem } from "@/lib/accounts";
 import type { PeriodOption } from "@/lib/period";
-import type { SearchResult } from "@/dialogs/SearchDialog";
+import type { SearchResult } from "@/shell/SearchBox";
 import {
   authFetch,
   SESSION_EXPIRED_EVENT,
@@ -52,8 +52,6 @@ export function useFinanceDashboard() {
   const dashboardRequestRef = useRef(0);
   const dashboardBusyRef = useRef(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
-  const [globalSearchQuery, setGlobalSearchQuery] = useState("");
   const [isPaycheckModalOpen, setIsPaycheckModalOpen] = useState(false);
   const [isPayrollSettingsOpen, setIsPayrollSettingsOpen] = useState(false);
   const [isSubModalOpen, setIsSubModalOpen] = useState(false);
@@ -319,7 +317,7 @@ export function useFinanceDashboard() {
     setSelectedPeriod({ id: "cycle_current", type: "cycle", label: "Siklus aktif", start: "", end: "", is_current: true });
     observeTransactions([], "guest");
     setOverviewError(null); setLoading(false); setToastMessage(null);
-    setIsModalOpen(false); setIsGlobalSearchOpen(false); setGlobalSearchQuery(""); setIsPaycheckModalOpen(false); setIsPayrollSettingsOpen(false);
+    setIsModalOpen(false); setIsPaycheckModalOpen(false); setIsPayrollSettingsOpen(false);
     setIsSubModalOpen(false); setIsTransferModalOpen(false); setWalletTransferSource(undefined); setWalletReconcileId(undefined);
     setIsAddAccountModalOpen(false); setAccountToEdit(null); setSubToDelete(null); setSubToEdit(null);
     setTxToDelete(null); setTxToEdit(null); setDeleteTxError(""); setDeleteLoading(false);
@@ -562,21 +560,7 @@ export function useFinanceDashboard() {
     };
   }, [currentUser]);
 
-  useEffect(() => {
-    if (!currentUser) return;
-    const openSearch = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || event.repeat ||
-        target?.closest("input, textarea, select, [contenteditable=true]") || document.querySelector('[role="dialog"]')) return;
-      event.preventDefault();
-      setIsGlobalSearchOpen(true);
-    };
-    window.addEventListener("keydown", openSearch);
-    return () => window.removeEventListener("keydown", openSearch);
-  }, [currentUser]);
-
   const chooseSearchResult = (result: SearchResult) => {
-    setIsGlobalSearchOpen(false);
     if (result.kind === "transaction") {
       if (result.data.is_internal_loan_transfer) {
         setActiveNav("Anggaran");
@@ -699,10 +683,6 @@ export function useFinanceDashboard() {
     mainContentRef,
     isModalOpen,
     setIsModalOpen,
-    isGlobalSearchOpen,
-    setIsGlobalSearchOpen,
-    globalSearchQuery,
-    setGlobalSearchQuery,
     isPaycheckModalOpen,
     setIsPaycheckModalOpen,
     isPayrollSettingsOpen,

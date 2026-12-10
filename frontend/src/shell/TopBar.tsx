@@ -6,6 +6,7 @@ import type { PeriodOption } from "@/lib/period";
 import { authFetch } from "@/lib/api";
 import { Button, Field, Menu, MenuLink, MenuOption, RoundButton, Toggle } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
+import { SearchBox, type SearchResult } from "./SearchBox";
 import styles from "./shell.module.css";
 
 export interface AccountAction { label: string; hint?: string; href?: string; disabled?: boolean; onSelect?: () => void }
@@ -103,14 +104,14 @@ export function PeriodMenu({ value, onChange }: { value: PeriodOption; onChange:
   );
 }
 
-export function TopBar({ title, period, action, initial, accountLabel, actions, onSearch, onSignIn }: {
+export function TopBar({ title, period, action, initial, accountLabel, actions, search, onSignIn }: {
   title: string;
   period?: ReactNode;
   action?: ReactNode;
   initial?: string;
   accountLabel: string;
   actions: AccountAction[];
-  onSearch?: () => void;
+  search?: { formatRupiah: (value: number) => string; onChoose: (result: SearchResult) => void };
   onSignIn: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -121,9 +122,9 @@ export function TopBar({ title, period, action, initial, accountLabel, actions, 
         <h1 className={styles.title}>{title}</h1>
         {period}
       </div>
+      {search && <SearchBox {...search} />}
       <div ref={ref} className={styles.tools}>
         {action}
-        {onSearch && <RoundButton label="Cari" onClick={onSearch}><Glyph name="search" weight={2.2} /></RoundButton>}
         <RoundButton label={accountLabel} variant="ink" aria-haspopup={initial ? "menu" : undefined} aria-expanded={initial ? open : undefined}
           onClick={() => initial ? setOpen(!open) : onSignIn()}>
           {initial ?? <Glyph name="user" />}

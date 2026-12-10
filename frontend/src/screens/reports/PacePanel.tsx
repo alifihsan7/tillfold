@@ -46,10 +46,12 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
   const last = elapsed - 1;
   const spent = days[last].cumulative_spent;
   const running = budget.days_remaining > 0 && today <= budget.cycle_end;
-  const projected = running ? Math.round(spent / elapsed * total) : spent;
+  const projected = running ? budget.projected_spent ?? Math.round(spent / elapsed * total) : spent;
+  const range = running && budget.projected_low != null && budget.projected_high != null
+    ? { low: budget.projected_low, high: budget.projected_high } : null;
   const left = budget.pocket_budget - spent;
   const over = budget.pace_status === "warning";
-  const scale = Math.max(budget.pocket_budget, projected, spent) * headroom;
+  const scale = Math.max(budget.pocket_budget, projected, spent, range?.high ?? 0) * headroom;
   const x = (index: number) => (index + 0.5) / total * width;
   const y = (value: number) => height - value / scale * height;
   const line = (values: number[]) => `M0 ${height} ${values.map((value, index) => `L${round(x(index))} ${round(y(value))}`).join(" ")}`;
@@ -77,6 +79,13 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
         <span className={styles.paceBadge} data-status={budget.pace_status}>{statusText[budget.pace_status]}</span>
       </div>
 
+      {running && (
+        <p className={styles.paceLead}>
+          Perkiraan akhir siklus <b>{show(projected)}</b>
+          {range && <>, kisaran {show(range.low)} sampai {show(range.high)}</>}
+          {projected > budget.pocket_budget ? `, lewat ${show(projected - budget.pocket_budget)} dari anggaran.` : "."}
+        </p>
+      )}
       {!running && (
         <p className={styles.paceLead}>
           {left < 0 ? "Siklus selesai. Belanja lewat dari anggaran" : "Siklus selesai. Anggaran tersisa"} <b>{show(Math.abs(left))}</b>
@@ -106,6 +115,7 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
               <line className={styles.budgetLine} x1="0" x2={width} y1={round(y(budget.pocket_budget))} y2={round(y(budget.pocket_budget))} />
               <path className={styles.idealLine} d={line(days.map((day) => day.ideal_pace))} />
               <path className={styles.spentArea} d={`${spentLine} L${round(x(last))} ${height} Z`} />
+              {range && <path className={styles.projectionRange} d={`M${round(x(last))} ${round(y(spent))} L${round(x(total - 1))} ${round(y(range.high))} L${round(x(total - 1))} ${round(y(range.low))} Z`} />}
               {running && <path className={styles.projectionLine} d={`M${round(x(last))} ${round(y(spent))} L${round(x(total - 1))} ${round(y(projected))}`} />}
               <path className={styles.spentLine} d={spentLine} />
               <line className={styles.guide} x1={round(x(chosen))} x2={round(x(chosen))} y1="0" y2={height} />
@@ -136,6 +146,7 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
             <span><i data-line="spent" />Terpakai</span>
             <span><i data-line="ideal" />Batas ideal</span>
             {running && <span><i data-line="projection" />Proyeksi</span>}
+            {range && <span><i data-line="range" />Kisaran</span>}
           </div>
         </div>
       </div>

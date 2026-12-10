@@ -31,6 +31,9 @@ export interface MonthlySummary {
     safe_daily: number;
     pace_status: "ahead" | "on_track" | "warning";
     ideal_pace_today: number;
+    projected_spent?: number | null;
+    projected_low?: number | null;
+    projected_high?: number | null;
     burn_chart: {
       day: number;
       date: string;

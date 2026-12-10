@@ -151,6 +151,7 @@
 .idealLine { fill: none; stroke: #1f7a4a; stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
 .spentArea { fill: rgb(14 15 12 / 0.08); animation: fade-in var(--duration-slow) ease both; }
 .panel[data-state="alert"] .spentArea { fill: rgb(180 68 31 / 0.16); }
+.projectionRange { fill: color-mix(in srgb, var(--line) 16%, transparent); stroke: none; }
 .projectionLine { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .spentLine {
   fill: none; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
@@ -173,6 +174,7 @@
 .burnLegend i { width: 14px; height: 0; border-top: 3px solid var(--line); }
 .burnLegend i[data-line="ideal"] { border-top: 2px dashed #1f7a4a; }
 .burnLegend i[data-line="projection"] { border-top: 2px dotted var(--line); }
+.burnLegend i[data-line="range"] { height: 8px; border-top: 0; border-radius: 2px; background: color-mix(in srgb, var(--line) 22%, transparent); }
 .dayGrid { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: var(--color-inset); }
 .dayTitle { margin: 0; font-size: 15px; font-weight: 700; }
 .dayGrid table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }

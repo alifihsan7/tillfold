@@ -134,3 +134,8 @@
 /* Brand marks of the bills a pocket pays for, so a pocket of subscriptions reads at a glance. */
 .billMark { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--service-bg); box-shadow: 0 0 0 2px var(--color-surface); }
 .billMark img { width: 14px; height: 14px; object-fit: contain; display: block; filter: var(--service-logo-filter); }
+
+.suggestion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px; border-radius: 24px; background: var(--color-surface); }
+.suggestion > div:first-child { flex: 1 1 420px; min-width: 0; }
+.suggestion h2 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+.suggestion p { margin: 0; font-size: 14px; color: #5c6054; }

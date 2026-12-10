@@ -14,6 +14,7 @@ export interface BudgetTopUp {
   daysRemaining: number;
   remainingBudget: number;
   budgetAfterSpending: number;
+  suggested?: number;
 }
 
 const presets = [50_000, 100_000, 200_000];
@@ -26,7 +27,7 @@ export function BudgetTopUpDialog({ topUp, formatRupiah, onClose, onSaved }: {
   onSaved: () => void;
 }) {
   const { account, cycleStart, available, currentDailyLimit, daysRemaining, remainingBudget, budgetAfterSpending } = topUp;
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(topUp.suggested ? groupDigits(Math.min(topUp.suggested, available)) : "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const requestId = useRef<string | null>(null);

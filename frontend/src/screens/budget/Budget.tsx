@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { BudgetTopUpDialog, type BudgetTopUp } from "@/dialogs/BudgetTopUpDialog";
 import { accountRole } from "@/lib/accounts";
+import { authFetch } from "@/lib/api";
 import { faceVars, findInstitution } from "@/lib/institutions";
 import { todayWib } from "@/lib/transactionCalendar";
 import { AccountMark, Button } from "@/ui";
@@ -13,6 +14,9 @@ import { LimitCard, limitFrom, limitStyles } from "../shared/LimitCard";
 import { LoanBoard } from "./LoanBoard";
 import { PocketBoard } from "./PocketBoard";
 import styles from "./budget.module.css";
+
+interface BudgetSuggestion { amount: number; current: number; typical_spent: number; cycles: number; over_budget: number }
+const dismissedKey = "tillfold.dismissedBudgetSuggestion";
 
 const stashTypes = [
   { label: "Investasi", types: ["investasi"] },
@@ -27,6 +31,17 @@ export function Budget({ dash }: { dash: Dashboard }) {
     fetchData, formatRupiah,
   } = dash;
   const [topUp, setTopUp] = useState<BudgetTopUp | null>(null);
+  const [suggestion, setSuggestion] = useState<BudgetSuggestion | null>(null);
+  const [dismissed, setDismissed] = useState("");
+  useEffect(() => { setDismissed(localStorage.getItem(dismissedKey) ?? ""); }, []);
+  useEffect(() => {
+    const request = new AbortController();
+    authFetch("/api/v1/analytics/budget-suggestion", { signal: request.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { suggestion?: BudgetSuggestion | null } | null) => { if (!request.signal.aborted) setSuggestion(data?.suggestion ?? null); })
+      .catch(() => undefined);
+    return () => request.abort();
+  }, [summary.start_date, pocketsRefreshSignal]);
   const budget = summary.safe_to_spend;
   const today = todayWib();
   const typeOf = (name: string) => customAccounts.find((account) => account.name.toLowerCase() === name.toLowerCase())?.type;
@@ -50,6 +65,10 @@ export function Budget({ dash }: { dash: Dashboard }) {
   const done = transfers.filter((share) => share.pending === 0).length;
   const budgetAccountId = customAccounts.find((account) => account.name === budget?.pocket_account)?.id;
   const budgetCategories = categories.filter((item) => item.type === "expense" && item.pocket_id != null);
+  const suggestionKey = suggestion ? `${suggestion.amount}-${suggestion.current}` : "";
+  const showSuggestion = suggestion && suggestionKey !== dismissed && budget?.pocket_account;
+  const raise = suggestion ? suggestion.amount - suggestion.current : 0;
+  const dismissSuggestion = () => { localStorage.setItem(dismissedKey, suggestionKey); setDismissed(suggestionKey); };
 
   return (
     <div className={styles.page}>
@@ -117,6 +136,28 @@ export function Budget({ dash }: { dash: Dashboard }) {
             </>}
         </FoldedCard>
       </div>
+
+      {showSuggestion && (
+        <section className={styles.suggestion} aria-labelledby="budget-suggest">
+          <div>
+            <h2 id="budget-suggest">Usulan anggaran belanja</h2>
+            <p>
+              {raise > 0
+                ? `Biasanya kamu belanja sekitar ${formatRupiah(suggestion.typical_spent)} per siklus.${suggestion.over_budget ? ` Anggaran terlewati di ${suggestion.over_budget} dari ${suggestion.cycles} siklus terakhir.` : ""}`
+                : `Belanjamu ${suggestion.cycles} siklus terakhir biasanya sekitar ${formatRupiah(suggestion.typical_spent)}, jauh di bawah anggaran ${formatRupiah(suggestion.current)}.`}
+              {` Saat membagi gaji berikutnya, sisakan sekitar ${formatRupiah(suggestion.amount)} di ${budget.pocket_account}.`}
+            </p>
+          </div>
+          <div className={styles.actions}>
+            <Button size="sm" onClick={dismissSuggestion}>Abaikan</Button>
+            {raise > 0 && topUpOption && (
+              <Button variant="ink" size="sm" onClick={() => setTopUp({ ...topUpOption, suggested: raise })}>
+                Tambah {formatRupiah(Math.min(raise, topUpOption.available))} siklus ini
+              </Button>
+            )}
+          </div>
+        </section>
+      )}
 
       <PocketBoard accounts={activeAccounts} categories={categories} bills={subsData.items} goals={goals}
         cycleStart={summary.start_date} cycleEnd={summary.end_date} refreshSignal={pocketsRefreshSignal}

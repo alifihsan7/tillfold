@@ -223,7 +223,7 @@
   .panel { padding: 18px 14px; }
 }
 /* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
-@media (max-width: 560px) { .resultMain p { font-size: min(36px, 9.4vw); } }
+@media (max-width: 560px) { .resultMain p { font-size: min(36px, 8.6vw); } }
 @media (prefers-reduced-motion: reduce) {
   .panel, .inBar, .outBar, .donut, .categoryList li, .track span, .spentArea, .spentLine { animation: none; }
   .marker, .inBar, .outBar { transition: none; }
@@ -238,4 +238,20 @@
   .categoryList button { padding: 10px 0; border-radius: 0; background: none; }
   .categoryList li + li { border-top: 1px solid var(--color-line); }
   .rank { display: none; }
+}
+
+@media (max-width: 560px) {
+  .resultStats { flex: 1 1 100%; width: 100%; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 0; }
+  .resultStats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .resultStats dt { font-size: 13px; }
+  .resultStats dd { margin: 0; font-size: 15px; }
+
+  .page { gap: 12px; }
+  .result { gap: 16px; }
+  .panel { padding: 18px; }
+  .controls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .seriesToggle { justify-content: center; }
+  .controls .segments { grid-column: 1 / -1; display: flex; }
+  .controls .segments button { flex: 1; }
+  .resultMain { flex: 1 1 100%; }
 }

@@ -131,7 +131,7 @@ export function AccountsTab({ dash, pocketsOf, pocketsLoaded }: {
                 </div>
                 <div>
                   <p className={styles.balance} data-negative={balance < 0 || undefined}>{formatRupiah(balance)}</p>
-                  <p className={styles.pocketLine}>
+                  <p className={styles.pocketLine} data-empty={(pocketsLoaded && !pockets.length && !account.is_archived) || undefined}>
                     {account.is_archived ? "Diarsipkan · riwayat tetap tersimpan"
                       : !pocketsLoaded ? <Bone w={120} h={12} />
                       : pockets.length ? `${pockets.length} kantong · kas bebas ${formatRupiah(freeBalance)}` : "Tanpa kantong"}
@@ -145,7 +145,7 @@ export function AccountsTab({ dash, pocketsOf, pocketsLoaded }: {
                 <div className={styles.cardActions}>
                   {!account.is_archived && account.id && (
                     <Button variant="ink" size="md" aria-label={`Cocokkan saldo ${account.name}`} onClick={() => setWalletReconcileId(account.id)}>
-                      Cocokkan saldo
+                      <span>Cocokkan<span className={styles.wide}> saldo</span></span>
                     </Button>
                   )}
                   <Button size="md" aria-label={`${account.is_archived ? "Aktifkan kembali" : "Arsipkan"} rekening ${account.name}`}

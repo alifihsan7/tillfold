@@ -159,12 +159,26 @@
 }
 @media (max-width: 600px) {
   .accountGrid, .categoryGrid { grid-template-columns: minmax(0, 1fr); }
-  .accountCard { min-height: 0; gap: 10px; padding: 14px 16px 16px; border-radius: 22px; }
-  .accountCard .balance { font-size: 20px; }
-  .accountCard .cardActions > * { flex: 1 1 0; }
+  .accountCard { min-height: 0; }
   .totalMain p { font-size: 32px; }
   .panel { padding: 20px 18px; }
 }
 /* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
 @media (max-width: 560px) { .totalMain p { font-size: min(36px, 9.4vw); } }
 @media (prefers-reduced-motion: reduce) { .accountCard, .categoryCard, .pocketGroup, .panel { animation: none; } }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .accountGrid { gap: 8px; }
+  .accountCard { flex-flow: row wrap; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 20px; }
+  .accountCard .accountHead { flex: 1 1 100%; }
+  .accountCard > div:nth-child(2) { flex: 1 1 auto; }
+  .accountCard .balance { font-size: 18px; }
+  .accountCard .badges { order: 1; flex: 1 1 100%; }
+  .pocketLine[data-empty], .wide { display: none; }
+  .accountCard .cardActions { margin: 0 0 0 auto; gap: 4px; }
+  .accountCard .cardActions > button, .accountCard .cardActions > button:first-child:not(:only-child) { flex: none; height: 36px; padding: 0 12px; background: var(--color-control); color: var(--color-ink); font-size: 12px; }
+  .accountCard .rowActions button { background: none; }
+  .tabs[data-placement="page"] button { flex: 1 1 0; padding: 0 4px; }
+  .tabs[data-placement="page"] button span { display: none; }
+}

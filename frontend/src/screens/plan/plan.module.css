@@ -181,3 +181,15 @@ small.sub { margin-top: 2px; font-size: 13px; }
   .card .pill:not([data-linked]) { background: var(--color-inset); }
   .notes:empty { display: none; }
 }
+
+@media (max-width: 560px) {
+  .sumStats { flex: 1 1 100%; width: 100%; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 0; }
+  .sumStats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .sumStats dt { font-size: 13px; }
+  .sumStats dd { margin: 0; font-size: 15px; }
+
+  .sumMain { min-width: 0; }
+  .sumHead { gap: 16px; }
+  .panelHead { padding: 0 4px; }
+  .cardHead .rowActions { gap: 0; margin-right: -10px; }
+}

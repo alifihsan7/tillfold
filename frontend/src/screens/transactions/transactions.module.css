@@ -144,3 +144,17 @@
   .accountPick { display: block; }
   .divider { display: none; }
 }
+
+@media (max-width: 560px) {
+  .figures { flex: 1 1 100%; width: 100%; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 0; }
+  .figures > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .figures dt { font-size: 13px; }
+  .figures dd { margin: 0; font-size: 15px; }
+
+  .net { flex: 1 1 100%; }
+  .total, .groupHead span[data-single] { display: none; }
+  .net h2 { white-space: nowrap; }
+  .list { padding: 16px 18px; gap: 14px; }
+  .barWrap { order: 1; flex: 1 1 100%; }
+  .summary > .figures { order: 2; }
+}

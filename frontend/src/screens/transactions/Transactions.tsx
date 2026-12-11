@@ -173,7 +173,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
       <div className={styles.summaryWrap}>
         <section className={styles.summary} aria-labelledby="ledger-summary">
           <div className={styles.net}>
-            <h2 id="ledger-summary">Selisih · {rangeLabel}{ready && ` · ${history.total} transaksi`}</h2>
+            <h2 id="ledger-summary">Selisih · {rangeLabel}{ready && <span className={styles.total}> · {history.total} transaksi</span>}</h2>
             <p aria-live="polite">{ready ? signed(history.net) : <Bone w={190} h={40} className={skeletonStyles.night} />}</p>
           </div>
           <dl className={styles.figures}>
@@ -284,7 +284,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
             <div key={group.date || "sorted"} className={styles.group}>
               <div className={styles.groupHead}>
                 <h3>{byDate ? dayLabel(group.date) : sort === "amount-desc" ? "Nominal terbesar dulu" : "Nominal terkecil dulu"}</h3>
-                {byDate && <span>{signed(groupNet(group.rows))}</span>}
+                {byDate && <span data-single={group.rows.length === 1 || undefined}>{signed(groupNet(group.rows))}</span>}
               </div>
               {group.rows.map((tx) => (
                 <TransactionRow key={tx.id} tx={tx} categories={categories} accountType={typeOf(tx.account)} showDate={!byDate}

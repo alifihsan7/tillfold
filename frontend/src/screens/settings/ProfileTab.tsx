@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Dashboard } from "@/app/dashboard/useFinanceDashboard";
 import { apiErrorMessage, authFetch } from "@/lib/api";
 import { Button, ButtonLink, ConfirmDialog } from "@/ui";
+import { AiConnections } from "./AiConnections";
 import styles from "./settings.module.css";
 
 const serviceEmail = "tillfold@tillfold.iam.gserviceaccount.com";
@@ -201,34 +202,37 @@ export function ProfileTab({ dash }: { dash: Dashboard }) {
         <ReceiptRadar telegramLink={currentUser.telegram_chat_id ?? null} onConnectTelegram={() => openProfile("telegram")} onNotice={showToast} />
       </div>
 
-      <section aria-labelledby="sheets-title" className={styles.panel}>
-        <div className={styles.panelHead}>
-          <div>
-            <h2 id="sheets-title">Google Sheets</h2>
-            <p>Kirim laporan siklus dan transaksinya ke spreadsheet pribadi.</p>
+      <div className={styles.profileColumn}>
+        <AiConnections onNotice={showToast} />
+        <section aria-labelledby="sheets-title" className={styles.panel}>
+          <div className={styles.panelHead}>
+            <div>
+              <h2 id="sheets-title">Google Sheets</h2>
+              <p>Kirim laporan siklus dan transaksinya ke spreadsheet pribadi.</p>
+            </div>
+            <span className={styles.status} data-on={Boolean(sheetId) || undefined}>{sheetId ? "Terhubung" : "Belum terhubung"}</span>
           </div>
-          <span className={styles.status} data-on={Boolean(sheetId) || undefined}>{sheetId ? "Terhubung" : "Belum terhubung"}</span>
-        </div>
-        {sheetId && (
-          <dl className={styles.facts}>
-            <div><dt>ID spreadsheet</dt><dd>{sheetId}</dd></div>
-          </dl>
-        )}
-        <div className={styles.buttons}>
-          {sheetId ? <>
-            <Button variant="ink" size="md" disabled={isSyncingSheets} onClick={handleSyncSheets}>{isSyncingSheets ? "Menyinkronkan…" : "Sinkronkan sekarang"}</Button>
-            <ButtonLink size="md" href={`https://docs.google.com/spreadsheets/d/${sheetId}`} target="_blank" rel="noopener noreferrer">Buka spreadsheet</ButtonLink>
-            <Button size="md" onClick={() => openProfile("sheets")}>Ganti spreadsheet</Button>
-          </> : <Button variant="ink" size="md" onClick={() => openProfile("sheets")}>Tautkan spreadsheet</Button>}
-        </div>
-        <div className={styles.shareBox}>
-          <p>Untuk spreadsheet baru, beri akses <b>Editor</b> ke email ini lewat tombol Bagikan di Google Sheets.</p>
-          <div className={styles.copyRow}>
-            <code>{serviceEmail}</code>
-            <Button variant="white" size="sm" onClick={handleCopySettingsEmail}>{copiedSettingsEmail ? "Tersalin" : "Salin"}</Button>
+          {sheetId && (
+            <dl className={styles.facts}>
+              <div><dt>ID spreadsheet</dt><dd>{sheetId}</dd></div>
+            </dl>
+          )}
+          <div className={styles.buttons}>
+            {sheetId ? <>
+              <Button variant="ink" size="md" disabled={isSyncingSheets} onClick={handleSyncSheets}>{isSyncingSheets ? "Menyinkronkan…" : "Sinkronkan sekarang"}</Button>
+              <ButtonLink size="md" href={`https://docs.google.com/spreadsheets/d/${sheetId}`} target="_blank" rel="noopener noreferrer">Buka spreadsheet</ButtonLink>
+              <Button size="md" onClick={() => openProfile("sheets")}>Ganti spreadsheet</Button>
+            </> : <Button variant="ink" size="md" onClick={() => openProfile("sheets")}>Tautkan spreadsheet</Button>}
           </div>
-        </div>
-      </section>
+          <div className={styles.shareBox}>
+            <p>Untuk spreadsheet baru, beri akses <b>Editor</b> ke email ini lewat tombol Bagikan di Google Sheets.</p>
+            <div className={styles.copyRow}>
+              <code>{serviceEmail}</code>
+              <Button variant="white" size="sm" onClick={handleCopySettingsEmail}>{copiedSettingsEmail ? "Tersalin" : "Salin"}</Button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Kebijakan privasi" updated="1 Desember 2026">
+    <LegalPage title="Kebijakan privasi" updated="11 Desember 2026">
       <p>
         Tillfold adalah catatan keuangan pribadi. Halaman ini menjelaskan data yang disimpan,
         layanan pihak ketiga yang ikut memprosesnya, dan apa yang bisa kamu atur sendiri.
@@ -41,6 +41,10 @@ export default function PrivacyPage() {
           <strong>Google Sheets.</strong> Kalau kamu menautkan spreadsheet, laporan siklus dan transaksi dikirim ke spreadsheet
           yang kamu tentukan.
         </li>
+        <li>
+          <strong>Koneksi AI.</strong> Kalau kamu menghubungkan aplikasi AI seperti Claude, catatan yang diminta dikirim ke
+          aplikasi itu dan diproses menurut kebijakan penyedianya. Kamu yang memilih izinnya: baca saja atau baca dan ubah.
+        </li>
       </ul>
 
       <h2>Yang tidak dilakukan</h2>
@@ -52,7 +56,7 @@ export default function PrivacyPage() {
       <h2>Kendali kamu</h2>
       <ul>
         <li>Kamu bisa mengunduh backup seluruh data dalam format JSON dari menu Backup di dashboard.</li>
-        <li>Koneksi Telegram, Gmail, dan Google Sheets bisa diputus dari pengaturan akun.</li>
+        <li>Koneksi Telegram, Gmail, Google Sheets, dan AI bisa diputus dari pengaturan akun.</li>
         <li>
           Kamu bisa menghapus akun dari Profil, lalu Hapus akun. Akun, rekening, transaksi, dan semua koneksi terhapus
           permanen. Data yang sudah terkirim ke Google Sheets milikmu tetap ada di spreadsheet itu.

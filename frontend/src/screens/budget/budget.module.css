@@ -143,3 +143,13 @@
 .suggestion > div:first-child { flex: 1 1 420px; min-width: 0; }
 .suggestion h2 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
 .suggestion p { margin: 0; font-size: 14px; color: #5c6054; }
+.accountPick { display: none; }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .accountPick { display: block; }
+  .accountChips { display: none; }
+  .board { padding: 18px 16px; }
+  .totals { gap: 10px 22px; }
+  .pocketHead { min-height: 0; }
+}

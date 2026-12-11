@@ -10,7 +10,7 @@ import { getPockets, type PocketItem, type PocketsSummaryResponse } from "@/lib/
 import type { CategoryItem } from "@/lib/categories";
 import { summarizePocketCash } from "@/lib/pocketCashSummary";
 import type { SubscriptionItem } from "@/lib/subscriptions";
-import { AccountMark, Button, CategoryTile, Chip } from "@/ui";
+import { AccountMark, Button, CategoryTile, Chip, Dropdown } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import styles from "./budget.module.css";
 
@@ -90,7 +90,11 @@ export function PocketBoard({ accounts, categories, bills, goals, cycleStart, cy
         </div>
       </div>
 
-      <div className={styles.actions} role="group" aria-label="Rekening induk">
+      <div className={styles.accountPick}>
+        <Dropdown label="Rekening induk" prefix="Rekening:" value={String(selected.id)} onChange={(id) => setSelectedId(Number(id))}
+          options={choices.map((account) => ({ value: String(account.id), label: account.name, lead: <AccountMark name={account.name} type={account.type} /> }))} />
+      </div>
+      <div className={`${styles.actions} ${styles.accountChips}`} role="group" aria-label="Rekening induk">
         {choices.map((account) => (
           <Chip key={account.id} solid selected={account.id === selected.id} lead={<AccountMark name={account.name} type={account.type} />}
             onClick={() => setSelectedId(account.id)}>

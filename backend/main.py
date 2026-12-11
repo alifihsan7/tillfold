@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.api.v1.router import api_router
+from app.mcp import oauth as mcp_oauth, server as mcp_server
 from app.db.session import engine, Base
 from app.db.user_schema import ensure_user_session_schema
 from app.db.pocket_schema import ensure_pocket_subscription_schema
@@ -24,6 +25,7 @@ import app.models.pocket
 import app.models.sheets_cycle
 import app.models.jago_pocket
 import app.models.internal_loan
+import app.models.mcp
 
 from app.db.pocket_schema import ensure_pocket_schema, ensure_pocket_subscription_schema
 from app.db.internal_loan_schema import ensure_internal_loan_schema
@@ -120,11 +122,13 @@ async def add_security_headers(request: Request, call_next):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    # The consent page must not be framed, or a hidden overlay could steal the approval click.
+    framing = "'none'" if request.url.path.startswith("/hubungkan") else "'self' https://web.telegram.org https://*.telegram.org"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://telegram.org https://accounts.google.com; "
         "frame-src 'self' https://accounts.google.com; "
-        "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; "
+        f"frame-ancestors {framing}; "
         "style-src 'self' 'unsafe-inline' https://accounts.google.com; "
         "img-src 'self' data: https:; "
         "font-src 'self' data:; "
@@ -134,6 +138,9 @@ async def add_security_headers(request: Request, call_next):
 
 # Include API Router
 app.include_router(api_router, prefix=settings.API_V1_STR)
+app.include_router(mcp_oauth.api, prefix=f"{settings.API_V1_STR}/ai")
+app.include_router(mcp_oauth.router)
+app.include_router(mcp_server.router)
 
 # Serve Frontend static files if present
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "static")
@@ -160,6 +167,8 @@ if os.path.exists(INDEX_PATH):
 @app.get("/privasi/", include_in_schema=False)
 @app.get("/syarat", include_in_schema=False)
 @app.get("/syarat/", include_in_schema=False)
+@app.get("/hubungkan", include_in_schema=False)
+@app.get("/hubungkan/", include_in_schema=False)
 def frontend_page(request: Request):
     page = request.url.path.strip("/")
     page_path = os.path.join(STATIC_DIR, f"{page}.html")

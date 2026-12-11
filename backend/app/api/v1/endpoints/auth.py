@@ -16,6 +16,7 @@ from google.auth.transport import requests as google_requests
 
 from app.db.session import get_db
 from app.models.receipt_radar import ReceiptGmailConnection, ReceiptGmailConsent, ReceiptRadarAddress, ReceiptRadarDraft
+from app.models.mcp import McpGrant
 from app.models.user import User, TelegramAmountDraft, TelegramLink, TelegramProcessedMessage
 from app.core.helpers import extract_spreadsheet_id
 from app.services.telegram_link import create_link
@@ -411,6 +412,7 @@ def delete_my_account(
     user_id = current_user.id
 
     db.query(TelegramLink).filter(TelegramLink.user_id == user_id).delete()
+    db.query(McpGrant).filter(McpGrant.user_id == user_id).delete()
 
     db.query(ReceiptGmailConnection).filter(ReceiptGmailConnection.user_id == user_id).delete()
     db.query(ReceiptGmailConsent).filter(ReceiptGmailConsent.user_id == user_id).delete()

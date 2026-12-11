@@ -44,7 +44,7 @@ function BalanceCard({ total, income, expense, accountCount, hidden, show, onTog
         <dl className={styles.figures}>
           <div><dt>Pemasukan</dt><dd>{show(income)}</dd></div>
           <div><dt>Pengeluaran</dt><dd>{show(expense)}</dd></div>
-          <div><dt>Selisih</dt><dd>{show(income - expense)}</dd></div>
+          <div className={styles.net}><dt>Selisih</dt><dd>{show(income - expense)}</dd></div>
         </dl>
         <div className={styles.balanceActions}>
           <Button variant="light" onClick={onAdd}><Glyph name="plus" size={16} weight={2.4} />Catat transaksi</Button>

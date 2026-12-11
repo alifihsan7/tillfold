@@ -66,3 +66,21 @@
 
 .bannerActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .banner[data-tone="short"] { box-shadow: inset 0 0 0 2px var(--color-negative); }
+.notices { display: contents; }
+.noticeMore { display: none; }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .page, .bento { gap: 12px; }
+  .banner { gap: 8px 12px; padding: 14px 16px; }
+  .bannerText { gap: 2px 8px; }
+  .notices { display: flex; flex-direction: column; gap: 8px; }
+  .notices:not([data-open]) .banner:nth-child(n+2) { display: none; }
+  .noticeMore { display: block; align-self: center; min-height: 40px; padding: 0 16px; border: 0; background: none; font-size: 13px; font-weight: 700; color: var(--color-ink-soft); }
+  .balance { padding: 22px 20px; }
+  .figures { gap: 24px; }
+  .net { display: none; }
+  .recent { padding: 18px 18px 8px; }
+  .recentList > :nth-child(n+5) { display: none; }
+  .walletActions { flex-wrap: wrap; }
+}

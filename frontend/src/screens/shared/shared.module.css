@@ -16,11 +16,12 @@
 .amount[data-flow="move"] { color: #4a4d44; }
 .rowActions { display: flex; gap: 4px; }
 @media (max-width: 560px) {
-  .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon text actions" "icon amount actions"; column-gap: 12px; row-gap: 2px; }
+  .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon text amount" "icon text actions"; column-gap: 12px; row-gap: 0; }
   .rowIcon { grid-area: icon; align-self: center; }
-  .rowText { grid-area: text; }
-  .amount { grid-area: amount; }
-  .rowActions { grid-area: actions; align-self: center; }
+  .rowText { grid-area: text; align-self: center; }
+  .amount { grid-area: amount; justify-self: end; }
+  .rowActions { grid-area: actions; justify-self: end; margin-right: -8px; }
+  .row .rowActions button { width: 36px; background: none; color: var(--color-muted); }
 }
 
 .stack { display: flex; flex-direction: column; gap: 10px; --peek: 50px; }

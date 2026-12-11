@@ -29,6 +29,7 @@ export function OutlookNotices({ accounts, balances, spendingAccount, refreshKey
 }) {
   const [outlook, setOutlook] = useState<CashOutlook | null>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
   const [move, setMove] = useState<Move | null>(null);
 
   useEffect(() => {
@@ -61,7 +62,10 @@ export function OutlookNotices({ accounts, balances, spendingAccount, refreshKey
   const save = outlook.save && !dismissed.includes(`save-${outlook.save.account}-${payday}`) ? outlook.save : null;
   if (!risky.length && !save && !move) return null;
 
+  const extra = risky.length + (save ? 1 : 0) - 1;
+
   return <>
+    <div className={styles.notices} data-open={open || undefined}>
     {risky.map((item) => {
       const key = `${item.status}-${item.account}-${payday}`;
       const bills = item.bills;
@@ -105,6 +109,12 @@ export function OutlookNotices({ accounts, balances, spendingAccount, refreshKey
         </div>
       </div>
     )}
+    {extra > 0 && (
+      <button type="button" className={styles.noticeMore} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Ringkas" : `${extra} info lainnya`}
+      </button>
+    )}
+    </div>
     {move && (
       <TransferDialog accounts={accounts} initialFrom={move.from} initialTo={move.to} initialAmount={move.amount} initialNote={move.note}
         spendingAccount={spendingAccount} formatRupiah={formatRupiah} onClose={() => setMove(null)}

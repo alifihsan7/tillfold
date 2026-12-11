@@ -56,6 +56,12 @@
 .moreText strong { font-size: 14px; }
 .moreText small { font-size: 12px; opacity: 0.88; }
 .moreAmount { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* On narrow phones the total moves under the label so "17 rekening lainnya" stays on one line. */
+@media (max-width: 400px) {
+  .more { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
+  .moreCount { grid-row: span 2; }
+  .moreAmount { grid-column: 2; }
+}
 .moreCount { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); font-size: 13px; font-weight: 700; }
 .moreList { margin: 0; padding: 6px; list-style: none; max-height: 232px; overflow-y: auto; display: flex; flex-direction: column; border-radius: 20px; background: var(--color-surface); animation: pop-in var(--duration-fast) var(--ease-out) both; }
 .moreItem { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 0; border-radius: 14px; background: transparent; text-align: left; color: var(--color-ink); }

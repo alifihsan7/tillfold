@@ -52,12 +52,14 @@
 .empty p { margin: 0; font-size: 14px; color: var(--color-muted); }
 
 .wallet { display: flex; flex-direction: column; gap: 12px; padding: 22px 18px 18px; border-radius: 28px; background: var(--color-sunken); }
-.walletHead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
-.walletHead div { display: flex; align-items: baseline; gap: 8px; }
-.walletHead h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.walletHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.walletHead div { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.walletHead h2 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .walletHead small { font-size: 13px; color: #4a4d44; }
 .walletActions { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 
+/* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
+@media (max-width: 560px) { .total { font-size: min(36px, 9.4vw); } }
 @media (prefers-reduced-motion: reduce) {
   .fold, .flow { animation: none; }
 }

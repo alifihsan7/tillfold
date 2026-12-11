@@ -148,7 +148,17 @@ small.sub { margin-top: 2px; font-size: 13px; }
   .sumHead { padding-right: 40px; }
   .tabs button { padding: 0 10px; }
 }
-@media (max-width: 560px) { .panel { padding: 18px 14px; } }
+@media (max-width: 560px) {
+  .panel { padding: 18px 14px; }
+  .card { padding: 16px; }
+  /* The name gets the width between icon and buttons; its tags drop to a full-width line below. */
+  .cardHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 10px; }
+  .cardHead .cardTitle { display: contents; }
+  .cardHead .pills { grid-column: 1 / -1; }
+  .cardHead .rowActions { grid-column: 3; grid-row: 1; }
+}
+/* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
+@media (max-width: 560px) { .sumMain p { font-size: min(36px, 9.4vw); } }
 @media (prefers-reduced-motion: reduce) { .card, .dueDays li, .stack > span > span, .meter span { animation: none; } }
 
 .suggestList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

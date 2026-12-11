@@ -230,3 +230,12 @@
 }
 
 .accountFilter { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .extra { display: none; }
+  .categoryList { gap: 0; }
+  .categoryList button { padding: 10px 0; border-radius: 0; background: none; }
+  .categoryList li + li { border-top: 1px solid var(--color-line); }
+  .rank { display: none; }
+}

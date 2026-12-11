@@ -55,9 +55,9 @@ export function CategoryPanel({ shares, byAccount, categories, total: allTotal, 
       <div className={styles.panelHead}>
         <div>
           <h2 id="category-title">Pengeluaran per kategori</h2>
-          <p>{account ? `Dari ${account}, diurutkan dari yang paling besar.` : "Semua kategori, diurutkan dari yang paling besar."}</p>
+          <p className={styles.extra}>{account ? `Dari ${account}, diurutkan dari yang paling besar.` : "Semua kategori, diurutkan dari yang paling besar."}</p>
         </div>
-        <span className={styles.count}>{rows.length} kategori</span>
+        <span className={`${styles.count} ${styles.extra}`}>{rows.length} kategori</span>
       </div>
 
       {accounts.length > 1 && (
@@ -77,7 +77,7 @@ export function CategoryPanel({ shares, byAccount, categories, total: allTotal, 
               aria-label={`Diagram lingkaran pengeluaran per kategori: ${rows.map((row) => `${row.category} ${shareOf(row.total)}`).join(", ")}`}>
               <div><span>Total</span><b>{show(total)}</b></div>
             </div>
-            <p>{rows.length >= leadCount
+            <p className={styles.extra}>{rows.length >= leadCount
               ? `${leadCount} kategori teratas memakai ${Math.round(top / Math.max(1, total) * 100)}% pengeluaran. Paling besar ${rows[0].category}.`
               : `Pengeluaran ${account ?? "periode ini"} per kategori.`}</p>
           </div>

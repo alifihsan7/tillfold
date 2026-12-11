@@ -75,7 +75,7 @@ export function CashFlowPanel({ trend, start, end, today, transactions, show, on
       <div className={styles.panelHead}>
         <div>
           <h2 id="flow-title">{grain === "daily" ? "Arus kas harian" : "Arus kas mingguan"}</h2>
-          <p>Pemasukan dan pengeluaran sepanjang periode. Transfer dan saldo awal di luar arus kas.</p>
+          <p className={styles.extra}>Pemasukan dan pengeluaran sepanjang periode. Transfer dan saldo awal di luar arus kas.</p>
         </div>
         <div className={styles.controls}>
           <button type="button" className={styles.seriesToggle} data-series="in" aria-pressed={showIncome}
@@ -120,7 +120,7 @@ export function CashFlowPanel({ trend, start, end, today, transactions, show, on
               </span>
             ))}
           </div>
-          <p className={styles.caption}>
+          <p className={`${styles.caption} ${styles.extra}`}>
             Pemasukan di atas garis, pengeluaran di bawah. Skala atas dan bawah dibuat terpisah supaya pengeluaran harian tetap terbaca.
             {upcoming > 0 && " Garis putus-putus berarti tanggal mendatang."}
           </p>
@@ -145,7 +145,7 @@ export function CashFlowPanel({ trend, start, end, today, transactions, show, on
       </div>
 
       {(peak || upcoming > 0) && (
-        <p className={styles.note}>
+        <p className={`${styles.note} ${styles.extra}`}>
           {peak && `Pengeluaran tertinggi: ${labelOf(peak)}, ${show(peak.expense)}.`}
           {upcoming > 0 && ` ${upcoming} ${unit} lagi belum berjalan.`}
         </p>

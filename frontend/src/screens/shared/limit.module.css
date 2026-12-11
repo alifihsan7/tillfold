@@ -35,4 +35,11 @@
 .source span:first-child small { font-size: 13px; color: #1f2a24; }
 .source b { flex: none; }
 @media (max-width: 480px) { .inset { gap: 8px; } .inset dd { font-size: 13px; } }
+/* Three amounts no longer fit side by side, so each takes its own line with the figure on the right. */
+@media (max-width: 440px) {
+  .inset[data-wide] { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .inset[data-wide] > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .inset[data-wide] dd { margin: 0; font-size: 14px; }
+  .limit { --inset-wide-h: 99px; }
+}
 @media (prefers-reduced-motion: reduce) { .gaugeArc, .cycleBar span { animation: none; } }

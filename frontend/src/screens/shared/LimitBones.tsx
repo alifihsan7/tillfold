@@ -13,7 +13,7 @@ export function LimitBones({ wide }: { wide?: boolean }) {
       </div>
       <Bone w={150} h={14} className={limit.todayLeft} />
       <div className={limit.status}><Bone w={80} h={14} /><Bone w={70} h={14} /></div>
-      <Bone h={wide ? 67 : 78} r={18} />
+      <Bone h={wide ? "var(--inset-wide-h, 67px)" : 78} r={18} />
       {wide && <Bone h={40} round />}
     </section>
   );

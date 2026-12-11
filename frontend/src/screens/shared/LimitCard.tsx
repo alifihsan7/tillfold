@@ -59,7 +59,7 @@ export function LimitCard({ title, limit, show, wide, onTopUp, onSetup, footer }
           <span>{limit.daysLeft} hari lagi</span>
         </p>
         {wide ? (
-          <dl className={styles.inset} style={{ "--columns": 3 } as CSSProperties}>
+          <dl className={styles.inset} data-wide style={{ "--columns": 3 } as CSSProperties}>
             <div><dt>Anggaran</dt><dd>{show(limit.budget)}</dd></div>
             <div><dt>Terpakai</dt><dd>{show(limit.spent)}</dd></div>
             <div><dt>Sisa kantong</dt><dd>{show(limit.remaining)}</dd></div>

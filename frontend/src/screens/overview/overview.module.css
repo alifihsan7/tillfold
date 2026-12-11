@@ -84,3 +84,19 @@
   .recentList > :nth-child(n+5) { display: none; }
   .walletActions { flex-wrap: wrap; }
 }
+
+@media (max-width: 560px) {
+  .figures { flex: 1 1 100%; width: 100%; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 0; }
+  .figures > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .figures dt { font-size: 13px; }
+  .figures dd { margin: 0; font-size: 15px; }
+
+  .net { display: flex; }
+  .balanceActions { margin-top: 4px; gap: 8px; }
+  .balanceActions > button { flex: 1; padding: 0 10px; }
+  .bannerText { flex: 1 1 100%; }
+  .wallet { padding: 18px; }
+  .walletHead, .walletActions { padding: 0; }
+  .walletActions > button { flex: 1; }
+  .flow { flex: none; }
+}

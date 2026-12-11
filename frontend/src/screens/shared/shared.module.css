@@ -18,10 +18,12 @@
 @media (max-width: 560px) {
   .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon text amount" "icon text actions"; column-gap: 12px; row-gap: 0; }
   .rowIcon { grid-area: icon; align-self: center; }
-  .rowText { grid-area: text; align-self: center; }
-  .amount { grid-area: amount; justify-self: end; }
-  .rowActions { grid-area: actions; justify-self: end; margin-right: -8px; }
-  .row .rowActions button { width: 36px; background: none; color: var(--color-muted); }
+  .rowText { grid-area: text; gap: 0; }
+  .rowText strong { line-height: 22px; }
+  .rowText small { line-height: 28px; }
+  .amount { grid-area: amount; justify-self: end; line-height: 22px; }
+  .rowActions { grid-area: actions; justify-self: end; height: 28px; align-items: center; gap: 0; margin-right: -10px; }
+  .row .rowActions button { width: 34px; height: 34px; background: none; color: var(--color-muted); }
 }
 
 .stack { display: flex; flex-direction: column; gap: 10px; --peek: 50px; }
@@ -57,12 +59,6 @@
 .moreText strong { font-size: 14px; }
 .moreText small { font-size: 12px; opacity: 0.88; }
 .moreAmount { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* On narrow phones the total moves under the label so "17 rekening lainnya" stays on one line. */
-@media (max-width: 400px) {
-  .more { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
-  .moreCount { grid-row: span 2; }
-  .moreAmount { grid-column: 2; }
-}
 .moreCount { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); font-size: 13px; font-weight: 700; }
 .moreList { margin: 0; padding: 6px; list-style: none; max-height: 232px; overflow-y: auto; display: flex; flex-direction: column; border-radius: 20px; background: var(--color-surface); animation: pop-in var(--duration-fast) var(--ease-out) both; }
 .moreItem { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 0; border-radius: 14px; background: transparent; text-align: left; color: var(--color-ink); }
@@ -89,3 +85,10 @@
 
 /* Page skeletons: plain blocks laid out like each page, used only on its first load. */
 .skeletonPanel { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 28px; background: var(--color-surface); }
+
+@media (max-width: 560px) {
+  .folded { padding: 20px; gap: 16px; }
+  .more { padding: 14px 18px; }
+  .moreCount, .moreText small { display: none; }
+  .moreText strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}

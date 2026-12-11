@@ -161,3 +161,12 @@
   /* Pengaturan already has two actions here. */
   .top[data-page="Pengaturan"] .searchToggle { display: none; }
 }
+
+@media (max-width: 560px) {
+  /* Every page: title and buttons, then the period or tabs on the next line. */
+  .main, .view { gap: 12px; }
+  .top { padding: 4px 4px 0; align-items: center; gap: 10px; }
+  .titleRow { display: contents; }
+  .titleRow > :not(.title) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .tools .action.action { height: 44px; }
+}

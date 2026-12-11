@@ -51,10 +51,6 @@
     border: 1.5px dashed #c9cac1; border-radius: 18px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 700;
   }
 }
-@media (max-width: 560px) {
-  .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; --tile-h: 78px; }
-  .tile { height: 78px; padding: 10px 12px; border-radius: 18px; }
-}
 .tileCheck { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-ink); }
 
 .filters { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 24px; background: var(--color-surface); }
@@ -128,3 +124,23 @@
 /* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
 @media (max-width: 560px) { .net { min-width: 0; } .net h2 { padding-right: 56px; } .net p { font-size: min(36px, 8.8vw); } }
 @media (prefers-reduced-motion: reduce) { .fold, .bar, .tile { animation: none; } }
+.filterPanel { display: contents; }
+.searchBone { flex: 1; min-width: 0; }
+.filterToggle, .accountPick { display: none; }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .page { gap: 12px; }
+  .rail { display: none; }
+  .summary { gap: 14px; padding: 20px; }
+  .figures { gap: 10px 22px; }
+  .searchRow { gap: 8px; }
+  .search { flex: 1 1 0; min-width: 0; }
+  .filterToggle { display: inline-flex; }
+  .views, .searchBone { flex: 1 1 100%; }
+  .views button { flex: 1; justify-content: center; }
+  .filterPanel { display: none; }
+  .filterPanel[data-open] { display: flex; flex-direction: column; gap: 10px; }
+  .accountPick { display: block; }
+  .divider { display: none; }
+}

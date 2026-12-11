@@ -9,7 +9,7 @@ import { authFetch } from "@/lib/api";
 import { faceVars, findInstitution } from "@/lib/institutions";
 import { todayWib } from "@/lib/transactionCalendar";
 import { useTransactionHighlights } from "@/lib/useTransactionHighlights";
-import { Button, CategoryTile, Chip, Dropdown, Field, RoundButton, uiStyles } from "@/ui";
+import { AccountMark, Button, CategoryTile, Chip, Dropdown, Field, RoundButton, uiStyles } from "@/ui";
 import { Glyph } from "@/ui/glyphs";
 import { TransactionRow, flowOf } from "../shared/TransactionRow";
 import { TransactionCalendar } from "./TransactionCalendar";
@@ -62,6 +62,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
   const [view, setView] = useState<"list" | "calendar">("list");
   const [search, setSearch] = useState("");
   const [allTiles, setAllTiles] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [account, setAccount] = useState(reportFilter?.account ?? "all");
   const [kind, setKind] = useState<Kind>((reportFilter?.type as Kind) ?? "all");
   const [category, setCategory] = useState(reportFilter?.category ?? "all");
@@ -139,6 +140,9 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
 
   const accounts = (summary.accounts ?? []).map((entry) => ({ name: entry.account, balance: entry.balance, type: typeOf(entry.account) }));
   const total = accounts.reduce((sum, item) => sum + item.balance, 0);
+  const accountOptions = [{ value: "all", label: "Semua rekening" },
+    ...accounts.map((item) => ({ value: item.name, label: item.name, lead: <AccountMark name={item.name} type={item.type} /> }))];
+  const filterCount = [kind !== "all", category !== "all", range !== defaultRange, account !== "all", sort !== "date-desc"].filter(Boolean).length;
   const pages = Math.max(1, Math.ceil(history.total / pageSize));
   const rangeLabel = range === "custom" ? "Rentang" : rangeOptions.find((option) => option.value === range)?.label;
   const transfer = history.transfer ?? history.items.filter((tx) => tx.type === "transfer_out").reduce((sum, tx) => sum + tx.amount, 0);
@@ -220,10 +224,17 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
             <input className={uiStyles.field} type="search" placeholder="Cari keterangan, kategori, atau rekening"
               value={search} onChange={(event) => update(setSearch)(event.target.value)} />
           </label>
+          <Button size="md" className={styles.filterToggle} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+            Filter{filterCount > 0 && ` (${filterCount})`}
+          </Button>
           <div className={styles.views} role="group" aria-label="Tampilan">
             <button type="button" aria-pressed={view === "list"} onClick={(event) => slidePressed(event.currentTarget, () => setView("list"))}><Glyph name="list" size={15} />Daftar</button>
             <button type="button" aria-pressed={view === "calendar"} onClick={(event) => slidePressed(event.currentTarget, () => setView("calendar"))}><Glyph name="calendar" size={15} />Kalender</button>
           </div>
+        </div>
+        <div className={styles.filterPanel} data-open={filtersOpen || undefined}>
+        <div className={styles.accountPick}>
+          <Dropdown label="Rekening" value={account} fallback="all" options={accountOptions} onChange={update(setAccount)} />
         </div>
         {view === "list" && (
           <div className={styles.filterRow}>
@@ -247,6 +258,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
               onChange={(event) => { setCustom((value) => ({ ...value, end: event.target.value })); setPage(1); }} />
           </div>
         )}
+        </div>
       </section>
 
       {view === "calendar" ? (

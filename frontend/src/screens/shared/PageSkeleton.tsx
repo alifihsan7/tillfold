@@ -59,8 +59,8 @@ const pages: Record<string, () => JSX.Element> = {
         <Bone h={44} r={18} canvas className={transactions.railMoreBone} />
       </div>
       <section className={transactions.filters}>
-        <div className={transactions.searchRow}><span style={{ flex: 1, minWidth: 0 }}><Bone h={46} round /></span><Bone w={207} h={42} round /></div>
-        <div className={transactions.filterRow} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{[84, 120, 110, 84, 112, 147, 145, 151].map((w, item) => <Bone key={item} w={w} h={40} round />)}</div>
+        <div className={transactions.searchRow}><span className={transactions.searchBone}><Bone h={46} round /></span><Bone w={207} h={42} round /></div>
+        <div className={transactions.filterPanel}><div className={transactions.filterRow} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{[84, 120, 110, 84, 112, 147, 145, 151].map((w, item) => <Bone key={item} w={w} h={40} round />)}</div></div>
       </section>
       <section className={transactions.list}>
         {times(4).map((group) => (

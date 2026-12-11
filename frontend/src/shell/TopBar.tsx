@@ -69,7 +69,7 @@ export function PeriodMenu({ value, onChange }: { value: PeriodOption; onChange:
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <button type="button" className={styles.period} aria-haspopup="dialog" aria-expanded={open} onClick={toggle}>
-        {value.label || "Pilih periode"}
+        <span>{value.label || "Pilih periode"}</span>
         <Glyph name="chevron" size={14} weight={2.4} />
       </button>
       {open && (

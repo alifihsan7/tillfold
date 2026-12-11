@@ -88,6 +88,7 @@
   font-size: 13px;
   font-weight: 600;
 }
+.period > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .periodMenu { top: 44px; left: 0; width: 380px; max-width: calc(100vw - 28px); box-sizing: border-box; max-height: 460px; overflow-y: auto; gap: 6px; }
 .periodGroups button { height: 34px; padding: 0 8px; font-size: 13px; }
 .periodRange { display: flex; flex-direction: column; gap: 12px; padding: 6px; }
@@ -170,3 +171,5 @@
   .titleRow > :not(.title) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   .tools .action.action { height: 44px; }
 }
+
+@media (max-width: 560px) { .period { max-width: calc(100vw - 36px); } }

@@ -134,10 +134,19 @@
   }
   .link span, .nav[data-collapsed="true"] .link span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .title { font-size: 24px; }
-  .top { align-items: flex-start; }
+  /* Phones keep the title and account buttons on one line; the period or tabs wrap under the title. */
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+  .tools { grid-column: 2; grid-row: 1; }
   .action { width: 44px; padding: 0; justify-content: center; }
   .action span { display: none; }
-  .titleRow { min-width: 0; gap: 10px; }
+  .titleRow { min-width: 0; min-height: 44px; gap: 10px; }
+}
+
+/* Six labels stop fitting side by side, so only the current page keeps its label. */
+@media (max-width: 379px) {
+  .nav .link { min-height: 48px; }
+  .nav .link:not([aria-current="page"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav .link[aria-current="page"] { flex: 0 0 auto; padding: 0 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

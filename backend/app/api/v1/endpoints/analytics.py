@@ -298,11 +298,13 @@ def cash_outlook(current_user: User = Depends(get_current_user), db: Session = D
             bills.setdefault(item.account, []).append(Bill(item.name, item.amount, date.fromisoformat(item.next_billing_date)))
     spending = info.pocket_account
     names = set(bills) | ({spending} if spending else set())
+    minimums = dict(db.query(Account.name, Account.minimum_balance).filter(Account.user_id == current_user.id).all())
     outlooks, spending_outlook = [], None
     for name in sorted(names):
         expected = max(0, (info.projected_spent or info.pocket_spent) - info.pocket_spent) if name == spending else 0
         high = max(0, (info.projected_high or info.pocket_spent) - info.pocket_spent) if name == spending else 0
-        outlook = account_outlook(name, get_account_balance(db, current_user.id, name), today, end, expected, high, bills.get(name, []))
+        outlook = account_outlook(name, get_account_balance(db, current_user.id, name), today, end, expected, high, bills.get(name, []),
+                                  minimums.get(name, 0))
         if name == spending:
             spending_outlook = outlook
         outlooks.append(outlook)

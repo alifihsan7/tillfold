@@ -171,6 +171,7 @@ def get_accounts(
             tag=acc.tag,
             color=acc.color,
             initial_balance=acc.initial_balance,
+            minimum_balance=acc.minimum_balance,
             current_balance=curr_bal,
             created_at=acc.created_at,
             pockets=pockets_breakdown,
@@ -220,7 +221,8 @@ def create_account(
         type=acc_type,
         tag=account_in.tag or f"Akun {name_clean}",
         color=account_in.color or "amberGold",
-        initial_balance=account_in.initial_balance
+        initial_balance=account_in.initial_balance,
+        minimum_balance=account_in.minimum_balance,
     )
     db.add(new_acc)
     db.commit()
@@ -249,6 +251,7 @@ def create_account(
         tag=new_acc.tag,
         color=new_acc.color,
         initial_balance=new_acc.initial_balance,
+        minimum_balance=new_acc.minimum_balance,
         current_balance=account_in.initial_balance,
         created_at=new_acc.created_at
     )
@@ -312,6 +315,8 @@ def update_account(
         acc.tag = account_in.tag
     if account_in.color is not None:
         acc.color = account_in.color
+    if account_in.minimum_balance is not None:
+        acc.minimum_balance = account_in.minimum_balance
 
     db.commit()
     db.refresh(acc)
@@ -333,6 +338,7 @@ def update_account(
         tag=acc.tag,
         color=acc.color,
         initial_balance=acc.initial_balance,
+        minimum_balance=acc.minimum_balance,
         is_archived=acc.is_archived,
         current_balance=int(bal),
         created_at=acc.created_at

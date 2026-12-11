@@ -43,6 +43,7 @@ class AccountBase(BaseModel):
     tag: Optional[str] = None
     color: str = "amberGold"
     initial_balance: int = 0
+    minimum_balance: int = Field(0, ge=0, le=9_000_000_000_000_000, description="Saldo minimal yang ditahan bank, dalam rupiah; 0 berarti tidak ada")
 
     @field_validator("type", mode="before")
     @classmethod
@@ -61,6 +62,7 @@ class AccountUpdate(BaseModel):
     type: Optional[str] = None
     tag: Optional[str] = None
     color: Optional[str] = None
+    minimum_balance: Optional[int] = Field(None, ge=0, le=9_000_000_000_000_000, description="Saldo minimal yang ditahan bank, dalam rupiah; 0 berarti tidak ada")
 
     @field_validator("type", mode="before")
     @classmethod

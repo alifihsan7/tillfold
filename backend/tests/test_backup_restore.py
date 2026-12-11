@@ -363,3 +363,18 @@ def test_previous_backup_format_still_restores(recovery, version):
     restored_pocket = db.query(Pocket).filter_by(user_id=users[1].id, slug="tagihan").one()
     assert restored_pocket.allocation_amount == 100_000
     assert db.query(Subscription).filter_by(user_id=users[1].id).one().pocket_id == restored_pocket.id
+
+
+@pytest.mark.parametrize("version, expected", [(13, 50_000), (12, 0)])
+def test_minimum_balance_survives_and_older_backups_start_at_zero(recovery, version, expected):
+    client, db, users, current = recovery
+    db.query(Account).filter_by(user_id=users[0].id).update({"minimum_balance": 50_000})
+    db.commit()
+    payload = download(client)
+    payload["version"] = version
+    if version < 13:
+        for account in payload["data"]["accounts"]:
+            account.pop("minimum_balance")
+    current[0] = users[1]
+    assert client.post("/backup/restore", json=payload).status_code == 200
+    assert {row.minimum_balance for row in db.query(Account).filter_by(user_id=users[1].id)} == {expected}

@@ -34,12 +34,12 @@ TOOLS = [
          "Pemasukan, pengeluaran, selisih, saldo, pengeluaran per kategori, dan batas belanja harian (safe_to_spend) untuk satu periode. "
          "Tanpa argumen: siklus gajian berjalan. Rentang lain: period_type=custom dengan start dan end.", drop=("daily_trend", "burn_chart")),
     Tool("perkiraan_kas", "Perkiraan kas", "GET", "/analytics/outlook",
-         "Rekening yang berisiko kurang sebelum gajian berikutnya, tagihan yang akan datang, dan sisa yang aman ditabung."),
+         "Rekening yang berisiko kurang sebelum gajian berikutnya, tagihan yang akan datang, dan sisa yang aman ditabung. end_expected sudah dikurangi saldo minimal (minimum)."),
     Tool("cari_transaksi", "Cari transaksi", "GET", "/transactions/history",
          "Cari dan jumlahkan transaksi. type: income, expense, transfer, adjustment. Total dihitung dari semua hasil, bukan hanya halaman ini. "
          "Halaman berikutnya pakai skip."),
     Tool("daftar_rekening", "Daftar rekening", "GET", "/accounts",
-         "Semua rekening dan dompet dengan id, nama, dan saldo (current_balance). Transaksi memakai nama rekening persis seperti di sini.", drop=("pockets",)),
+         "Semua rekening dan dompet dengan id, nama, saldo (current_balance), dan saldo minimal yang tidak bisa dipakai (minimum_balance). Transaksi memakai nama rekening persis seperti di sini.", drop=("pockets",)),
     Tool("daftar_kategori", "Daftar kategori", "GET", "/categories", "Semua kategori pemasukan dan pengeluaran."),
     Tool("daftar_kantong", "Daftar kantong", "GET", "/pockets",
          "Kantong (pembagian saldo di dalam rekening) beserta isi, target, dan pemakaiannya.",
@@ -84,7 +84,7 @@ TOOLS = [
     Tool("hapus_kantong", "Hapus kantong", "DELETE", "/pockets/{pocket_id_or_slug}", "Hapus satu kantong.", destructive=True),
     Tool("tambah_rekening", "Tambah rekening", "POST", "/accounts",
          "Tambah rekening atau dompet. type: operasional, tagihan, gajian, tabungan, investasi, darurat, ewallet."),
-    Tool("ubah_rekening", "Ubah rekening", "PUT", "/accounts/{account_id}", "Ubah nama, jenis, atau label rekening.", destructive=True),
+    Tool("ubah_rekening", "Ubah rekening", "PUT", "/accounts/{account_id}", "Ubah nama, jenis, label, atau saldo minimal (minimum_balance) rekening.", destructive=True),
     Tool("arsipkan_rekening", "Arsipkan rekening", "PUT", "/accounts/{account_id}/archive",
          "Arsipkan rekening (is_archived=true) atau aktifkan lagi (false)."),
     Tool("cocokkan_saldo", "Cocokkan saldo", "POST", "/accounts/{account_id}/reconciliation",

@@ -26,6 +26,7 @@ export function AccountDialog({ account, onClose, onSaved }: {
   const [name, setName] = useState(account?.name ?? "");
   const [purpose, setPurpose] = useState(account?.type || "operasional");
   const [opening, setOpening] = useState("");
+  const [minimum, setMinimum] = useState(account?.minimum_balance ? groupDigits(account.minimum_balance) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,8 +39,8 @@ export function AccountDialog({ account, onClose, onSaved }: {
         method: account?.id ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(account?.id
-          ? { name: name.trim(), type: purpose, tag: account.tag || undefined, color: account.color || defaultColor }
-          : { name: name.trim(), type: purpose, color: defaultColor, initial_balance: parseAmount(opening) }),
+          ? { name: name.trim(), type: purpose, tag: account.tag || undefined, color: account.color || defaultColor, minimum_balance: parseAmount(minimum) }
+          : { name: name.trim(), type: purpose, color: defaultColor, initial_balance: parseAmount(opening), minimum_balance: parseAmount(minimum) }),
       });
       if (!response.ok) throw new Error(await errorText(response, "Rekening gagal disimpan."));
       onSaved(account?.id ? await response.json() : undefined);
@@ -69,6 +70,9 @@ export function AccountDialog({ account, onClose, onSaved }: {
           onChange={(event) => setOpening(groupDigits(event.target.value))} />
         <p className={styles.hint}>Saldo awal dicatat terpisah, jadi tidak dihitung sebagai pemasukan.</p>
       </>}
+      <Field label="Saldo minimal (Rp)" inputMode="numeric" placeholder="0" value={minimum}
+        onChange={(event) => setMinimum(groupDigits(event.target.value))} />
+      <p className={styles.hint}>Saldo mengendap yang ditahan bank. Isi 0 kalau tidak ada.</p>
     </Dialog>
   );
 }

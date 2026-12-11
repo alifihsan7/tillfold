@@ -8,7 +8,7 @@ import { Button } from "@/ui";
 import styles from "./overview.module.css";
 
 interface AccountOutlook {
-  account: string; balance: number; end_expected: number; end_worst: number;
+  account: string; balance: number; end_expected: number; end_worst: number; minimum: number;
   status: "ok" | "tight" | "short"; short_on: string | null; bills: { name: string; amount: number; due: string }[];
 }
 interface CashOutlook { payday: string | null; accounts: AccountOutlook[]; save: { account: string; amount: number; cycle_start: string } | null }
@@ -54,6 +54,7 @@ export function OutlookNotices({ accounts, balances, spendingAccount, refreshKey
   const isSaving = (name: string) => savingTypes.includes((accounts.find((account) => account.name === name)?.type ?? "").toLowerCase());
   // Everyday accounts first; savings and investments only when nothing else has money.
   const richest = (except: string) => balances
+    .map((entry) => ({ ...entry, balance: entry.balance - (accounts.find((account) => account.name === entry.account)?.minimum_balance ?? 0) }))
     .filter((entry) => entry.account !== except && entry.account !== spendingAccount && entry.balance > 0)
     .sort((a, b) => Number(isSaving(a.account)) - Number(isSaving(b.account)) || b.balance - a.balance)[0]?.account;
   const saveTo = accounts.find((account) => account.name !== spendingAccount && isSaving(account.name))?.name;
@@ -77,8 +78,8 @@ export function OutlookNotices({ accounts, balances, spendingAccount, refreshKey
             <strong>{item.status === "short" ? `${item.account} bisa kurang sebelum gajian` : `${item.account} mepet sampai gajian`}</strong>
             <small>
               {item.status === "short"
-                ? `Perkiraan kurang sekitar ${show(-item.end_expected)} mulai ${day(item.short_on!)}, gajian ${day(payday)}.`
-                : `Kalau belanja sedang boros, saldo bisa habis sekitar ${day(item.short_on!)}. Perkiraan sisa ${show(item.end_expected)}.`}
+                ? `Perkiraan kurang sekitar ${show(-item.end_expected)} mulai ${day(item.short_on!)}, gajian ${day(payday)}${item.minimum > 0 ? `, di luar saldo minimal ${show(item.minimum)}` : ""}.`
+                : `Kalau belanja sedang boros, saldo bisa ${item.minimum > 0 ? "turun di bawah minimal" : "habis"} sekitar ${day(item.short_on!)}. Perkiraan sisa yang bisa dipakai ${show(item.end_expected)}.`}
               {bills.length > 0 && ` Termasuk tagihan ${bills.map((bill) => `${bill.name} ${day(bill.due)}`).join(", ")}.`}
             </small>
           </div>

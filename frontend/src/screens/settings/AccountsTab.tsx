@@ -103,11 +103,13 @@ export function AccountsTab({ dash, pocketsOf, pocketsLoaded }: {
         <div className={styles.accountGrid}>
           {shown.map((account) => {
             const balance = balanceOf(account);
+            const minimum = account.is_archived ? 0 : account.minimum_balance ?? 0;
             const { pockets, freeBalance } = pocketsOf(account.id);
             const badges = [
               !account.is_archived && account.name === payroll && { label: "Penerima gaji", tone: "positive" },
               !account.is_archived && account.name === spending && { label: "Belanja harian", tone: "info" },
               balance === 0 && { label: "Saldo kosong", tone: "plain" },
+              balance > 0 && balance < minimum && { label: "Di bawah saldo minimal", tone: "warning" },
               balance < 0 && { label: "Saldo negatif", tone: "warning" },
             ].filter((badge): badge is { label: string; tone: string } => Boolean(badge));
             return (
@@ -131,6 +133,7 @@ export function AccountsTab({ dash, pocketsOf, pocketsLoaded }: {
                 </div>
                 <div>
                   <p className={styles.balance} data-negative={balance < 0 || undefined}>{formatRupiah(balance)}</p>
+                  {minimum > 0 && <p className={styles.usable}>Bisa dipakai {formatRupiah(Math.max(0, balance - minimum))}</p>}
                   <p className={styles.pocketLine} data-empty={(pocketsLoaded && !pockets.length && !account.is_archived) || undefined}>
                     {account.is_archived ? "Diarsipkan · riwayat tetap tersimpan"
                       : !pocketsLoaded ? <Bone w={120} h={12} />

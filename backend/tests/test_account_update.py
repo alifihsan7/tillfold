@@ -332,3 +332,12 @@ def test_cascade_does_not_affect_other_users(client, db_session, test_user, othe
 
     assert tx1.account == "RenamedByUserOne"
     assert tx2.account == "SharedName"  # Other user's transaction untouched!
+
+
+def test_minimum_balance_is_saved_and_kept_by_other_edits(client, db_session, test_user):
+    created = client.post("/api/v1/accounts", json={"name": "Bank Uji", "minimum_balance": 50_000})
+    assert created.status_code == 201 and created.json()["minimum_balance"] == 50_000
+    url = f"/api/v1/accounts/{created.json()['id']}"
+    assert client.put(url, json={"tag": "Baru"}).json()["minimum_balance"] == 50_000
+    assert client.put(url, json={"minimum_balance": -1}).status_code == 422
+    assert client.put(url, json={"minimum_balance": 0}).json()["minimum_balance"] == 0

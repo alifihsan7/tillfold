@@ -23,5 +23,6 @@ export interface AccountItem {
   color?: string;
   initial_balance?: number;
   current_balance?: number;
+  minimum_balance?: number;
   is_archived?: boolean;
 }

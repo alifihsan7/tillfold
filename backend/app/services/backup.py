@@ -97,7 +97,7 @@ def export_backup(db: Session, user_id: int):
                         row["raw_text"] = f"[pair_id:{pair.id}] {raw}"
             rows.append(row)
         data[name] = rows
-    return {"format": "tillfold-backup", "version": 12,
+    return {"format": "tillfold-backup", "version": 13,
             "exported_at": datetime.now(timezone.utc).isoformat(), "data": data}
 
 
@@ -169,7 +169,7 @@ def legacy_bill_links(data):
 
 
 def validate_backup(payload):
-    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 13):
+    if not isinstance(payload, dict) or payload.get("format") != "tillfold-backup" or type(payload.get("version")) is not int or payload["version"] not in range(1, 14):
         invalid()
     version = payload["version"]
     data = payload.get("data")
@@ -222,6 +222,8 @@ def validate_backup(payload):
                 if row.get("is_archived"):
                     invalid()
                 row = {**row, "is_archived": False}
+            if model is Account and isinstance(row, dict) and version < 13:
+                row = {"minimum_balance": 0, **row}
             if not isinstance(row, dict) or set(row) != required:
                 invalid()
             decoded = {column.name: decode_value(column, row[column.name]) for column in columns if column.name in required}
@@ -273,6 +275,8 @@ def validate_backup(payload):
     for mutation in parsed["pocket_mutations"]:
         if indexes["pockets"][mutation["pocket_id"]]["account_id"] not in (None, mutation["account_id"]):
             invalid()
+    if any(row["minimum_balance"] < 0 for row in parsed["accounts"]):
+        invalid()
     if parsed["accounts"] and all(row["is_archived"] for row in parsed["accounts"]):
         invalid()
     if len(parsed["paycheck_configs"]) > 1:

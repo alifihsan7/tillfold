@@ -15,6 +15,9 @@ import { TransactionRow, flowOf } from "../shared/TransactionRow";
 import { TransactionCalendar } from "./TransactionCalendar";
 import styles from "./transactions.module.css";
 
+// Phones show this many account tiles before the rest fold behind a button.
+const railPeek = 5;
+
 type Kind = "all" | "expense" | "income" | "transfer" | "adjustment";
 type Range = "all" | "cycle" | "this_month" | "last_7_days" | "last_30_days" | "custom";
 type Sort = "date-desc" | "date-asc" | "amount-desc" | "amount-asc";
@@ -58,6 +61,7 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
     ? { start: summary.start_date, end: summary.end_date, label: summary.period_label || "Siklus aktif" } : undefined;
   const [view, setView] = useState<"list" | "calendar">("list");
   const [search, setSearch] = useState("");
+  const [allTiles, setAllTiles] = useState(false);
   const [account, setAccount] = useState(reportFilter?.account ?? "all");
   const [kind, setKind] = useState<Kind>((reportFilter?.type as Kind) ?? "all");
   const [category, setCategory] = useState(reportFilter?.category ?? "all");
@@ -183,14 +187,15 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
         <div className={styles.fold} aria-hidden="true" />
       </div>
 
-      <div className={styles.rail} role="group" aria-label="Filter rekening">
-        {[{ name: "all", balance: total, type: undefined as string | undefined }, ...accounts].map((item) => {
+      <div className={styles.rail} role="group" aria-label="Filter rekening" data-open={allTiles || undefined}>
+        {[{ name: "all", balance: total, type: undefined as string | undefined }, ...accounts].map((item, index) => {
           const all = item.name === "all";
           const institution = findInstitution(item.name, item.type);
           const selected = account === item.name;
           const showLogo = !all && institution.logo && !/\d/.test(item.name);
           return (
             <button key={item.name} type="button" aria-pressed={selected} className={`${styles.tile} ${all ? styles.tileAll : ""}`}
+              data-extra={index > railPeek && !selected ? true : undefined}
               aria-label={all ? "Semua rekening" : `Rekening ${item.name}`}
               style={{ ...(all ? {} : faceVars(institution)) } as CSSProperties}
               onClick={() => update(setAccount)(selected && !all ? "all" : item.name)}>
@@ -200,6 +205,11 @@ export function Transactions({ dash, onEdit }: { dash: Dashboard; onEdit: (tx: T
             </button>
           );
         })}
+        {accounts.length > railPeek && (
+          <button type="button" className={styles.railMore} aria-expanded={allTiles} onClick={() => setAllTiles(!allTiles)}>
+            {allTiles ? "Ringkas" : `+${accounts.filter((item, index) => index >= railPeek && item.name !== account).length} rekening lain`}
+          </button>
+        )}
       </div>
 
       <section className={styles.filters} aria-label="Filter transaksi">

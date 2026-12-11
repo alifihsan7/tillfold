@@ -40,6 +40,21 @@
 .tileFigures { display: flex; flex-direction: column; gap: 1px; }
 .tileFigures small { font-size: 11px; opacity: 0.85; }
 .tileFigures strong { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.railMore, .railMoreBone { display: none; }
+/* Touch screens show the first few accounts; the rest fold behind a button so the list is not a long scroll. */
+@media (max-width: 820px) {
+  .rail:not([data-open]) .tile[data-extra] { display: none; }
+  .tileBone:nth-child(n+7) { display: none; }
+  .railMoreBone { display: block; grid-column: 1 / -1; }
+  .railMore {
+    grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px;
+    border: 1.5px dashed #c9cac1; border-radius: 18px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 700;
+  }
+}
+@media (max-width: 560px) {
+  .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; --tile-h: 78px; }
+  .tile { height: 78px; padding: 10px 12px; border-radius: 18px; }
+}
 .tileCheck { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-ink); }
 
 .filters { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 24px; background: var(--color-surface); }
@@ -110,4 +125,6 @@
   .cell { height: 52px; padding: 6px; }
   .cell span:last-child { font-size: 10px; }
 }
+/* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
+@media (max-width: 560px) { .net { min-width: 0; } .net h2 { padding-right: 56px; } .net p { font-size: min(36px, 8.8vw); } }
 @media (prefers-reduced-motion: reduce) { .fold, .bar, .tile { animation: none; } }

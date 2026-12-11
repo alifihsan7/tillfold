@@ -211,7 +211,19 @@
   .resultStats { gap: 12px 24px; }
   .resultStats dd { font-size: 17px; }
   .panel { padding: 20px 18px; }
-  }
+  .dayGrid { padding: 14px; }
+  .dayGrid td:first-child, .dayGrid th[scope="row"] { width: 56px; }
+  .dayGrid tbody td { padding-right: 6px; font-size: clamp(13px, 4.2vw, 18px); }
+}
+/* Day numbers get too narrow to read every one; the picked day always keeps its label. */
+@media (max-width: 400px) {
+  .ticks span { overflow: visible; }
+  .ticks span:nth-child(even):not([data-selected]), .ticks span:has(+ [data-selected]), .ticks [data-selected] + span { visibility: hidden; }
+  .rank { display: none; }
+  .panel { padding: 18px 14px; }
+}
+/* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
+@media (max-width: 560px) { .resultMain p { font-size: min(36px, 9.4vw); } }
 @media (prefers-reduced-motion: reduce) {
   .panel, .inBar, .outBar, .donut, .categoryList li, .track span, .spentArea, .spentLine { animation: none; }
   .marker, .inBar, .outBar { transition: none; }

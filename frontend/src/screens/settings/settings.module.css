@@ -159,8 +159,12 @@
 }
 @media (max-width: 600px) {
   .accountGrid, .categoryGrid { grid-template-columns: minmax(0, 1fr); }
-  .accountCard { min-height: 0; }
+  .accountCard { min-height: 0; gap: 10px; padding: 14px 16px 16px; border-radius: 22px; }
+  .accountCard .balance { font-size: 20px; }
+  .accountCard .cardActions > * { flex: 1 1 0; }
   .totalMain p { font-size: 32px; }
   .panel { padding: 20px 18px; }
 }
+/* Big figures shrink with the phone so a long balance stays clear of the folded corner. */
+@media (max-width: 560px) { .totalMain p { font-size: min(36px, 9.4vw); } }
 @media (prefers-reduced-motion: reduce) { .accountCard, .categoryCard, .pocketGroup, .panel { animation: none; } }

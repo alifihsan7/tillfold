@@ -167,3 +167,17 @@ small.sub { margin-top: 2px; font-size: 13px; }
 .suggestText b { font-size: 15px; }
 .suggestText span { font-size: 13px; color: var(--color-muted); }
 .suggestActions { display: flex; gap: 8px; margin-left: auto; }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .page { gap: 12px; }
+  .goalLegend, .repeat { display: none; }
+  .sumHead { padding-right: 0; }
+  .sumStats { gap: 12px 24px; }
+  .sumStats dd { font-size: 16px; }
+  /* Cards sit straight on the page instead of inside another card. */
+  .panel { padding: 8px 0 0; background: none; border-radius: 0; }
+  .card { background: var(--color-surface); }
+  .card .pill:not([data-linked]) { background: var(--color-inset); }
+  .notes:empty { display: none; }
+}

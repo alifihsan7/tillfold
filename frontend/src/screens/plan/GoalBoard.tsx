@@ -46,7 +46,7 @@ export function GoalBoard({ goals, formatRupiah, onAdd, onEdit, onDelete }: {
             </span>
           ))}
         </div>
-        <div className={styles.legend}>
+        <div className={`${styles.legend} ${styles.goalLegend}`}>
           {goals.map((goal) => (
             <span key={goal.id}><i data-tone={kindOf(goal.category).tone} aria-hidden="true" />{goal.name} · {formatPercent(Math.round(pct(goal)))}</span>
           ))}
@@ -66,7 +66,7 @@ export function GoalBoard({ goals, formatRupiah, onAdd, onEdit, onDelete }: {
           <Button variant="ink" size="md" onClick={onAdd}>Buat target pertama</Button>
         </div>
       ) : (
-        <div className={styles.grid}>
+        <div className={`${styles.grid} ${styles.goalGrid}`}>
           {goals.map((goal) => {
             const kind = kindOf(goal.category);
             const source = sourceOf(goal);
@@ -91,7 +91,7 @@ export function GoalBoard({ goals, formatRupiah, onAdd, onEdit, onDelete }: {
                 <div>
                   <div className={styles.amountRow}>
                     <p>{formatRupiah(goal.current_amount)}</p>
-                    <span className={styles.badge} data-tone={done ? "mintRise" : kind.tone}>{formatPercent(Math.round(goal.percentage))}</span>
+                    <span className={`${styles.badge} ${styles.repeat}`} data-tone={done ? "mintRise" : kind.tone}>{formatPercent(Math.round(goal.percentage))}</span>
                   </div>
                   <small className={styles.sub}>dari {formatRupiah(goal.target_amount)}</small>
                 </div>
@@ -105,7 +105,7 @@ export function GoalBoard({ goals, formatRupiah, onAdd, onEdit, onDelete }: {
                   </div>
                 </div>
                 <div className={styles.notes}>
-                  {done && <p className={styles.noteDone}><Glyph name="check" size={15} weight={2.6} />Target tercapai.</p>}
+                  {done && <p className={`${styles.noteDone} ${styles.repeat}`}><Glyph name="check" size={15} weight={2.6} />Target tercapai.</p>}
                   {!done && goal.estimated_cycles != null && (
                     <p className={styles.estimate}>
                       <span><Glyph name="calendar" size={13} weight={2.2} />Rencana: ~{goal.estimated_cycles} siklus lagi{goal.estimated_months != null ? ` (~${goal.estimated_months.toLocaleString("id-ID", { maximumFractionDigits: 1 })} bln)` : ""}</span>

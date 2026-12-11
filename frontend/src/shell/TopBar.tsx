@@ -116,14 +116,23 @@ export function TopBar({ title, period, action, initial, accountLabel, actions, 
 }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
+  // Phones keep the search bar on Ringkasan and tuck it behind a button elsewhere.
+  const [searchOn, setSearchOn] = useState<string | null>(null);
+  const header = useRef<HTMLElement>(null);
+  const searchShown = title === "Ringkasan" || searchOn === title;
+  useEffect(() => { if (searchOn) header.current?.querySelector("input")?.focus(); }, [searchOn]);
   return (
-    <header className={styles.top}>
+    <header ref={header} className={styles.top} data-page={title}>
       <div className={styles.titleRow}>
         <h1 className={styles.title}>{title}</h1>
         {period}
       </div>
-      {search && <SearchBox {...search} />}
+      {search && <SearchBox {...search} tucked={!searchShown} />}
       <div ref={ref} className={styles.tools}>
+        {search && title !== "Ringkasan" && (
+          <RoundButton label="Cari atau catat" className={styles.searchToggle} aria-expanded={searchShown}
+            onClick={() => setSearchOn(searchShown ? null : title)}><Glyph name="search" size={18} /></RoundButton>
+        )}
         {action}
         <RoundButton label={accountLabel} variant="ink" aria-haspopup={initial ? "menu" : undefined} aria-expanded={initial ? open : undefined}
           onClick={() => initial ? setOpen(!open) : onSignIn()}>

@@ -25,7 +25,8 @@ interface SearchGroup { kind: string; label: string; has_more: boolean; items: S
 
 const incomingTypes = ["income", "transfer_in", "adjustment_in"];
 
-export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
+export function SearchBox({ tucked, formatRupiah, onChoose, onRecorded, onEdit }: {
+  tucked?: boolean;
   formatRupiah: (value: number) => string;
   onChoose: (result: SearchResult) => void;
   onRecorded: (message: string) => void;
@@ -194,7 +195,7 @@ export function SearchBox({ formatRupiah, onChoose, onRecorded, onEdit }: {
 
   let index = record ? 0 : -1;
   return (
-    <div ref={ref} className={styles.box} data-open={shown || undefined}>
+    <div ref={ref} className={styles.box} data-tucked={tucked || undefined} data-open={shown || undefined}>
       <label className={styles.field}>
         <Glyph name="search" size={18} weight={2.2} />
         <span className="sr-only">Cari transaksi, rekening, tagihan, atau catat transaksi baru</span>

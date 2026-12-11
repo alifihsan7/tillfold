@@ -51,3 +51,8 @@
   border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.14); color: inherit;
 }
 .note { margin: 0; padding: 2px 6px; font-size: 12px; font-weight: 600; color: var(--color-warning); }
+
+/* Phone: only what the page is for. */
+@media (max-width: 560px) {
+  .box[data-tucked] { display: none; }
+}

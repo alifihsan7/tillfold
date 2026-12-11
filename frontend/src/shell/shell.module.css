@@ -153,3 +153,11 @@
   .view { animation: none; }
   .nav { transition: none; }
 }
+
+.tools .searchToggle { display: none; }
+@media (max-width: 560px) {
+  .tools { gap: 6px; }
+  .tools .searchToggle { display: inline-flex; }
+  /* Pengaturan already has two actions here. */
+  .top[data-page="Pengaturan"] .searchToggle { display: none; }
+}

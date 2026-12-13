@@ -69,8 +69,10 @@ export function PacePanel({ budget, isCycle, today, show, onPickCycle }: {
 
   // A day's limit is what was left of the budget that morning, spread over the days still to go.
   // Spending exactly the limit keeps it unchanged, so days ahead carry today's limit.
+  // Today uses the server's figure, which also caps the limit at the cash actually in the account.
   const limitAt = (index: number): number => index > last ? limitAt(last)
-    : Math.max(0, Math.round((budget.pocket_budget - cumulativeAt(index - 1)) / (total - index)));
+    : index === last && running ? budget.safe_daily
+    : Math.max(0, Math.floor((budget.pocket_budget - cumulativeAt(index - 1)) / (total - index)));
   const spentOn = (index: number) => cumulativeAt(index) - cumulativeAt(index - 1);
   const dayLimit = limitAt(chosen);
   const dayGap = daySpent - dayLimit;
